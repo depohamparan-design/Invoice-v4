@@ -1,0 +1,2168 @@
+<!-- Konten Utama Halaman Penjualan -->
+<div class="header-container d-flex justify-content-between align-items-center mb-3">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Manajemen Penjualan</h1>
+    <p class="mb-0 text-muted">Monitor dan kelola data penjualan.</p>
+  </div>
+</div>
+<hr class="my-3" />
+
+<style>
+  #salesDataTable th,
+  #salesDataTable td {
+    white-space: nowrap; /* Mencegah teks terpotong atau turun baris */
+    vertical-align: middle; /* Opsi: Agar konten sel sejajar di tengah secara vertikal */
+  }
+  #salesDataTable th:last-child,
+  #salesDataTable td:last-child {
+    min-width: 120px;
+  }
+  /* Menyesuaikan lebar untuk input datalist agar tidak terlalu sempit */
+  .form-control-with-datalist {
+    min-width: 150px; /* Sesuaikan sesuai kebutuhan */
+  }
+  /* Compact SweetAlert2 popup for smaller, consistent font sizing */
+  .swal2-popup.swal-compact {
+    font-size: 0.9rem;
+  }
+  .swal2-popup.swal-compact .swal2-input,
+  .swal2-popup.swal-compact .swal2-textarea {
+    font-size: 0.9rem;
+    padding: .375rem .5rem;
+    height: auto;
+  }
+
+  .swal2-styled.btn-blue {
+  background-color: #0d6efd !important; /* biru bootstrap */
+  border: none !important;
+  box-shadow: none !important;
+}
+.swal2-styled.btn-blue:hover {
+  background-color: #0b5ed7 !important; 
+}
+
+/* Custom styles for project form steps */
+#projectFormSteps .nav-link {
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+#projectFormSteps .nav-link:not(.active) {
+  background-color: #f8f9fa;
+  color: #6c757d;
+}
+
+#projectFormSteps .nav-link:not(.active):hover {
+  background-color: #e9ecef;
+  color: #495057;
+}
+
+#projectFormSteps .nav-link.active {
+  background-color: #0d6efd;
+  color: white;
+}
+
+#projectFormSteps .nav-link.active i {
+  color: white;
+}
+
+/* Step indicator styling */
+#stepIndicator {
+  font-size: 0.9rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+}
+
+/* Form field enhancements */
+.form-label.fw-bold {
+  margin-bottom: 0.5rem;
+}
+
+.form-control-lg {
+  border-radius: 8px;
+  border: 2px solid #e9ecef;
+  transition: border-color 0.3s ease;
+}
+
+.form-control-lg:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Input group styling for MEL configuration */
+.input-group .input-group-text {
+  background-color: #f8f9fa;
+  border-color: #e9ecef;
+  font-weight: 500;
+}
+
+.input-group .form-control {
+  border-radius: 0 8px 8px 0 !important;
+}
+
+.input-group .form-control:first-child {
+  border-radius: 8px 0 0 8px !important;
+}
+
+/* Alert styling */
+.alert-info {
+  border-left: 4px solid #0d6efd;
+  border-radius: 8px;
+}
+
+/* Navigation buttons styling */
+#prevStepBtn, #nextStepBtn {
+  border-radius: 8px;
+  padding: 0.5rem 1.5rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+#prevStepBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Modal header styling */
+.modal-header.bg-primary {
+  border-radius: 8px 8px 0 0;
+}
+
+/* Tab content animation */
+.tab-pane {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .modal-lg {
+    max-width: 95%;
+    margin: 10px auto;
+  }
+  
+  #projectFormSteps .nav-link {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+  }
+  
+  .form-control-lg {
+    font-size: 1rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+/* Form validation styling */
+.form-control.is-invalid {
+  border-color: #dc3545;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right calc(0.375em + 0.1875rem) center;
+  background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+/* Success message styling */
+.success-message {
+  background-color: #d1e7dd;
+  color: #0f5132;
+  border: 1px solid #badbcc;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+</style>
+
+<!-- Form Tambah Data Baru -->
+<div class="card shadow-sm mb-4" id="salesNewFormCard">
+  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Tambah Data Penjualan Baru</h6></div>
+  <div class="card-body">
+    <form id="salesNewSaleForm" class="needs-validation" novalidate>
+      <div class="row g-3">
+        <div class="col-md-3"><label for="salesNewProject" class="form-label">Proyek</label>
+          <div class="d-flex gap-1">
+            <select class="form-select form-select-sm" id="salesNewProject"></select>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="salesNewAddProjectBtn" title="Tambah proyek">+</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="salesNewRenameProjectBtn" title="Ganti nama proyek"><i class="bi bi-pencil"></i></button>
+          </div>
+        </div>
+        <div class="col-md-3"><label for="salesNewNoNota" class="form-label">No. Nota</label><input type="text" class="form-control form-control-sm bg-light" id="salesNewNoNota" readonly required></div>
+        <div class="col-md-3"><label for="salesNewTanggal" class="form-label">Tanggal</label><input type="date" class="form-control form-control-sm" id="salesNewTanggal" required></div>
+        <div class="col-md-3"><label for="salesNewJamMuat" class="form-label">Jam Muat</label><input type="time" class="form-control form-control-sm" id="salesNewJamMuat" required></div>
+        <div class="col-md-3">
+            <label for="salesNewNamaDriver" class="form-label">Nama Driver</label>
+            <!-- Mengubah dari select menjadi input dengan datalist -->
+            <input class="form-control form-control-sm form-control-with-datalist" list="newDriverNames" id="salesNewNamaDriver" placeholder="Ketik untuk mencari driver..." autocomplete="off" required>
+            <datalist id="newDriverNames">
+                <!-- Options akan diisi oleh JavaScript -->
+            </datalist>
+        </div>
+        <div class="col-md-3">
+            <label for="salesNewNoPol" class="form-label">No. Polisi</label>
+            <!-- Mengubah dari select menjadi input readonly -->
+            <input type="text" class="form-control form-control-sm bg-light" id="salesNewNoPol" readonly required>
+        </div>
+        <div class="col-md-3"><label for="salesNewTujuan" class="form-label">Tujuan</label>
+          <div class="d-flex gap-1">
+            <select class="form-select form-select-sm" id="salesNewTujuan" required></select>
+            <button type="button" class="btn btn-outline-primary btn-sm" id="salesNewAddTujuanBtn" title="Tambah tujuan">+</button>
+          </div>
+        </div>
+        <div class="col-md-3"><label for="salesNewJenisPasir" class="form-label">Jenis Pasir</label><select class="form-select form-select-sm" id="salesNewJenisPasir" required></select>
+        </div>
+        <div class="col-md-3"><label for="salesNewVolume" class="form-label">Volume</label><input type="text" class="form-control form-control-sm" id="salesNewVolume" value="0" required></div>
+        <div class="col-md-3 d-none"><label for="salesNewHarga" class="form-label">Harga</label><input type="text" class="form-control form-control-sm" id="salesNewHarga" value="Rp 0" required></div>
+        <div class="col-md-3 d-none"><label for="salesNewTotalHarga" class="form-label">Total Harga</label><input type="text" class="form-control form-control-sm" id="salesNewTotalHarga" readonly value="Rp 0"></div>
+        <div class="col-md-12 border-top pt-3 d-none"><h6 class="mb-2">Biaya Tambahan (Opsional)</h6></div>
+        <div class="col-md-3 d-none"><label for="salesNewMelops" class="form-label">Mel.OPS</label><input type="text" class="form-control form-control-sm" id="salesNewMelops" value="Rp 0"></div>
+        <div class="col-md-3 d-none"><label for="salesNewMelman" class="form-label">Mel.MAN</label><input type="text" class="form-control form-control-sm" id="salesNewMelman" value="Rp 0"></div>
+        <div class="col-md-3 d-none"><label for="salesNewMelckr" class="form-label">Mel.CKR</label><input type="text" class="form-control form-control-sm" id="salesNewMelckr" value="Rp 0"></div>
+        <div class="col-md-3 d-none"><label for="salesNewKantor" class="form-label">Kantor</label><input type="text" class="form-control form-control-sm" id="salesNewKantor" value="Rp 0"></div>
+      </div>
+      <div class="mt-3 d-flex justify-content-end align-items-center gap-2">
+        <div class="col-md-1 p-0">
+          <input type="text" class="form-control form-control-sm bg-warning" id="salesNewMandor" readonly />
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm py-0" style="height: 30px;" id="salesNewSaveOnlyBtn">Simpan</button>
+        <button type="button" class="btn btn-success btn-sm" id="salesNewSaveAndPrintBtn">Cetak</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Tambah Proyek (Bootstrap) -->
+<div class="modal fade" id="salesAddProjectModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Tambah Proyek Baru</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="salesAddProjectForm" class="needs-validation" novalidate>
+          <!-- Progress Steps -->
+          <div class="mb-4">
+            <ul class="nav nav-pills nav-justified mb-3" id="projectFormSteps" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="step1-tab" data-bs-toggle="pill" data-bs-target="#step1" type="button" role="tab">
+                  <i class="bi bi-info-circle me-1"></i>Informasi Dasar
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="step2-tab" data-bs-toggle="pill" data-bs-target="#step2" type="button" role="tab">
+                  <i class="bi bi-geo-alt me-1"></i>Tujuan & Harga
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="step3-tab" data-bs-toggle="pill" data-bs-target="#step3" type="button" role="tab">
+                  <i class="bi bi-cash-coin me-1"></i>Margin & MEL
+                </button>
+              </li>
+            </ul>
+            
+            <div class="tab-content" id="projectFormStepsContent">
+              <!-- Step 1: Informasi Dasar -->
+              <div class="tab-pane fade show active" id="step1" role="tabpanel">
+                <div class="mb-3">
+                  <label for="addProjName" class="form-label fw-bold">
+                    <i class="bi bi-building text-primary me-1"></i>Nama Proyek <span class="text-danger">*</span>
+                  </label>
+                  <input type="text" id="addProjName" class="form-control form-control-lg" placeholder="Contoh: PT_ADP_YOGYAKARTA" required>
+                  <div class="form-text">
+                    <i class="bi bi-info-circle me-1"></i>Gunakan format yang konsisten. Nama proyek akan dikonversi menjadi format internal otomatis.
+                  </div>
+                </div>
+                
+                <div class="alert alert-info">
+                  <i class="bi bi-lightbulb me-2"></i>
+                  <strong>Tip:</strong> Nama proyek yang baik biasanya mengikuti format PT_NAMA_KOTA untuk memudahkan identifikasi.
+                </div>
+              </div>
+              
+              <!-- Step 2: Tujuan & Harga -->
+              <div class="tab-pane fade" id="step2" role="tabpanel">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="addProjTujuan" class="form-label fw-bold">
+                        <i class="bi bi-geo-alt-fill text-success me-1"></i>Tujujuan Pengiriman
+                      </label>
+                      <textarea id="addProjTujuan" class="form-control" placeholder="Satu tujuan per baris&#10;Contoh:&#10;Yogyakarta&#10;Sleman&#10;Bantul" style="height:150px" rows="6"></textarea>
+                      <div class="form-text">
+                        <i class="bi bi-info-circle me-1"></i>Masukkan daftar tujuan pengiriman, satu per baris. Opsional tapi direkomendasikan.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="addProjHarga" class="form-label fw-bold">
+                        <i class="bi bi-currency-dollar text-warning me-1"></i>Harga & Restan per Jenis
+                      </label>
+                      <textarea id="addProjHarga" class="form-control" placeholder="Jenis Pasir, Harga, Restan&#10;Contoh:&#10;Pasir Kering, 175000, 0.5&#10;Pasir Basah, 165000, 0.3" style="height:150px" rows="6"></textarea>
+                      <div class="form-text">
+                        <i class="bi bi-info-circle me-1"></i>Format: Jenis Pasir, Harga per m³, Restan (dalam desimal). Restan opsional.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Step 3: Margin & MEL -->
+              <div class="tab-pane fade" id="step3" role="tabpanel">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="addProjMarginItems" class="form-label fw-bold">
+                        <i class="bi bi-graph-up-arrow text-success me-1"></i>Margin Profit per Jenis
+                      </label>
+                      <textarea id="addProjMarginItems" class="form-control" placeholder="Jenis Pasir, Margin Rp&#10;Contoh:&#10;Pasir Kering, 25000&#10;Pasir Basah, 20000" style="height:120px" rows="5"></textarea>
+                      <div class="form-text">
+                        <i class="bi bi-info-circle me-1"></i>Margin profit dalam rupiah per jenis pasir. Satu baris per jenis.
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label class="form-label fw-bold">
+                        <i class="bi bi-calculator text-info me-1"></i>Konfigurasi MEL
+                      </label>
+                      <div class="border rounded p-3 bg-light">
+                        <div class="row g-3 align-items-end">
+                          <div class="col-12">
+                            <label class="form-label fw-bold text-primary">Mel.OPS</label>
+                            <div class="input-group">
+                              <span class="input-group-text">Quester</span>
+                              <input type="number" min="0" step="1" id="addProjMelOpsQ" class="form-control" placeholder="0">
+                              <span class="input-group-text">Tronton</span>
+                              <input type="number" min="0" step="1" id="addProjMelOpsT" class="form-control" placeholder="0">
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label fw-bold text-primary">Mel.Man</label>
+                            <div class="input-group">
+                              <span class="input-group-text">Quester</span>
+                              <input type="number" min="0" step="1" id="addProjMelManQ" class="form-control" placeholder="0">
+                              <span class="input-group-text">Tronton</span>
+                              <input type="number" min="0" step="1" id="addProjMelManT" class="form-control" placeholder="0">
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label fw-bold text-primary">Mel.CKR</label>
+                            <div class="input-group">
+                              <span class="input-group-text">Quester</span>
+                              <input type="number" min="0" step="1" id="addProjMelCkrQ" class="form-control" placeholder="0">
+                              <span class="input-group-text">Tronton</span>
+                              <input type="number" min="0" step="1" id="addProjMelCkrT" class="form-control" placeholder="0">
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label fw-bold text-primary">Kantor</label>
+                            <div class="input-group">
+                              <span class="input-group-text">Quester</span>
+                              <input type="number" min="0" step="1" id="addProjMelKantQ" class="form-control" placeholder="0">
+                              <span class="input-group-text">Tronton</span>
+                              <input type="number" min="0" step="1" id="addProjMelKantT" class="form-control" placeholder="0">
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-text mt-2">
+                          <i class="bi bi-info-circle me-1"></i>Biaya MEL per jenis truk. Kosongkan jika tidak dikenakan biaya.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Navigation Buttons -->
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-outline-secondary" id="prevStepBtn" disabled>
+              <i class="bi bi-arrow-left me-1"></i>Sebelumnya
+            </button>
+            <div class="text-center">
+              <span class="badge bg-primary" id="stepIndicator">Langkah 1 dari 3</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="nextStepBtn">
+              Selanjutnya<i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle me-1"></i>Batal
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="salesAddProjectSaveBtn">
+          <i class="bi bi-check-circle me-1"></i>Simpan Proyek
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabel Daftar Penjualan -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Daftar Penjualan</h6></div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-4"><input type="text" id="salesFilterInput" class="form-control form-control-sm" placeholder="Cari data..."></div>
+      <div class="col-md-3"><select id="salesSortColumn" class="form-select form-select-sm"><option value="noNota" selected>Data Terbaru (Nota)</option><option value="tanggal">Tanggal</option><option value="namaDriver">Nama Driver</option><option value="project">Proyek</option><option value="total">Total Harga</option></select></div>
+      <div class="col-md-2"><select id="salesSortOrder" class="form-select form-select-sm"><option value="desc">Descending</option><option value="asc">Ascending</option></select></div>
+      <div class="col-md-3"><button class="btn btn-secondary btn-sm" id="salesClearFilterBtn">Clear Filter</button></div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm" id="salesDataTable" width="100%" cellspacing="0">
+        <thead>
+          <tr><th>Nota</th><th>Jenis Pasir</th><th>Tanggal</th><th>Driver</th><th>No. Pol</th><th>Jam</th><th>Tujuan</th><th>Vol</th><th>M.OPS</th><th>M.MAN</th><th>M.CKR</th><th>Kantor</th><th>Mandor</th><th>Proyek</th><th>Cetak</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="salesTableBody"></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <div>
+      <label for="salesRowsPerPageSelect" class="form-label me-2">Baris :</label>
+      <select id="salesRowsPerPageSelect" class="form-select form-select-sm d-inline-block w-auto pe-4">
+        <option value="25">25</option><option value="50">50</option><option value="100">100</option>
+      </select>
+      </div>
+      <div id="salesPageInfo"></div>
+      <div><button class="btn btn-secondary btn-sm" id="salesPrevPageBtn">Prev</button>
+      <button class="btn btn-secondary btn-sm ms-1" id="salesNextPageBtn">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fitur Kelola Harga Proyek dihilangkan sesuai permintaan -->
+
+<!-- Modal Edit Data -->
+<div class="modal fade" id="salesDataModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="salesDataModalLabel">Edit Data Penjualan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="salesDataForm" class="needs-validation" novalidate>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-3"><label for="salesProject" class="form-label">Proyek</label>
+              <div class="d-flex gap-1">
+                <select class="form-select form-select-sm" id="salesProject"></select>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="salesModalAddProjectBtn" title="Tambah proyek">+</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="salesModalRenameProjectBtn" title="Ganti nama proyek"><i class="bi bi-pencil"></i></button>
+              </div>
+            </div>
+            <div class="col-md-3"><label for="salesNoNota" class="form-label">No. Nota</label><input type="text" class="form-control form-control-sm bg-light" id="salesNoNota" readonly></div>
+            <div class="col-md-3"><label for="salesTanggal" class="form-label">Tanggal</label><input type="date" class="form-control form-control-sm" id="salesTanggal" required></div>
+            <div class="col-md-3"><label for="salesJamMuat" class="form-label">Jam Muat</label><input type="time" class="form-control form-control-sm" id="salesJamMuat" required></div>
+            <div class="col-md-3">
+                <label for="salesNamaDriver" class="form-label">Nama Driver</label>
+                <!-- Mengubah dari select menjadi input dengan datalist -->
+                <input class="form-control form-control-sm form-control-with-datalist" list="driverNames" id="salesNamaDriver" placeholder="Ketik untuk mencari driver..." autocomplete="off" required>
+                <datalist id="driverNames">
+                    <!-- Options akan diisi oleh JavaScript -->
+                </datalist>
+            </div>
+            <div class="col-md-3">
+                <label for="salesNoPol" class="form-label">No. Polisi</label>
+                <!-- Mengubah dari select menjadi input readonly -->
+                <input type="text" class="form-control form-control-sm bg-light" id="salesNoPol" readonly required>
+            </div>
+            <div class="col-md-3"><label for="salesTujuan" class="form-label">Tujuan</label>
+              <div class="d-flex gap-1">
+                <select class="form-select form-select-sm" id="salesTujuan" required></select>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="salesModalAddTujuanBtn" title="Tambah tujuan">+</button>
+              </div>
+            </div>
+            <div class="col-md-3"><label for="salesJenisPasir" class="form-label">Jenis Pasir</label><select class="form-select form-select-sm" id="salesJenisPasir" required></select></div>
+            <div class="col-md-3"><label for="salesVolume" class="form-label">Volume</label><input type="text" class="form-control form-control-sm" id="salesVolume" required></div>
+            <div class="col-md-3 d-none"><label for="salesHarga" class="form-label">Harga</label><input type="text" class="form-control form-control-sm" id="salesHarga" required></div>
+            <div class="col-md-3 d-none"><label for="salesTotalHarga" class="form-label">Total Harga</label><input type="text" class="form-control form-control-sm" id="salesTotalHarga" readonly></div>
+            <div class="col-md-12 border-top pt-3 d-none"><h6 class="mb-2">Biaya Tambahan (Opsional)</h6></div>
+            <div class="col-md-3 d-none"><label for="salesMelops" class="form-label">Mel.OPS</label><input type="text" class="form-control form-control-sm" id="salesMelops" /></div>
+            <div class="col-md-3 d-none"><label for="salesMelman" class="form-label">Mel.MAN</label><input type="text" class="form-control form-control-sm" id="salesMelman" /></div>
+            <div class="col-md-3 d-none"><label for="salesMelckr" class="form-label">Mel.CKR</label><input type="text" class="form-control form-control-sm" id="salesMelckr" /></div>
+            <div class="col-md-3 d-none"><label for="salesKantor" class="form-label">Kantor</label><input type="text" class="form-control form-control-sm" id="salesKantor" /></div>
+        </div>
+        <div class="modal-footer mt-3 d-flex justify-content-end align-items-center gap-2">
+          <div class="col-md-2 p-0">
+            <input type="text" class="form-control form-control-sm bg-warning" id="salesMandor" readonly />
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-success btn-sm" id="salesModalSaveAndPrintBtn">Cetak</button>
+        </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Skrip spesifik halaman Penjualan -->
+<script>
+// =================================================================
+// PENJUALAN - CLIENT-SIDE SCRIPT (REFACTORED)
+// =================================================================
+
+// -----------------------------------------------------------------
+// 1. STATE MANAGEMENT
+// -----------------------------------------------------------------
+window.salesState = window.salesState || {
+  all: [],
+  filtered: [],
+  pageData: [],
+  drivers: [], // Array of {nama, noPol, jenisTruk, p, l, t, vol}
+  tujuan: [],
+  hargaJual: [],
+  melHarga: {},
+  permissions: {}, // Tambahkan objek permissions
+  currentPage: 1,
+  rowsPerPage: 25,
+  totalRows: 0,
+  serverPaging: false,
+  editingNoNota: null,
+  modalInstance: null,
+  loggedInMandor: '',
+  project: 'PT_ADP_YOGYAKARTA',
+  isProcessing: false,
+  dom: {} // Objek untuk menyimpan referensi DOM
+};
+
+// -----------------------------------------------------------------
+// 2. DOM ELEMENT REFERENCES
+// -----------------------------------------------------------------
+function sales_setupDomReferences() {
+    const s = window.salesState;
+    s.dom = {
+        // New Form
+        newForm: document.getElementById('salesNewSaleForm'),
+        newProject: document.getElementById('salesNewProject'),
+        newNoNota: document.getElementById('salesNewNoNota'),
+        newTanggal: document.getElementById('salesNewTanggal'),
+        newJamMuat: document.getElementById('salesNewJamMuat'),
+        // Mengubah referensi DOM untuk input nama driver dan datalist
+        newNamaDriverInput: document.getElementById('salesNewNamaDriver'),
+        newNamaDriverDatalist: document.getElementById('newDriverNames'),
+        // Mengubah referensi DOM untuk input no polisi
+        newNoPolInput: document.getElementById('salesNewNoPol'),
+        newTujuan: document.getElementById('salesNewTujuan'),
+        newJenisPasir: document.getElementById('salesNewJenisPasir'),
+        newVolume: document.getElementById('salesNewVolume'),
+        newHarga: document.getElementById('salesNewHarga'),
+        newTotalHarga: document.getElementById('salesNewTotalHarga'),
+        newMelops: document.getElementById('salesNewMelops'),
+        newMelman: document.getElementById('salesNewMelman'),
+        newMelckr: document.getElementById('salesNewMelckr'),
+        newKantor: document.getElementById('salesNewKantor'),
+        newMandor: document.getElementById('salesNewMandor'),
+        newSaveOnlyBtn: document.getElementById('salesNewSaveOnlyBtn'), // Tambahkan referensi ini
+        newSavePrintBtn: document.getElementById('salesNewSaveAndPrintBtn'),
+        newFormCard: document.getElementById('salesNewFormCard'), // Tambahkan referensi ini
+
+        // Filter & Table
+        filterInput: document.getElementById('salesFilterInput'),
+        sortColumn: document.getElementById('salesSortColumn'),
+        sortOrder: document.getElementById('salesSortOrder'),
+        clearFilterBtn: document.getElementById('salesClearFilterBtn'),
+        tableBody: document.getElementById('salesTableBody'),
+        // Pagination
+        rowsPerPageSelect: document.getElementById('salesRowsPerPageSelect'),
+        pageInfo: document.getElementById('salesPageInfo'),
+        prevPageBtn: document.getElementById('salesPrevPageBtn'),
+        nextPageBtn: document.getElementById('salesNextPageBtn'),
+        // Modal
+        modalEl: document.getElementById('salesDataModal'),
+        modalForm: document.getElementById('salesDataForm'),
+        modalProject: document.getElementById('salesProject'),
+        modalNoNota: document.getElementById('salesNoNota'),
+        modalTanggal: document.getElementById('salesTanggal'),
+        modalJamMuat: document.getElementById('salesJamMuat'),
+        // Mengubah referensi DOM untuk input nama driver dan datalist
+        modalNamaDriverInput: document.getElementById('salesNamaDriver'),
+        modalNamaDriverDatalist: document.getElementById('driverNames'),
+        // Mengubah referensi DOM untuk input no polisi
+        modalNoPolInput: document.getElementById('salesNoPol'),
+        modalTujuan: document.getElementById('salesTujuan'),
+        modalJenisPasir: document.getElementById('salesJenisPasir'),
+        modalVolume: document.getElementById('salesVolume'),
+        modalHarga: document.getElementById('salesHarga'),
+        modalTotalHarga: document.getElementById('salesTotalHarga'),
+        modalMelops: document.getElementById('salesMelops'),
+        modalMelman: document.getElementById('salesMelman'),
+        modalMelckr: document.getElementById('salesMelckr'),
+        modalKantor: document.getElementById('salesKantor'),
+        modalMandor: document.getElementById('salesMandor'),
+        modalSaveOnlyBtn: document.getElementById('salesModalSaveOnlyBtn'), // Tambahkan referensi ini (jika ada, atau buat baru)
+        modalSavePrintBtn: document.getElementById('salesModalSaveAndPrintBtn'),
+        // Add Project Modal
+        addProjectModalEl: document.getElementById('salesAddProjectModal'),
+        addProjectForm: document.getElementById('salesAddProjectForm'),
+        addProjName: document.getElementById('addProjName'),
+        addProjTujuan: document.getElementById('addProjTujuan'),
+        addProjHarga: document.getElementById('addProjHarga'),
+        addProjMarginItems: document.getElementById('addProjMarginItems'),
+        addProjectSaveBtn: document.getElementById('salesAddProjectSaveBtn'),
+    };
+
+    // Pastikan kolom harga tidak bisa diedit pada semua proyek
+    try {
+      if (s.dom.newHarga) {
+        s.dom.newHarga.readOnly = true;
+        s.dom.newHarga.setAttribute('readonly', 'readonly');
+      }
+      if (s.dom.modalHarga) {
+        s.dom.modalHarga.readOnly = true;
+        s.dom.modalHarga.setAttribute('readonly', 'readonly');
+      }
+      if (s.dom.newTotalHarga) {
+        s.dom.newTotalHarga.readOnly = true;
+        s.dom.newTotalHarga.setAttribute('readonly', 'readonly');
+      }
+      if (s.dom.modalTotalHarga) {
+        s.dom.modalTotalHarga.readOnly = true;
+        s.dom.modalTotalHarga.setAttribute('readonly', 'readonly');
+      }
+    } catch (e) { /* abaikan */ }
+}
+
+// -----------------------------------------------------------------
+// 3. EVENT LISTENERS
+// -----------------------------------------------------------------
+function sales_setupEventListeners() {
+    const s = window.salesState;
+    const d = s.dom;
+
+    // Prevent re-binding listeners
+    if (d.newForm.dataset.listener) return;
+
+    // Form Tambah Baru
+    d.newForm.addEventListener('submit', (e) => { e.preventDefault(); sales_handleSave(false, false); });
+    // D.newSaveOnlyBtn.addEventListener('click', () => sales_handleSave(false, false)); // Tambahkan event listener untuk tombol simpan saja
+    d.newSavePrintBtn.addEventListener('click', () => sales_handleSave(false, true));
+    // Proyek berubah (form baru)
+    if (d.newProject) {
+        d.newProject.addEventListener('change', () => sales_onProjectChange(true));
+    }
+    const addProjectBtn = document.getElementById('salesNewAddProjectBtn');
+    if (addProjectBtn) addProjectBtn.addEventListener('click', () => sales_openAddProjectModal(true));
+    // Tambah tujuan via prompt
+    const newAddBtn = document.getElementById('salesNewAddTujuanBtn');
+    if (newAddBtn) newAddBtn.addEventListener('click', () => sales_promptAddTujuan(true));
+    // Mengubah event listener untuk input nama driver
+    d.newNamaDriverInput.addEventListener('input', () => sales_updateNoPol(true));
+    d.newJenisPasir.addEventListener('change', () => sales_updateHarga(true));
+    d.newVolume.addEventListener('input', () => {
+        sales_updateMelValues(true); 
+        sales_calculateTotal(true);  
+    });
+
+  // Filter & Paginasi
+  const debouncedFilter = sales_debounce(sales_applyFilterAndSort, 300);
+    d.filterInput.addEventListener('input', () => {
+      if (s.serverPaging) { s.currentPage = 1; sales_fetchPage(); } else { debouncedFilter(); }
+    });
+    d.sortColumn.addEventListener('change', () => { if (s.serverPaging) { s.currentPage = 1; sales_fetchPage(); } else { sales_applyFilterAndSort(); } });
+    d.sortOrder.addEventListener('change', () => { if (s.serverPaging) { s.currentPage = 1; sales_fetchPage(); } else { sales_applyFilterAndSort(); } });
+    d.clearFilterBtn.addEventListener('click', () => { d.filterInput.value = ''; if (s.serverPaging) { s.currentPage = 1; sales_fetchPage(); } else { sales_applyFilterAndSort(); } });
+    d.rowsPerPageSelect.addEventListener('change', (e) => { s.rowsPerPage = parseInt(e.target.value, 10); if (s.serverPaging) { s.currentPage = 1; sales_fetchPage(); } else { sales_applyFilterAndSort(); } });
+    d.prevPageBtn.addEventListener('click', () => { if (s.currentPage > 1) { s.currentPage--; if (s.serverPaging) { sales_fetchPage(); } else { sales_renderTable(); } } });
+    d.nextPageBtn.addEventListener('click', () => {
+      const totalPages = s.serverPaging ? Math.ceil((s.totalRows || 0) / s.rowsPerPage) : Math.ceil(s.filtered.length / s.rowsPerPage);
+      if (s.currentPage < totalPages) { s.currentPage++; if (s.serverPaging) { sales_fetchPage(); } else { sales_renderTable(); } }
+    });
+
+  // Modal Edit
+  d.modalForm.addEventListener('submit', (e) => { e.preventDefault(); sales_handleSave(true, false); });
+    // D.modalSaveOnlyBtn.addEventListener('click', () => sales_handleSave(true, false)); // Tambahkan event listener untuk tombol simpan saja di modal
+    d.modalSavePrintBtn.addEventListener('click', () => sales_handleSave(true, true));
+    const modalAddBtn = document.getElementById('salesModalAddTujuanBtn');
+    if (modalAddBtn) modalAddBtn.addEventListener('click', () => sales_promptAddTujuan(false));
+  if (d.modalProject) {
+      d.modalProject.addEventListener('change', () => sales_onProjectChange(false));
+  }
+  const renameNewBtn = document.getElementById('salesNewRenameProjectBtn');
+  if (renameNewBtn) renameNewBtn.addEventListener('click', () => sales_promptRenameProject(true));
+  const renameModalBtn = document.getElementById('salesModalRenameProjectBtn');
+  if (renameModalBtn) renameModalBtn.addEventListener('click', () => sales_promptRenameProject(false));
+  // Event untuk kelola harga proyek dihapus
+    const addProjectBtnModal = document.getElementById('salesModalAddProjectBtn');
+    if (addProjectBtnModal) addProjectBtnModal.addEventListener('click', () => sales_openAddProjectModal(false));
+    if (d.addProjectSaveBtn) d.addProjectSaveBtn.addEventListener('click', () => sales_handleAddProjectSave());
+    // Mengubah event listener untuk input nama driver di modal
+    d.modalNamaDriverInput.addEventListener('input', () => sales_updateNoPol(false));
+    d.modalJenisPasir.addEventListener('change', () => sales_updateHarga(false));
+    d.modalVolume.addEventListener('input', () => {
+        sales_updateMelValues(false); // Panggil fungsi baru untuk update Mel
+        sales_calculateTotal(false);  // Hitung ulang total harga
+    });
+
+    // Delegasi Event untuk Tombol di Tabel
+    d.tableBody.addEventListener('click', function(event) {
+        const button = event.target.closest('button');
+        if (!button) return;
+
+        const nota = button.dataset.nota;
+        const action = button.dataset.action;
+
+        // Hanya panggil fungsi jika user memiliki izin yang sesuai
+        if (action === 'edit' && s.permissions.penjualan_edit) sales_openEditModal(nota);
+        if (action === 'delete' && s.permissions.penjualan_delete) sales_confirmDelete(nota);
+        if (action === 'print' && s.permissions.penjualan_pdf_create) sales_printInvoice(nota, true);
+    });
+    
+    // Set listener flag
+    d.newForm.dataset.listener = 'true';
+}
+
+// -----------------------------------------------------------------
+// 4. DATA & UI LOGIC
+// -----------------------------------------------------------------
+function sales_loadInitialData(forceRefresh = false) {
+  showLoading('Memuat data penjualan...');
+  const s = window.salesState;
+  const d = s.dom;
+  const projectName = s.project || 'PT_ADP_YOGYAKARTA';
+  const projectKey = String(projectName).replace(/\W+/g, '_');
+  const storageKey = 'penjualan:initial:v1:' + projectKey;
+  const tableSnapKey = 'penjualan:table:v1:' + projectKey;
+
+  // 0) Instant UI: render last table snapshot markup if available
+  try {
+    const snapStr = sessionStorage.getItem(tableSnapKey);
+    if (!forceRefresh && snapStr) {
+      let snap;
+      try { snap = JSON.parse(snapStr); } catch (_) { snap = { tbody: snapStr }; }
+      if (d && d.tableBody && typeof snap.tbody === 'string') {
+        d.tableBody.innerHTML = snap.tbody;
+        if (d.pageInfo && typeof snap.pageInfo === 'string') d.pageInfo.textContent = snap.pageInfo;
+        if (d.prevPageBtn && typeof snap.prevDisabled === 'boolean') d.prevPageBtn.disabled = snap.prevDisabled;
+        if (d.nextPageBtn && typeof snap.nextDisabled === 'boolean') d.nextPageBtn.disabled = snap.nextDisabled;
+        if (d.rowsPerPageSelect && snap.rowsPerPage) d.rowsPerPageSelect.value = String(snap.rowsPerPage);
+        if (d.filterInput && typeof snap.filter === 'string') d.filterInput.value = snap.filter;
+        if (d.sortColumn && typeof snap.sortCol === 'string') d.sortColumn.value = snap.sortCol;
+        if (d.sortOrder && typeof snap.sortOrd === 'string') d.sortOrder.value = snap.sortOrd;
+        try { hideLoading(); } catch (e) {}
+      }
+    }
+  } catch (e) { /* ignore snapshot errors */ }
+
+  // 1) Fallback cepat dari sessionStorage (skip jika forceRefresh)
+  if (!forceRefresh) {
+  try {
+    const cachedStr = sessionStorage.getItem(storageKey);
+    if (cachedStr) {
+      const response = JSON.parse(cachedStr);
+      if (response && response.success) {
+        s.serverPaging = !!response.serverPaging;
+        s.totalRows = parseInt(response.totalRows || 0, 10) || 0;
+        if (response.pageSize) s.rowsPerPage = parseInt(response.pageSize, 10) || s.rowsPerPage;
+        if (s.serverPaging) {
+          s.pageData = response.salesData || [];
+          s.all = [];
+        } else {
+          s.all = response.salesData || [];
+          s.pageData = [];
+        }
+        s.drivers = response.driverData || [];
+        s.tujuan = response.tujuanData || [];
+        s.hargaJual = response.hargaJualData || [];
+        s.melHarga = response.melHarga || {};
+        s.loggedInMandor = response.mandor || '';
+        s.permissions = response.permissions || {};
+        s.isAdmin = !!response.isAdmin;
+
+        if (!s.project && Array.isArray(response.projects) && response.projects.length) {
+          s.project = response.projects[0];
+        }
+        if (Array.isArray(response.projects)) {
+          sales_populateProjects(response.projects, s.project);
+        } else {
+          sales_populateProjects(['PT_ADP_YOGYAKARTA'], s.project || 'PT_ADP_YOGYAKARTA');
+        }
+
+        sales_populateDropdowns();
+        sales_toggleProjectAdminUI();
+        sales_resetNewForm(response.nextNoNota);
+        if (s.serverPaging) { s.filtered = []; s.currentPage = 1; sales_renderTable(); } else { sales_applyFilterAndSort(); }
+        hideLoading();
+
+        // 2) Revalidate di background
+        google.script.run
+          .withSuccessHandler(fresh => {
+            try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {}
+            if (fresh && fresh.success) {
+              s.serverPaging = !!fresh.serverPaging;
+              s.totalRows = parseInt(fresh.totalRows || 0, 10) || 0;
+              if (fresh.pageSize) s.rowsPerPage = parseInt(fresh.pageSize, 10) || s.rowsPerPage;
+              if (s.serverPaging) { s.pageData = fresh.salesData || []; s.all = []; } else { s.all = fresh.salesData || []; s.pageData = []; }
+              s.drivers = fresh.driverData || [];
+              s.tujuan = fresh.tujuanData || [];
+              s.hargaJual = fresh.hargaJualData || [];
+              s.melHarga = fresh.melHarga || {};
+              s.loggedInMandor = fresh.mandor || '';
+              s.permissions = fresh.permissions || {};
+              s.isAdmin = !!fresh.isAdmin;
+              if (!s.project && Array.isArray(fresh.projects) && fresh.projects.length) {
+                s.project = fresh.projects[0];
+              }
+              if (Array.isArray(fresh.projects)) {
+                sales_populateProjects(fresh.projects, s.project);
+              }
+              sales_populateDropdowns();
+              if (s.serverPaging) { s.filtered = []; s.currentPage = 1; sales_renderTable(); } else { sales_applyFilterAndSort(); }
+            }
+          })
+          .withFailureHandler(err => { /* tetap pakai cache */ })
+          .sales_getInitialData(s.project);
+        return;
+      }
+    }
+  } catch (e) { /* abaikan */ }
+  } else {
+    try { sessionStorage.removeItem(storageKey); } catch (e) {}
+    try { sessionStorage.removeItem(tableSnapKey); } catch (e) {}
+  }
+
+  // 3) Tanpa cache: ambil dari server lalu simpan
+  google.script.run
+    .withSuccessHandler(response => {
+      if (response.success) {
+        try { sessionStorage.setItem(storageKey, JSON.stringify(response)); } catch (e) {}
+        s.serverPaging = !!response.serverPaging;
+        s.totalRows = parseInt(response.totalRows || 0, 10) || 0;
+        if (response.pageSize) s.rowsPerPage = parseInt(response.pageSize, 10) || s.rowsPerPage;
+        if (s.serverPaging) { s.pageData = response.salesData || []; s.all = []; } else { s.all = response.salesData || []; s.pageData = []; }
+        s.drivers = response.driverData || [];
+        s.tujuan = response.tujuanData || [];
+        s.hargaJual = response.hargaJualData || [];
+        s.melHarga = response.melHarga || {};
+        s.loggedInMandor = response.mandor || '';
+        s.permissions = response.permissions || {};
+        s.isAdmin = !!response.isAdmin;
+
+        if (Array.isArray(response.projects)) {
+          if (!s.project && response.projects.length) {
+            s.project = response.projects[0];
+          }
+          sales_populateProjects(response.projects, s.project);
+        } else {
+          sales_populateProjects(['PT_ADP_YOGYAKARTA'], s.project || 'PT_ADP_YOGYAKARTA');
+        }
+
+        sales_populateDropdowns();
+        sales_toggleProjectAdminUI();
+        sales_resetNewForm(response.nextNoNota);
+        if (s.serverPaging) { s.filtered = []; s.currentPage = 1; sales_renderTable(); } else { sales_applyFilterAndSort(); }
+      } else {
+        showAlert('error', 'Gagal Memuat Data', response.message);
+      }
+      hideLoading();
+    })
+    .withFailureHandler(error => {
+      hideLoading();
+      showAlert('error', 'Error Server', error.message);
+    })
+    .sales_getInitialData(s.project);
+}
+
+function sales_toggleProjectAdminUI() {
+  const s = window.salesState;
+  const d = s.dom;
+  const projName = String(s.project || '');
+  const isADP = /adp/i.test(projName) || /pt\s*adp/i.test(projName);
+  const isNonADP = !isADP;
+  const canAdmin = !!s.isAdmin;
+  // Toggle visibility of project admin buttons
+  const btns = [document.getElementById('salesNewAddProjectBtn'), document.getElementById('salesNewRenameProjectBtn'), document.getElementById('salesModalAddProjectBtn'), document.getElementById('salesModalRenameProjectBtn')];
+  btns.forEach(b => { if (b) b.style.display = canAdmin ? 'inline-block' : 'none'; });
+  // Kelola harga proyek dihilangkan
+  // Toggle field Harga & Total pada form (muncul untuk non-ADP)
+  const toggleDivByInputId = (inputId, show) => {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    const wrapper = el.closest('.col-md-3');
+    if (!wrapper) return;
+    if (show) {
+      wrapper.classList.remove('d-none');
+    } else {
+      wrapper.classList.add('d-none');
+    }
+  };
+  toggleDivByInputId('salesNewHarga', isNonADP);
+  toggleDivByInputId('salesNewTotalHarga', isNonADP);
+  toggleDivByInputId('salesHarga', isNonADP);
+  toggleDivByInputId('salesTotalHarga', isNonADP);
+  // Label proyek aktif untuk card harga tidak digunakan
+}
+
+// Buka modal tambah proyek (pengganti Swal)
+function sales_openAddProjectModal(isNewForm) {
+  const s = window.salesState; const d = s.dom;
+  if (!d.addProjectModalEl) return;
+  if (!s.addProjectModal) s.addProjectModal = new bootstrap.Modal(d.addProjectModalEl);
+  if (d.addProjectForm) { d.addProjectForm.reset(); }
+  if (d.addProjMarginItems) d.addProjMarginItems.value = "";
+  s.addProjectModal.show();
+}
+
+
+function sales_parseMarginItems(raw) {
+  const items = [];
+  if (!raw) return items;
+  raw.split(/\r?\n/).forEach(line => {
+    if (!line) return;
+    const parts = line.split(/[,;\t]/).map(p => p.trim()).filter(Boolean);
+    if (parts.length < 2) return;
+    const jenis = parts[0];
+    if (!jenis) return;
+    const numeric = Number((parts[1] || '').replace(/[^0-9-]/g, ''));
+    if (!Number.isFinite(numeric) || Number.isNaN(numeric)) return;
+    items.push({ jenisPasir: jenis, margin: Math.round(Math.abs(numeric)) });
+  });
+  return items;
+}
+
+function sales_handleAddProjectSave() {
+  const s = window.salesState; const d = s.dom;
+  const name = (d.addProjName && d.addProjName.value || '').trim();
+  const tujuanRaw = (d.addProjTujuan && d.addProjTujuan.value) || '';
+  const hargaRaw = (d.addProjHarga && d.addProjHarga.value) || '';
+  if (!name) { if (typeof showAlert === 'function') showAlert('warning','Validasi','Nama proyek tidak boleh kosong.'); return; }
+  const tujuanList = tujuanRaw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  const hargaItems = [];
+  if (hargaRaw.trim()) {
+
+    hargaRaw.split(/\r?\n/).forEach(line => {
+      const p = line.split(/[,;\t]/).map(x => x.trim()).filter(Boolean);
+      if (p.length >= 2) {
+        const jenis = p[0];
+        const harga = Number((p[1] || '').replace(/[^\d.]/g,'')) || 0;
+        // Restan opsional di posisi ketiga; dukung koma desimal
+        let restan = 0;
+        if (p.length >= 3) {
+          const restanRaw = p[2].replace(/[^0-9,.-]/g,'').replace('.', '').replace(',', '.');
+          restan = parseFloat(restanRaw);
+          if (!isFinite(restan) || isNaN(restan)) restan = 0;
+        }
+        if (jenis) hargaItems.push({ jenisPasir: jenis, harga: harga, restan: restan });
+      }
+    });
+  }
+  const marginRaw = (d.addProjMarginItems && d.addProjMarginItems.value) || "";
+  const marginItems = sales_parseMarginItems(marginRaw);
+
+  // === ambil MEL opsional dari modal Tambah Proyek ===
+  const ddoc = document;
+  const melConfig = {
+    melops:  { quester: parseInt(ddoc.getElementById('addProjMelOpsQ')?.value || 0, 10),  tronton: parseInt(ddoc.getElementById('addProjMelOpsT')?.value || 0, 10) },
+    melman:  { quester: parseInt(ddoc.getElementById('addProjMelManQ')?.value || 0, 10),  tronton: parseInt(ddoc.getElementById('addProjMelManT')?.value || 0, 10) },
+    melckr:  { quester: parseInt(ddoc.getElementById('addProjMelCkrQ')?.value || 0, 10),  tronton: parseInt(ddoc.getElementById('addProjMelCkrT')?.value || 0, 10) },
+    kantor:  { quester: parseInt(ddoc.getElementById('addProjMelKantQ')?.value || 0, 10), tronton: parseInt(ddoc.getElementById('addProjMelKantT')?.value || 0, 10) }
+  };
+  const opts = marginItems.length ? { marginItems, melConfig } : { melConfig };
+  if (typeof showLoading === 'function') showLoading('Membuat proyek...');
+  google.script.run
+    .withSuccessHandler(resp => {
+      if (!(resp && resp.success)) {
+        if (typeof hideLoading === 'function') hideLoading();
+        if (typeof showAlert === 'function') showAlert('error','Gagal', (resp && resp.message) || 'Gagal menambah proyek');
+        return;
+      }
+      // Keep internal project state as key for backend filtering/sheets
+      const toKey = (v) => String(v || '').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g, '');
+      s.project = resp.key || toKey(resp.project || name);
+      const doHarga = () => {
+        if (hargaItems && hargaItems.length) {
+          google.script.run
+            .withSuccessHandler(() => { if (typeof hideLoading === 'function') hideLoading(); if (s.addProjectModal) s.addProjectModal.hide(); sales_loadInitialData(); if (typeof showAlert === 'function') showAlert('success','Berhasil','Proyek & harga tersimpan.'); })
+            .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); if (typeof showAlert === 'function') showAlert('error','Error Server', err.message); })
+            .sales_addHargaItems(s.project, hargaItems);
+        } else {
+          if (typeof hideLoading === 'function') hideLoading(); if (s.addProjectModal) s.addProjectModal.hide(); sales_loadInitialData(); if (typeof showAlert === 'function') showAlert('success','Berhasil','Proyek tersimpan.');
+        }
+      };
+      if (tujuanList && tujuanList.length) {
+        google.script.run
+          .withSuccessHandler(() => { doHarga(); })
+          .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); if (typeof showAlert === 'function') showAlert('error','Error Server', err.message); })
+          .sales_addTujuanBatch(s.project, tujuanList);
+      } else {
+        doHarga();
+      }
+    })
+    .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); if (typeof showAlert === 'function') showAlert('error','Error Server', err.message); })
+    .sales_addProject(name, opts);
+}
+
+function sales_updateMelValues(isNewForm) {
+    const s = window.salesState;
+    const d = s.dom;
+
+    // Tentukan elemen form mana yang digunakan (form baru atau form edit)
+    const volumeInput = isNewForm ? d.newVolume : d.modalVolume;
+    const melopsInput = isNewForm ? d.newMelops : d.modalMelops;
+    const melmanInput = isNewForm ? d.newMelman : d.modalMelman;
+    const melckrInput = isNewForm ? d.newMelckr : d.modalMelckr;
+    const kantorInput = isNewForm ? d.newKantor : d.modalKantor;
+
+    // Ambil nilai volume dan konversi ke angka
+    const volume = parseFloat(String(volumeInput.value).replace(',', '.')) || 0;
+
+    // Tentukan jenis potongan ('quester' atau 'tronton') berdasarkan volume
+    const melType = volume <= 15 ? 'quester' : 'tronton';
+
+    // Pastikan s.melHarga memiliki struktur yang diharapkan
+    if (s.melHarga && s.melHarga.melops) {
+        // Update nilai pada setiap input field Mel
+        melopsInput.value = sales_formatRupiah(s.melHarga.melops[melType] || 0);
+        melmanInput.value = sales_formatRupiah(s.melHarga.melman[melType] || 0);
+        melckrInput.value = sales_formatRupiah(s.melHarga.melckr[melType] || 0);
+        // Aturan dinamis untuk biaya kantor:
+        // - Proyek ADP: kantor = 0
+        // - Proyek lainnya: pakai nilai dari sheet Mel_Penjualan
+        if (kantorInput) {
+          var projName = String(s.project || '');
+          var isADP = /adp/i.test(projName) || /pt\s*adp/i.test(projName);
+          var kantorVal = isADP ? 0 : ((s.melHarga.kantor && s.melHarga.kantor[melType]) || 0);
+          kantorInput.value = sales_formatRupiah(kantorVal);
+        }
+    } else {
+        // Fallback jika struktur data tidak sesuai
+        console.error("Struktur s.melHarga tidak sesuai atau kosong.");
+    }
+}
+
+function sales_applyFilterAndSort() {
+  const s = window.salesState;
+  const d = s.dom;
+  if (s.serverPaging) { s.currentPage = 1; sales_fetchPage(); return; }
+  const searchTerm = d.filterInput.value.toLowerCase();
+  const sortCol = d.sortColumn.value;
+  const sortOrd = d.sortOrder.value;
+
+  let data = [...s.all];
+
+  if (searchTerm) {
+    data = data.filter(row => Object.values(row).join(' ').toLowerCase().includes(searchTerm));
+  }
+
+  if (sortCol) {
+    data.sort((a, b) => {
+      let valA = a[sortCol];
+      let valB = b[sortCol];
+      if (sortCol === 'tanggal') {
+        valA = sales_parseDateFromString(valA);
+        valB = sales_parseDateFromString(valB);
+        return sortOrd === 'asc' ? valA.getTime() - valB.getTime() : valB.getTime() - valA.getTime();
+      }
+      if (typeof valA === 'number' && typeof valB === 'number') {
+        return sortOrd === 'asc' ? valA - valB : valB - valA;
+      }
+      return sortOrd === 'asc' ? String(valA).localeCompare(String(valB)) : String(valB).localeCompare(String(valA));
+    });
+  }
+
+  s.filtered = data;
+  s.currentPage = 1;
+  sales_renderTable();
+}
+
+function sales_renderTable() {
+  const s = window.salesState;
+  const d = s.dom;
+  const fragment = document.createDocumentFragment();
+  const isServer = !!s.serverPaging;
+  const clientHasData = !isServer && s.filtered.length > 0;
+  const serverHasData = isServer && (s.pageData && s.pageData.length > 0);
+
+  if (!clientHasData && !serverHasData) {
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 16;
+    td.className = 'text-center';
+    td.textContent = 'Data tidak ditemukan.';
+    tr.appendChild(td);
+    fragment.appendChild(tr);
+  } else {
+    const pageData = isServer ? (s.pageData || []) : (function(){
+      const start = (s.currentPage - 1) * s.rowsPerPage;
+      const end = start + s.rowsPerPage;
+      return s.filtered.slice(start, end);
+    })();
+
+    pageData.forEach(item => {
+      const tr = document.createElement('tr');
+
+      const addCell = (text, className) => {
+        const td = document.createElement('td');
+        if (className) td.className = className;
+        td.textContent = text;
+        tr.appendChild(td);
+        return td;
+      };
+
+      addCell(String(item.noNota || ''));
+      addCell(String(item.jenisPasir || ''));
+      addCell(String(item.tanggal || ''));
+      addCell(String(item.namaDriver || ''));
+      addCell(String(item.noPol || ''));
+      addCell(String(item.jamMuat || ''));
+      addCell(String(item.tujuan || ''));
+      addCell(((parseFloat(item.volume) || 0).toFixed(1).replace('.',',')), 'text-end');
+      addCell(sales_formatRupiah(item.melops), 'text-end');
+      addCell(sales_formatRupiah(item.melman), 'text-end');
+      addCell(sales_formatRupiah(item.melckr), 'text-end');
+      addCell(sales_formatRupiah(item.kantor), 'text-end');
+      addCell(String(item.mandor || ''));
+      // Show project name with spaces for readability
+      addCell(String(item.project || '').replace(/_/g, ' '));
+
+      // Print column
+      const tdPrint = document.createElement('td');
+      if (s.permissions.penjualan_pdf_create) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-info';
+        btn.dataset.action = 'print';
+        btn.dataset.nota = String(item.noNota || '');
+        btn.title = 'Cetak';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-printer';
+        btn.appendChild(icon);
+        tdPrint.appendChild(btn);
+      } else {
+        const span = document.createElement('span');
+        span.className = 'text-muted';
+        span.textContent = '-';
+        tdPrint.appendChild(span);
+      }
+      tr.appendChild(tdPrint);
+
+      // Action column
+      const tdAction = document.createElement('td');
+      let hasAction = false;
+      if (s.permissions.penjualan_edit) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-warning';
+        btn.dataset.action = 'edit';
+        btn.dataset.nota = String(item.noNota || '');
+        btn.title = 'Edit';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-pencil-square';
+        btn.appendChild(icon);
+        tdAction.appendChild(btn);
+        hasAction = true;
+      }
+      if (s.permissions.penjualan_delete) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-danger';
+        btn.dataset.action = 'delete';
+        btn.dataset.nota = String(item.noNota || '');
+        btn.title = 'Hapus';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-trash';
+        btn.appendChild(icon);
+        tdAction.appendChild(btn);
+        hasAction = true;
+      }
+      if (!hasAction) {
+        const span = document.createElement('span');
+        span.className = 'text-muted';
+        span.textContent = '-';
+        tdAction.appendChild(span);
+      }
+      tr.appendChild(tdAction);
+
+      fragment.appendChild(tr);
+    });
+  }
+  d.tableBody.innerHTML = '';
+  d.tableBody.appendChild(fragment);
+  sales_updatePaginationControls();
+
+  // Persist a snapshot of current table markup and controls for instant reloads
+  try {
+    const projectName = s.project || 'PT_ADP_YOGYAKARTA';
+    const projectKey = String(projectName).replace(/\W+/g, '_');
+    const tableSnapKey = 'penjualan:table:v1:' + projectKey;
+    const snap = {
+      tbody: d.tableBody.innerHTML,
+      pageInfo: d.pageInfo ? d.pageInfo.textContent : '',
+      prevDisabled: d.prevPageBtn ? !!d.prevPageBtn.disabled : false,
+      nextDisabled: d.nextPageBtn ? !!d.nextPageBtn.disabled : false,
+      rowsPerPage: s.rowsPerPage,
+      currentPage: s.currentPage,
+      filter: d.filterInput ? d.filterInput.value : '',
+      sortCol: d.sortColumn ? d.sortColumn.value : '',
+      sortOrd: d.sortOrder ? d.sortOrder.value : ''
+    };
+    sessionStorage.setItem(tableSnapKey, JSON.stringify(snap));
+  } catch (e) { /* ignore snapshot errors */ }
+}
+
+function sales_updatePaginationControls() {
+  const s = window.salesState;
+  const d = s.dom;
+  const totalPages = s.serverPaging ? (Math.ceil((s.totalRows || 0) / s.rowsPerPage) || 1) : (Math.ceil(s.filtered.length / s.rowsPerPage) || 1);
+  d.pageInfo.textContent = `${s.currentPage} dari ${totalPages}`;
+  d.prevPageBtn.disabled = s.currentPage === 1;
+  d.nextPageBtn.disabled = s.currentPage === totalPages;
+}
+
+// Ambil halaman dari server saat serverPaging aktif
+function sales_fetchPage() {
+  const s = window.salesState; const d = s.dom;
+  const search = (d.filterInput && d.filterInput.value) || '';
+  const sortField = (d.sortColumn && d.sortColumn.value) || '';
+  const sortOrder = (d.sortOrder && d.sortOrder.value) || 'asc';
+  showLoading && showLoading('Memuat data...');
+  google.script.run
+    .withSuccessHandler(resp => {
+      hideLoading && hideLoading();
+      if (resp && resp.success) {
+        s.pageData = resp.rows || [];
+        s.totalRows = parseInt(resp.totalRows || s.totalRows || 0, 10) || 0;
+        sales_renderTable();
+      }
+    })
+    .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error Server', err.message); })
+    .sales_getSalesPage({ page: s.currentPage, pageSize: s.rowsPerPage, search: search, sortField: sortField, sortOrder: sortOrder, project: s.project });
+}
+
+// -----------------------------------------------------------------
+// 5. FORM & MODAL LOGIC
+// -----------------------------------------------------------------
+function sales_populateDropdowns() {
+    const s = window.salesState;
+    const d = s.dom;
+
+    const fillSelect = (selectEl, items, placeholder) => {
+        if (!selectEl) return;
+        while (selectEl.firstChild) selectEl.removeChild(selectEl.firstChild);
+        const ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = placeholder;
+        selectEl.appendChild(ph);
+        items.forEach(item => {
+            const opt = document.createElement('option');
+            const text = String(item ?? '');
+            opt.value = text;
+            opt.textContent = text;
+            selectEl.appendChild(opt);
+        });
+    };
+
+    fillSelect(d.newTujuan, s.tujuan || [], 'Pilih Tujuan');
+    fillSelect(d.modalTujuan, s.tujuan || [], 'Pilih Tujuan');
+
+    // Populate Driver Datalists: clear old options then fill with current project's drivers
+    const uniqueDriverNames = Array.from(new Set((s.drivers || []).map(drv => drv.nama))).filter(Boolean);
+    // Clear existing datalist options to avoid mixing from previous projects
+    if (d.newNamaDriverDatalist) {
+        while (d.newNamaDriverDatalist.firstChild) d.newNamaDriverDatalist.removeChild(d.newNamaDriverDatalist.firstChild);
+    }
+    if (d.modalNamaDriverDatalist) {
+        while (d.modalNamaDriverDatalist.firstChild) d.modalNamaDriverDatalist.removeChild(d.modalNamaDriverDatalist.firstChild);
+    }
+    uniqueDriverNames.sort().forEach(nama => {
+        if (d.newNamaDriverDatalist) {
+            const option1 = document.createElement('option');
+            option1.value = String(nama);
+            d.newNamaDriverDatalist.appendChild(option1);
+        }
+        if (d.modalNamaDriverDatalist) {
+            const option2 = document.createElement('option');
+            option2.value = String(nama);
+            d.modalNamaDriverDatalist.appendChild(option2);
+        }
+    });
+
+    const jenisPasirList = (s.hargaJual || []).map(p => p.jenisPasir).filter(Boolean);
+    fillSelect(d.newJenisPasir, jenisPasirList, 'Pilih Jenis Pasir');
+    fillSelect(d.modalJenisPasir, jenisPasirList, 'Pilih Jenis Pasir');
+}
+
+function sales_populateProjects(projects, current) {
+    const s = window.salesState;
+    const d = s.dom;
+    // Ensure internal state stores the sheet key (underscore form)
+    const toKey = (name) => String(name || '').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g, '');
+    const toDisplay = (key) => String(key || '').replace(/_/g, ' ');
+    s.project = toKey(current || s.project || 'PT_ADP_YOGYAKARTA');
+    const fill = (selectEl) => {
+        if (!selectEl) return;
+        while (selectEl.firstChild) selectEl.removeChild(selectEl.firstChild);
+        projects.forEach(p => {
+            const opt = document.createElement('option');
+            // Keep value as key (with underscore), show text with spaces
+            const key = toKey(p);
+            opt.value = key;
+            opt.textContent = toDisplay(key);
+            selectEl.appendChild(opt);
+        });
+        selectEl.value = s.project;
+    };
+    fill(d.newProject);
+    fill(d.modalProject);
+}
+
+function sales_onProjectChange(isNewForm) {
+    const s = window.salesState;
+    const d = s.dom;
+    const sel = isNewForm ? d.newProject : d.modalProject;
+    if (!sel) return;
+    s.project = sel.value || 'PT_ADP_YOGYAKARTA';
+    // Muat ulang data kontekstual (harga, driver, tujuan, next no nota)
+    sales_loadInitialData();
+    // Bersihkan input driver & nopol agar tidak membawa nilai dari proyek sebelumnya
+    if (d.newNamaDriverInput) d.newNamaDriverInput.value = '';
+    if (d.newNoPolInput) d.newNoPolInput.value = '';
+    if (d.modalNamaDriverInput) d.modalNamaDriverInput.value = '';
+    if (d.modalNoPolInput) d.modalNoPolInput.value = '';
+}
+
+// Prompt tambah tujuan baru menggunakan SweetAlert
+function sales_promptAddTujuan(isNewForm) {
+    const s = window.salesState;
+    Swal.fire({
+        title: 'Tambah Tujuan',
+        input: 'text',
+        inputLabel: 'Nama tujuan baru',
+        inputPlaceholder: 'Masukkan tujuan pengiriman',
+        showCancelButton: true,
+        confirmButtonText: 'Tambah',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const val = String(result.value || '').trim();
+            if (!val) {
+                showAlert('warning', 'Validasi', 'Tujuan tidak boleh kosong.');
+                return;
+            }
+            showLoading('Menambahkan tujuan...');
+            google.script.run
+              .withSuccessHandler(resp => {
+                hideLoading();
+                if (resp && resp.success) {
+                    // Tambahkan ke state dan refresh dropdown
+                    s.tujuan = Array.from(new Set([].concat(s.tujuan || [], [resp.tujuan])));
+                    sales_populateDropdowns();
+                    const d = s.dom;
+                    const sel = isNewForm ? d.newTujuan : d.modalTujuan;
+                    if (sel) sel.value = resp.tujuan;
+                    showAlert('success', 'Berhasil', 'Tujuan ditambahkan.');
+                } else {
+                    showAlert('error', 'Gagal', (resp && resp.message) || 'Gagal menambahkan tujuan');
+                }
+              })
+              .withFailureHandler(err => {
+                hideLoading();
+                showAlert('error', 'Error Server', err.message);
+              })
+              .sales_addTujuan(s.project, val);
+        }
+    });
+}
+
+// Prompt tambah proyek baru dan buatkan sheet pendukung via backend
+function sales_promptAddProject(isNewForm) {
+    // Dialihkan ke modal Bootstrap, blok Swal lama diabaikan
+    return sales_openAddProjectModal(isNewForm);
+    /*
+    Swal.fire({
+        title: 'Tambah Proyek',
+        html: `
+          <div class="text-start" style="width:100%;max-width:480px;margin:auto;">
+            <label class="form-label mb-1">Nama Proyek</label>
+            <input type="text" id="swalProjName" 
+                   class="swal2-input" 
+                   placeholder="Mis. PT_ADP_YOGYAKARTA" 
+                   style="width:100%; box-sizing:border-box; margin-bottom:10px;">
+
+            <label class="form-label mb-1">Tujuan (opsional)</label>
+            <textarea id="swalProjTujuan" 
+                      class="swal2-textarea" 
+                      placeholder="Satu tujuan per baris" 
+                      style="width:100%;height:80px; box-sizing:border-box; margin-bottom:10px;"></textarea>
+
+            <label class="form-label mb-1">Harga (opsional)</label>
+            <textarea id="swalProjHarga" 
+                      class="swal2-textarea" 
+                      placeholder="Jenis Pasir, Harga\nContoh: Pasir Kering, 175000" 
+                      style="width:100%;height:100px; box-sizing:border-box;"></textarea>
+
+            <label class="form-label mb-1">Margin Profit per Jenis (opsional)</label>
+            <textarea id="swalProjMarginItems" class="swal2-textarea" placeholder="Jenis Pasir, Margin Rp\nContoh: Pasir Kering, 25000" style="width:100%;height:110px"></textarea>
+            <small class="text-muted">Isi satu baris per jenis pasir. Margin harus dalam rupiah.</small>
+          </div>
+        `,
+        customClass: { 
+            popup: 'swal-compact',
+            confirmButton: 'btn-blue'  // custom class untuk tombol biru
+        },
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal',
+        preConfirm: () => {
+            const name = (document.getElementById('swalProjName').value || '').trim();
+            const tujuanRaw = document.getElementById('swalProjTujuan').value || '';
+            const hargaRaw = document.getElementById('swalProjHarga').value || '';
+            if (!name) {
+                Swal.showValidationMessage('Nama proyek tidak boleh kosong.');
+                return false;
+            }
+            const tujuanList = tujuanRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const hargaItems = [];
+            if (hargaRaw.trim()) {
+                hargaRaw.split(/\r?\n/).forEach(line => {
+                    const p = line.split(/[,;\t]/).map(x => x.trim()).filter(Boolean);
+                    if (p.length >= 2) {
+                        const jenis = p[0];
+                        const harga = Number((p[1] || '').replace(/[^\d.]/g,'')) || 0;
+                        if (jenis) hargaItems.push({ jenisPasir: jenis, harga: harga });
+                    }
+                });
+            }
+            const marginRaw = document.getElementById('swalProjMarginItems').value || '';
+            const marginItems = sales_parseMarginItems(marginRaw);
+            return { name, tujuanList, hargaItems, marginItems };
+        }
+    }).then(result => {
+        if (!result.isConfirmed) return;
+        const { name, tujuanList, hargaItems, margin } = result.value || {};
+        showLoading('Membuat proyek...');
+        google.script.run
+          .withSuccessHandler(resp => { ... })
+          .withFailureHandler(err => { ... })
+          .sales_addProject(name, marginItems && marginItems.length ? { marginItems } : {});
+    });
+}
+    */
+    // Dialog multi-input: nama proyek, batch tujuan (satu per baris), batch harga ("Jenis Pasir, Harga" per baris)
+    Swal.fire({
+        title: 'Tambah Proyek',
+        html: `
+          <div class="text-start">
+            <label class="form-label">Nama Proyek</label>
+            <input type="text" id="swalProjName" class="swal2-input" placeholder="Mis. PT_ADP_YOGYAKARTA" style="width:100%">
+            <label class="form-label mt-2">Tujuan (opsional)</label>
+            <textarea id="swalProjTujuan" class="swal2-textarea" placeholder="Satu tujuan per baris" style="width:100%;height:90px"></textarea>
+            <label class="form-label mt-2">Harga & Restan (opsional)</label>
+            <textarea id="swalProjHarga" class="swal2-textarea" placeholder="Jenis Pasir, Harga, Restan\nContoh: Pasir Kering, 175000, 0.5" style="width:100%;height:110px"></textarea>
+            <label class="form-label mt-2">Margin Profit per Jenis (opsional)</label>
+            <textarea id="swalProjMarginItems" class="swal2-textarea" placeholder="Jenis Pasir, Margin Rp\nContoh: Pasir Kering, 25000" style="width:100%;height:110px"></textarea>
+            <small class="text-muted">Isi satu baris per jenis pasir. Margin harus dalam rupiah.</small>
+          </div>
+        `,
+        customClass: { popup: 'swal-compact' },
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal',
+        preConfirm: () => {
+            const name = (document.getElementById('swalProjName').value || '').trim();
+            const tujuanRaw = document.getElementById('swalProjTujuan').value || '';
+            const hargaRaw = document.getElementById('swalProjHarga').value || '';
+            if (!name) {
+                Swal.showValidationMessage('Nama proyek tidak boleh kosong.');
+                return false;
+            }
+            // Parse tujuan: satu per baris
+            const tujuanList = tujuanRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            // Parse harga: "nama, harga, restan" per baris (restan opsional)
+            const hargaItems = [];
+            if (hargaRaw.trim()) {
+                hargaRaw.split(/\r?\n/).forEach(line => {
+                    const p = line.split(/[,;\t]/).map(x => x.trim()).filter(Boolean);
+                    if (p.length >= 2) {
+                        const jenis = p[0];
+                        const harga = Number((p[1] || '').replace(/[^\d.]/g,'')) || 0;
+                        let restan = 0;
+                        if (p.length >= 3) {
+                          const restanRaw = p[2].replace(/[^0-9,.-]/g,'').replace('.', '').replace(',', '.');
+                          restan = parseFloat(restanRaw);
+                          if (!isFinite(restan) || isNaN(restan)) restan = 0;
+                        }
+                        if (jenis) hargaItems.push({ jenisPasir: jenis, harga: harga, restan: restan });
+                    }
+                });
+            }
+            return { name, tujuanList, hargaItems, margin: marginPayload };
+        }
+    }).then(result => {
+        if (!result.isConfirmed) return;
+        const { name, tujuanList, hargaItems, margin } = result.value || {};
+        showLoading('Membuat proyek...');
+        google.script.run
+          .withSuccessHandler(resp => {
+            if (!(resp && resp.success)) {
+              hideLoading();
+              showAlert('error','Gagal', (resp && resp.message) || 'Gagal menambah proyek');
+              return;
+            }
+            const s = window.salesState;
+            const toKey = (v) => String(v || '').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g, '');
+            s.project = resp.key || toKey(resp.project || name);
+            // Chain: tambah tujuan (jika ada), lalu harga (jika ada), lalu reload
+            const doHarga = () => {
+              if (hargaItems && hargaItems.length) {
+                google.script.run
+                  .withSuccessHandler(r2 => { hideLoading(); sales_loadInitialData(); showAlert('success','Berhasil','Proyek & harga tersimpan.'); })
+                  .withFailureHandler(err => { hideLoading(); showAlert('error','Error Server', err.message); })
+                  .sales_addHargaItems(s.project, hargaItems);
+              } else {
+                hideLoading(); sales_loadInitialData(); showAlert('success','Berhasil','Proyek tersimpan.');
+              }
+            };
+            if (tujuanList && tujuanList.length) {
+              google.script.run
+                .withSuccessHandler(r1 => { doHarga(); })
+                .withFailureHandler(err => { hideLoading(); showAlert('error','Error Server', err.message); })
+                .sales_addTujuanBatch(s.project, tujuanList);
+            } else {
+              doHarga();
+            }
+          })
+          .withFailureHandler(err => { hideLoading(); showAlert('error','Error Server', err.message); })
+          .sales_addProject(name, marginItems && marginItems.length ? { marginItems } : {});
+    });
+}
+
+function sales_promptRenameProject(isNewForm) {
+    const s = window.salesState;
+    const d = s.dom;
+    const current = isNewForm ? (d.newProject && d.newProject.value) : (d.modalProject && d.modalProject.value);
+    if (!current) { showAlert('warning', 'Validasi', 'Pilih proyek terlebih dulu.'); return; }
+    Swal.fire({
+        title: 'Ganti Nama Proyek',
+        input: 'text',
+        inputLabel: 'Nama baru untuk proyek',
+        inputValue: current,
+        customClass: { popup: 'swal-compact' },
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            const newName = String(result.value || '').trim();
+            if (!newName) { showAlert('warning', 'Validasi', 'Nama proyek tidak boleh kosong.'); return; }
+            showLoading('Mengubah nama proyek...');
+            google.script.run
+              .withSuccessHandler(resp => {
+                hideLoading();
+                if (resp && resp.success) {
+                    const toKey = (v) => String(v || '').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g, '');
+                    s.project = toKey(resp.project || newName);
+                    sales_loadInitialData();
+                    showAlert('success', 'Berhasil', 'Nama proyek diperbarui.');
+                } else {
+                    showAlert('error', 'Gagal', (resp && resp.message) || 'Gagal mengubah nama proyek');
+                }
+              })
+              .withFailureHandler(err => { hideLoading(); showAlert('error', 'Error Server', err.message); })
+              .sales_renameProject(current, newName);
+        }
+    });
+}
+
+function sales_resetNewForm(nextNoNota) {
+  const s = window.salesState;
+  const d = s.dom;
+  d.newForm.reset();
+  d.newForm.classList.remove('was-validated');
+  // Pastikan pilihan Proyek tetap sesuai state setelah reset form
+  if (d.newProject) {
+    d.newProject.value = s.project || d.newProject.value;
+  }
+  d.newNoNota.value = nextNoNota;
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0'); // Bulan dimulai dari 0, jadi +1
+  const day = String(today.getDate()).padStart(2, '0');
+  d.newTanggal.value = `${year}-${month}-${day}`;
+  d.newJamMuat.value = new Date().toTimeString().slice(0, 5);
+  d.newMandor.value = s.loggedInMandor;
+  d.newNoPolInput.value = '';
+  d.newNamaDriverInput.value = '';
+  d.newVolume.value = '0,0';
+  d.newHarga.value = sales_formatRupiah(0);
+  d.newTotalHarga.value = sales_formatRupiah(0);
+  sales_updateMelValues(true); // Ini akan mengatur nilai Mel berdasarkan volume awal (0)
+}
+
+function sales_updateNoPol(isNewForm) {
+  const s = window.salesState;
+  const d = s.dom;
+  // Menggunakan input teks untuk nama driver
+  const driverInput = isNewForm ? d.newNamaDriverInput : d.modalNamaDriverInput;
+  const noPolInput = isNewForm ? d.newNoPolInput : d.modalNoPolInput;
+  // Cari driver berdasarkan nilai dari input teks
+  const selectedDriver = s.drivers.find(drv => drv.nama === driverInput.value);
+  noPolInput.value = selectedDriver ? selectedDriver.noPol : '';
+}
+
+function sales_updateHarga(isNewForm) {
+  const s = window.salesState;
+  const d = s.dom;
+  const jenisPasirSelect = isNewForm ? d.newJenisPasir : d.modalJenisPasir;
+  const hargaInput = isNewForm ? d.newHarga : d.modalHarga;
+  const selectedPasir = s.hargaJual.find(p => p.jenisPasir === jenisPasirSelect.value);
+  hargaInput.value = selectedPasir ? sales_formatRupiah(selectedPasir.harga) : sales_formatRupiah(0);
+  sales_calculateTotal(isNewForm);
+}
+
+function sales_calculateTotal(isNewForm) {
+  const d = window.salesState.dom;
+  const hargaInput = isNewForm ? d.newHarga : d.modalHarga;
+  const volumeInput = isNewForm ? d.newVolume : d.modalVolume;
+  const totalInput = isNewForm ? d.newTotalHarga : d.modalTotalHarga;
+  
+  const harga = sales_parseRupiah(hargaInput.value);
+  const volume = parseFloat(String(volumeInput.value).replace(',', '.')) || 0;
+  totalInput.value = sales_formatRupiah(harga * volume);
+}
+
+function sales_openEditModal(noNota) {
+  const s = window.salesState;
+  const d = s.dom;
+  const data = s.all.find(item => item.noNota == noNota);
+  if (!data) {
+    showAlert('error', 'Data Tidak Ditemukan', `Data dengan No. Nota ${noNota} tidak dapat ditemukan.`);
+    return;
+  }
+  s.editingNoNota = noNota;
+  
+  d.modalNoNota.value = data.noNota;
+  d.modalTanggal.value = data.tanggal.split('/').reverse().join('-');
+  d.modalJamMuat.value = data.jamMuat;
+  if (d.modalProject) {
+    d.modalProject.value = data.project || s.project || 'PT_ADP_YOGYAKARTA';
+    d.modalProject.disabled = true;
+  }
+  d.modalNamaDriverInput.value = data.namaDriver;
+  d.modalNoPolInput.value = data.noPol;
+  // Set nilai tujuan; jika tidak ada di opsi, tambahkan sementara agar muncul
+  (function(){
+    const sel = d.modalTujuan;
+    const val = String(data.tujuan || '').trim();
+    if (sel) {
+      const exists = Array.from(sel.options || []).some(o => String(o.value) === val);
+      if (!exists && val) {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        sel.appendChild(opt);
+      }
+      sel.value = val;
+    }
+  })();
+  d.modalJenisPasir.value = data.jenisPasir;
+  d.modalVolume.value = String(data.volume).replace('.',',');
+  d.modalHarga.value = sales_formatRupiah(data.harga);
+  if (d.modalHarga) d.modalHarga.readOnly = true;
+  d.modalTotalHarga.value = sales_formatRupiah(data.total);
+  if (d.modalTotalHarga) d.modalTotalHarga.readOnly = true;
+  d.modalMandor.value = data.mandor;
+  
+  sales_updateMelValues(false); // Ini akan mengatur nilai Mel sesuai volume data yang diedit
+
+
+  if (s.dom.modalSavePrintBtn) {
+      s.dom.modalSavePrintBtn.style.display = s.permissions.penjualan_pdf_create ? 'inline-block' : 'none';
+  }
+
+  // Sembunyikan Harga & Total untuk PT_ADP_YOGYAKARTA
+  (function(){
+    const projName = String(data.project || '').toLowerCase();
+    const isADP = /adp/.test(projName) || /pt\s*adp/.test(projName);
+    const toggleDivByInputId = (inputId, show) => {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const wrapper = el.closest('.col-md-3');
+      if (!wrapper) return;
+      if (show) wrapper.classList.remove('d-none'); else wrapper.classList.add('d-none');
+    };
+    toggleDivByInputId('salesHarga', !isADP);
+    toggleDivByInputId('salesTotalHarga', !isADP);
+  })();
+
+  s.modalInstance.show();
+}
+
+// -----------------------------------------------------------------
+// 6. SERVER COMMUNICATION (CRUD & Print)
+// -----------------------------------------------------------------
+function sales_handleSave(isEdit, printAndSave) {
+  const s = window.salesState;
+  const d = s.dom;
+  const form = isEdit ? d.modalForm : d.newForm;
+  if (s.isProcessing) return;
+  
+  // Periksa izin sebelum menyimpan
+  const requiredPermission = isEdit ? 'penjualan_edit' : 'penjualan_add';
+  if (!s.permissions[requiredPermission]) {
+      showAlert('error', 'Akses Ditolak', `Anda tidak memiliki izin untuk ${isEdit ? 'mengedit' : 'menambah'} data penjualan.`);
+      return;
+  }
+
+  if (!form.checkValidity()) {
+    form.classList.add('was-validated');
+    return;
+  }
+  
+  // Ambil nama driver dari input teks
+  const selectedDriverName = isEdit ? d.modalNamaDriverInput.value : d.newNamaDriverInput.value;
+  // Cari driver di array drivers berdasarkan nama yang diketik
+  const selectedDriver = s.drivers.find(drv => drv.nama === selectedDriverName);
+
+  // Pastikan selectedDriver ditemukan sebelum mengakses propertinya
+  if (!selectedDriver) {
+      showAlert('error', 'Validasi Input', 'Nama Driver tidak valid. Pilih dari daftar yang tersedia atau pastikan nama driver sudah benar.');
+      return;
+  }
+
+  const formData = {
+    project: isEdit && d.modalProject ? d.modalProject.value : s.project,
+    jenisPasir: isEdit ? d.modalJenisPasir.value : d.newJenisPasir.value,
+    tanggal: isEdit ? d.modalTanggal.value : d.newTanggal.value,
+    jamMuat: isEdit ? d.modalJamMuat.value : d.newJamMuat.value,
+    namaDriver: selectedDriver.nama, // Ambil dari objek driver yang ditemukan
+    noPol: selectedDriver.noPol,     // Ambil dari objek driver yang ditemukan
+    tujuan: isEdit ? d.modalTujuan.value : d.newTujuan.value,
+    volume: sales_parseRupiah(isEdit ? d.modalVolume.value : d.newVolume.value),
+    harga: sales_parseRupiah(isEdit ? d.modalHarga.value : d.newHarga.value),
+    total: sales_parseRupiah(isEdit ? d.modalTotalHarga.value : d.newTotalHarga.value),
+    melops: sales_parseRupiah(isEdit ? d.modalMelops.value : d.newMelops.value),
+    melman: sales_parseRupiah(isEdit ? d.modalMelman.value : d.newMelman.value),
+    melckr: sales_parseRupiah(isEdit ? d.modalMelckr.value : d.newMelckr.value),
+    kantor: sales_parseRupiah(isEdit ? d.modalKantor.value : d.newKantor.value),
+    mandor: isEdit ? d.modalMandor.value : d.newMandor.value,
+  };
+
+  // Validasi: Volume wajib > 0 agar bisa disimpan atau dicetak
+  const volNum = parseFloat(formData.volume) || 0;
+  if (volNum <= 0) {
+    hideLoading();
+    sales_setProcessing(false);
+    showAlert('error', 'Validasi Input', 'Volume harus lebih dari 0 untuk menyimpan atau mencetak.');
+    return;
+  }
+
+  showLoading('Menyimpan data...');
+  sales_setProcessing(true);
+  const serverFunction = isEdit ? 'sales_updateData' : 'sales_addNewData';
+  const serverArgs = isEdit ? [s.editingNoNota, formData] : [formData];
+
+  const runner = google.script.run
+    .withSuccessHandler(response => {
+      hideLoading();
+      sales_setProcessing(false);
+      if (response.success) {
+        if (isEdit) s.modalInstance.hide();
+        
+        if (printAndSave) {
+          // Periksa izin untuk mencetak PDF
+          if (s.permissions.penjualan_pdf_create) {
+            const noNotaToPrint = isEdit ? s.editingNoNota : response.noNota;
+            sales_printInvoice(noNotaToPrint, true); 
+          } else {
+            showAlert('warning', 'Izin Ditolak', 'Anda tidak memiliki izin untuk mencetak invoice.');
+            try { 
+              const projectKey = String(s.project || 'PT_ADP_YOGYAKARTA').replace(/\W+/g, '_');
+              sessionStorage.removeItem('penjualan:initial:v1:' + projectKey);
+              sessionStorage.removeItem('penjualan:table:v1:' + projectKey);
+            } catch (e) {}
+            sales_loadInitialData(); // Force fetch agar tidak menampilkan cache lama
+          }
+        } else {
+           try { 
+             const projectKey = String(s.project || 'PT_ADP_YOGYAKARTA').replace(/\W+/g, '_');
+             sessionStorage.removeItem('penjualan:initial:v1:' + projectKey);
+             sessionStorage.removeItem('penjualan:table:v1:' + projectKey);
+           } catch (e) {}
+           sales_loadInitialData();
+        }
+      } else {
+        showAlert('error', 'Gagal', response.message);
+      }
+    })
+    .withFailureHandler(error => {
+      hideLoading();
+      sales_setProcessing(false);
+      showAlert('error', 'Error Server', error.message);
+    });
+  if (isEdit) {
+    runner.sales_updateData(s.editingNoNota, formData);
+  } else {
+    runner.sales_addNewData(formData);
+  }
+}
+
+function sales_confirmDelete(noNota) {
+  const s = window.salesState;
+  // Periksa izin sebelum menghapus
+  if (!s.permissions.penjualan_delete) {
+      showAlert('error', 'Akses Ditolak', 'Anda tidak memiliki izin untuk menghapus data penjualan.');
+      return;
+  }
+
+  showConfirm(
+    'Anda Yakin?',
+    `Data penjualan No. Nota ${noNota} akan dihapus permanen.`,
+    'Ya, Hapus!',
+    () => {
+      showLoading('Menghapus data...');
+      sales_setProcessing(true);
+      google.script.run
+        .withSuccessHandler(response => {
+          hideLoading();
+          sales_setProcessing(false);
+          if (response.success) {
+            try { 
+              const projectKey = String(s.project || 'PT_ADP_YOGYAKARTA').replace(/\W+/g, '_');
+              sessionStorage.removeItem('penjualan:initial:v1:' + projectKey);
+              sessionStorage.removeItem('penjualan:table:v1:' + projectKey);
+            } catch (e) {}
+            sales_loadInitialData();
+          } else {
+            showAlert('error', 'Gagal Menghapus', response.message);
+          }
+        })
+        .withFailureHandler(error => {
+          hideLoading();
+          sales_setProcessing(false);
+          showAlert('error', 'Error Server', error.message);
+        })
+        .sales_deleteData(noNota);
+    }
+  );
+}
+function sales_printInvoice(noNota, savePdf = false) {
+  const s = window.salesState;
+  // Periksa izin sebelum mencetak
+  if (!s.permissions.penjualan_pdf_create) {
+      showAlert('error', 'Akses Ditolak', 'Anda tidak memiliki izin untuk mencetak invoice penjualan.');
+      return;
+  }
+  if (s.isProcessing) return;
+
+  showLoading('Menyiapkan invoice...');
+  sales_setProcessing(true);
+  google.script.run
+    .withSuccessHandler(response => {
+      hideLoading();
+      if (response.success && response.html) {
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = 'none';
+        iframe.style.left = '-9999px';
+        document.body.appendChild(iframe);
+        iframe.contentWindow.document.open();
+        iframe.contentWindow.document.write(response.html);
+        iframe.contentWindow.document.close();
+        
+        iframe.onload = function() {
+          sales_loadInitialData(); 
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+          
+          // --- PERUBAHAN UTAMA DIMULAI DI SINI ---
+          if (savePdf) {
+            google.script.run
+              .withSuccessHandler(pdfResponse => {
+                // pdfResponse sekarang berisi { success, message, pdfUrl, nextNoNota }
+                if (pdfResponse.success) {
+                  // Gunakan nextNoNota dari respons untuk me-reset form
+                  if (pdfResponse.nextNoNota) {
+                    sales_resetNewForm(pdfResponse.nextNoNota);
+                  }
+                } else {
+                  showAlert('error', 'Gagal Simpan PDF', pdfResponse.message);
+                }
+                document.body.removeChild(iframe); 
+                sales_setProcessing(false);
+              })
+              .withFailureHandler(err => {
+                showAlert('error', 'Error Server', 'Gagal menyimpan PDF: ' + err.message);
+                document.body.removeChild(iframe);
+                sales_setProcessing(false);
+              })
+              .sales_savePdfInvoice(noNota);
+          } else {
+             // Jika tidak menyimpan PDF, kita tetap perlu mendapatkan no nota baru
+             // untuk reset form, jadi panggilan terpisah masih diperlukan di sini.
+             google.script.run
+                .withSuccessHandler(nextNoNota => {
+                    sales_resetNewForm(nextNoNota);
+                    sales_setProcessing(false);
+                })
+                .sales_getNextNoNota();
+            document.body.removeChild(iframe);
+          }
+          // --- PANGGILAN TERPISAH KE sales_getNextNoNota() DIHAPUS DARI ALUR savePdf ---
+          // --- PERUBAHAN UTAMA SELESAI ---
+        };
+      } else {
+        showAlert('error', 'Gagal Mencetak', response.message);
+      }
+    })
+    .withFailureHandler(error => {
+      hideLoading();
+      sales_setProcessing(false);
+      showAlert('error', 'Error Server', error.message);
+    })
+    .sales_getInvoiceHtml(noNota);
+}
+
+// -----------------------------------------------------------------
+// 7. UTILITY FUNCTIONS
+// -----------------------------------------------------------------
+function sales_parseRupiah(rupiahStr) {
+  if (typeof rupiahStr === 'number') return rupiahStr;
+  return parseFloat(String(rupiahStr).replace(/[^0-9,]/g, '').replace(',', '.')) || 0;
+}
+
+function sales_formatRupiah(number) {
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number || 0);
+}
+
+function sales_parseDateFromString(dateString) { // dd/MM/yyyy
+  if (!dateString || typeof dateString !== 'string') return null;
+  const parts = dateString.split('/');
+  if (parts.length === 3) {
+    return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+  }
+  return new Date(0); // return epoch if invalid
+}
+
+function sales_debounce(func, delay) {
+  var timeout;
+  return function() {
+    var context = this, args = arguments;
+    clearTimeout(timeout);
+    timeout = setTimeout(function() { func.apply(context, args); }, delay);
+  };
+}
+
+// Cegah double-submit dan nonaktifkan tombol saat proses berlangsung
+function sales_setProcessing(isOn) {
+  const s = window.salesState;
+  s.isProcessing = !!isOn;
+  const d = s.dom;
+  const toggle = (el) => { if (el) el.disabled = isOn; };
+
+  // Tombol di form baru
+  toggle(d.newSaveOnlyBtn);
+  toggle(d.newSavePrintBtn);
+  // Tombol di modal (jika ada)
+  toggle(d.modalSaveOnlyBtn);
+  toggle(d.modalSavePrintBtn);
+  // Tombol aksi pada tabel
+  if (d.tableBody) {
+    d.tableBody.querySelectorAll('button').forEach(btn => { btn.disabled = isOn; });
+  }
+}
+
+// -----------------------------------------------------------------
+// 8. PROJECT FORM WIZARD
+// -----------------------------------------------------------------
+// State untuk wizard form tambah proyek
+window.projectFormState = {
+    currentStep: 1,
+    totalSteps: 3,
+    steps: ['step1', 'step2', 'step3'],
+    stepTitles: ['Informasi Dasar', 'Tujuan & Harga', 'Margin & MEL']
+};
+
+// Inisialisasi wizard form tambah proyek
+function sales_initProjectFormWizard() {
+    const s = window.salesState;
+    const d = s.dom;
+    const wizard = window.projectFormState;
+    
+    // Reset state
+    wizard.currentStep = 1;
+    
+    // Get DOM elements
+    const prevBtn = document.getElementById('prevStepBtn');
+    const nextBtn = document.getElementById('nextStepBtn');
+    const stepIndicator = document.getElementById('stepIndicator');
+    const stepTabs = document.querySelectorAll('#projectFormSteps .nav-link');
+    
+    // Update UI
+    sales_updateProjectFormUI();
+    
+    // Event listeners for navigation buttons
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            if (wizard.currentStep > 1) {
+                wizard.currentStep--;
+                sales_updateProjectFormUI();
+            }
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            if (wizard.currentStep < wizard.totalSteps) {
+                // Validate current step before proceeding
+                if (sales_validateProjectFormStep(wizard.currentStep)) {
+                    wizard.currentStep++;
+                    sales_updateProjectFormUI();
+                }
+            }
+        });
+    }
+    
+    // Event listeners for step tabs
+    stepTabs.forEach((tab, index) => {
+        tab.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetStep = index + 1;
+            
+            // Allow navigation to previous steps or validate before moving to next steps
+            if (targetStep < wizard.currentStep || sales_validateProjectFormStep(wizard.currentStep)) {
+                wizard.currentStep = targetStep;
+                sales_updateProjectFormUI();
+            }
+        });
+    });
+}
+
+// Update UI untuk wizard form tambah proyek
+function sales_updateProjectFormUI() {
+    const wizard = window.projectFormState;
+    const prevBtn = document.getElementById('prevStepBtn');
+    const nextBtn = document.getElementById('nextStepBtn');
+    const stepIndicator = document.getElementById('stepIndicator');
+    const stepTabs = document.querySelectorAll('#projectFormSteps .nav-link');
+    const stepPanes = document.querySelectorAll('.tab-pane');
+    
+    // Update step indicator
+    if (stepIndicator) {
+        stepIndicator.textContent = `Langkah ${wizard.currentStep} dari ${wizard.totalSteps}`;
+    }
+    
+    // Update navigation buttons
+    if (prevBtn) {
+        prevBtn.disabled = wizard.currentStep === 1;
+    }
+    
+    if (nextBtn) {
+        if (wizard.currentStep === wizard.totalSteps) {
+            nextBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Selesai';
+            nextBtn.classList.remove('btn-primary');
+            nextBtn.classList.add('btn-success');
+        } else {
+            nextBtn.innerHTML = 'Selanjutnya<i class="bi bi-arrow-right ms-1"></i>';
+            nextBtn.classList.remove('btn-success');
+            nextBtn.classList.add('btn-primary');
+        }
+    }
+    
+    // Update step tabs
+    stepTabs.forEach((tab, index) => {
+        const stepNum = index + 1;
+        if (stepNum === wizard.currentStep) {
+            tab.classList.add('active');
+        } else {
+            tab.classList.remove('active');
+        }
+    });
+    
+    // Update step panes
+    stepPanes.forEach((pane, index) => {
+        const stepNum = index + 1;
+        if (stepNum === wizard.currentStep) {
+            pane.classList.add('show', 'active');
+        } else {
+            pane.classList.remove('show', 'active');
+        }
+    });
+}
+
+// Validasi step form tambah proyek
+function sales_validateProjectFormStep(step) {
+    const form = document.getElementById('salesAddProjectForm');
+    let isValid = true;
+    let errorMessage = '';
+    
+    // Remove previous validation classes
+    const invalidFields = form.querySelectorAll('.is-invalid');
+    invalidFields.forEach(field => field.classList.remove('is-invalid'));
+    
+    // Validate based on current step
+    switch(step) {
+        case 1:
+            // Step 1: Validate project name
+            const projectName = document.getElementById('addProjName');
+            if (!projectName || !projectName.value.trim()) {
+                projectName.classList.add('is-invalid');
+                isValid = false;
+                errorMessage = 'Nama proyek harus diisi';
+            }
+            break;
+            
+        case 2:
+            // Step 2: No required fields, but we can validate formats if needed
+            // For now, we'll consider it always valid
+            break;
+            
+        case 3:
+            // Step 3: No required fields, but we can validate formats if needed
+            // For now, we'll consider it always valid
+            break;
+    }
+    
+    // Show error message if validation fails
+    if (!isValid && errorMessage) {
+        showAlert('warning', 'Validasi Form', errorMessage);
+    }
+    
+    return isValid;
+}
+
+// -----------------------------------------------------------------
+// 9. INITIALIZATION
+// -----------------------------------------------------------------
+window.initPenjualanPage = function() {
+    // 1. Setup DOM references
+    sales_setupDomReferences();
+    const s = window.salesState;
+
+    // 2. Dispose old modal and create new one
+    if (s.modalInstance) {
+        s.modalInstance.dispose();
+    }
+    s.modalInstance = new bootstrap.Modal(s.dom.modalEl);
+
+    // 3. Setup listeners
+    sales_setupEventListeners();
+
+    // 4. Load initial data
+    sales_loadInitialData();
+    
+    // 5. Initialize project form wizard when modal is shown
+    const addProjectModal = document.getElementById('salesAddProjectModal');
+    if (addProjectModal) {
+        addProjectModal.addEventListener('shown.bs.modal', function() {
+            sales_initProjectFormWizard();
+        });
+    }
+};
+</script>

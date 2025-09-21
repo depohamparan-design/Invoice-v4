@@ -1,0 +1,82 @@
+*** Begin Patch
+*** Update File: LabaRugi_backend.js
+@@
+ function _sumOtherCategories(map, known) {
+   const kset = new Set((known||[]).map(s => String(s).toLowerCase()));
+   return Object.keys(map||{}).reduce((acc, k) => {
+     if (!kset.has(String(k).toLowerCase())) acc += parseFloat(map[k]||0) || 0;
+     return acc;
+   }, 0);
+ }
+ 
++/**
++ * Aggregator: data awal (daily summary + period summary) dalam 1 kali baca sumber.
++ */
++function labaRugi_getInitData(dateRangeISO) {
++  const session = getActiveUserSession();
++  if (!session || !session.isLoggedIn || !isAuthorized(session.role, 'labarugi_read')) {
++    return { success: false, error: 'Akses ditolak. Membutuhkan izin labarugi_read.' };
++  }
++  try {
++    if (!dateRangeISO || dateRangeISO.length < 2) throw new Error('Rentang tanggal tidak valid');
++    const startDate = new Date(dateRangeISO[0]);
++    const endDate = new Date(dateRangeISO[1]);
++    endDate.setHours(23,59,59,999);
++
++    const cache = CacheService.getScriptCache();
++    const cb = cache.get('dashboarddepo_cb') || 'cb0';
++    const key = ['lr_init', String(dateRangeISO[0]).slice(0,10), String(dateRangeISO[1]).slice(0,10), cb].join('_');
++    const cached = cache.get(key);
++    if (cached) { try { return JSON.parse(cached); } catch(e) {} }
++
++    // Sumber data sekali
++    const penjualan = _getSheetData(SHEET_PENJUALAN);
++    const pembelian = _getSheetData(SHEET_PEMBELIAN);
++    const jual = _filterDataByDate(penjualan, 2, startDate, endDate);
++    const beli = _filterDataByDate(pembelian, 2, startDate, endDate);
++    const opr = _getOperasionalSummaryByDate(startDate, endDate, true);
++
++    // Daily summary
++    const jualByDate = _groupDataByDate(jual, 2, 9);
++    const beliByDate = _groupDataByDate(beli, 2, 9);
++    const bebanByDate = (opr && opr.kreditByDate) || {};
++    const allDates = Array.from(new Set([ ...Object.keys(jualByDate), ...Object.keys(beliByDate), ...Object.keys(bebanByDate) ])).sort();
++    const dailyRows = [];
++    let sumJ=0,sumB=0,sumO=0,sumOut=0,sumSaldo=0;
++    allDates.forEach(d => {
++      const penjualanRp = parseFloat(jualByDate[d] || 0);
++      const pembelianRp = parseFloat(beliByDate[d] || 0);
++      const bebanRp = parseFloat(bebanByDate[d] || 0);
++      const out = pembelianRp + bebanRp;
++      const saldo = penjualanRp - out;
++      dailyRows.push({ tanggal: d, penjualan: penjualanRp, pembelian: pembelianRp, bebanOperasional: bebanRp, totalPengeluaran: out, saldoHarian: saldo });
++      sumJ += penjualanRp; sumB += pembelianRp; sumO += bebanRp; sumOut += out; sumSaldo += saldo;
++    });
++
++    // Period summary
++    const revenue = _sumColumn(jual, 9);
++    const hpp = _sumColumn(beli, 9);
++    const gross = revenue - hpp;
++    const beban = parseFloat((opr && opr.totalKredit) || 0);
++    const net = gross - beban;
++
++    const revByProject = {};
++    jual.forEach(r => { const p = (r[17] || 'Umum').toString().trim(); const val = parseFloat(r[9]) || 0; if (p) revByProject[p] = (revByProject[p] || 0) + val; });
++    const totalRev = Object.values(revByProject).reduce((a,b)=>a+b,0) || 0;
++    const perProject = Object.keys(revByProject).sort().map(p => {
++      const rv = revByProject[p] || 0; const prop = totalRev>0? rv/totalRev : 0;
++      const hppAlloc = Math.round(hpp * prop);
++      const grossAlloc = rv - hppAlloc;
++      const bebanAlloc = Math.round(beban * prop);
++      const netAlloc = grossAlloc - bebanAlloc;
++      return { project: p, revenue: rv, hpp: hppAlloc, grossProfit: grossAlloc, operasional: bebanAlloc, netProfit: netAlloc };
++    });
++
++    const payload = { success: true, daily: { rows: dailyRows, summary: { totalPenjualan: sumJ, totalPembelian: sumB, totalBeban: sumO, totalPengeluaran: sumOut, totalSaldo: sumSaldo } }, period: { summary: { revenue, hpp, grossProfit: gross, operasional: beban, netProfit: net }, perProject } };
++    cache.put(key, JSON.stringify(payload), 180);
++    return payload;
++  } catch (e) {
++    return { success: false, error: e.toString() };
++  }
++}
+*** End Patch

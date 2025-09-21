@@ -1,0 +1,9 @@
+      });
+
+      // Mulai timer pertama kali saat halaman dimuat
+      resetInactivityTimer();
+    });
+  </script>
+
+</body>
+</html>

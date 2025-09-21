@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Depo Hamparan - Dashboard</title>
+  
+  <!-- Memuat CSS global dari file include -->
+  <?!= include('Sidebar_css'); ?>
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+  
+  <!-- Flatpickr (Date Picker) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  
+  <style>
+    /* CSS Lengkap untuk Tata Letak Utama SPA */
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .sidebar-container {
+      width: 250px;
+      height: 100vh;
+      background: #ffffff;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+      transition: transform 0.3s ease-in-out;
+      transform: translateX(0); /* Default terlihat di desktop */
+    }
+
+    .main-content-wrapper {
+      flex-grow: 1;
+      margin-left: 250px; /* Sesuaikan dengan lebar sidebar */
+      padding: 20px;
+      transition: margin-left 0.3s ease;
+      position: relative;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999; /* Di bawah sidebar */
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    .overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .sidebar-toggle-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 1050; /* Di atas semua elemen lain */
+      background-color: #0d6efd; /* Bootstrap primary blue */
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none; /* Sembunyikan di desktop */
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* Aturan untuk Tampilan Mobile */
+    @media (max-width: 768px) {
+      .main-content-wrapper {
+        margin-left: 0;
+        padding: 15px;
+      }
+      .sidebar-toggle-btn {
+        display: block; /* Tampilkan tombol toggle */
+      }
+      .sidebar-container {
+        transform: translateX(-100%); /* Sembunyikan sidebar di luar layar */
+      }
+      .sidebar-container.active {
+        transform: translateX(0); /* Tampilkan sidebar saat aktif */
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Container -->
+  <div class="sidebar-container" id="sidebar">
+    <?!= include('Sidebar'); ?>
+  </div>
+
+  <!-- Overlay untuk mode mobile -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Konten Utama -->
+  <div class="main-content-wrapper">  
+    <button class="sidebar-toggle-btn" id="sidebarToggle">
+      <i class="bi bi-list"></i>
+    </button>
+      
+    <!-- Area konten dinamis akan dimuat di sini -->
+    <div id="dynamic-content">
+      <!-- Konten default akan dimuat oleh JS -->
+    </div>
+
+    <!-- ===== PERUBAHAN: LOADER MENGGUNAKAN BOOTSTRAP SPINNER ===== -->
+    <div id="content-loader" class="content-loader-overlay" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    <!-- ========================================================== -->
+
+  </div>
+
+  <!-- Bootstrap Bundle with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+  <!-- Memuat JavaScript global dari file include -->
+  <?!= include('Sidebar_js'); ?>
+
+  <script>
+    // --- CACHING & DYNAMIC PAGE LOADING ---
+
+    // Inisialisasi cache di window object agar persisten antar pemanggilan
+    window.pageCache = window.pageCache || {};
+    
+    // Helper cache sederhana (in-memory + sessionStorage)
+    function getCachedPage(pageName) {
+      if (window.pageCache[pageName]) return window.pageCache[pageName];
+      try {
+        const cached = sessionStorage.getItem('page:' + pageName);
+        if (cached) {
+          window.pageCache[pageName] = cached;
+          return cached;
+        }
+      } catch (e) {
+        console.warn('SessionStorage tidak tersedia:', e);
+      }
+      return null;
+    }
+    function setCachedPage(pageName, htmlContent) {
+      window.pageCache[pageName] = htmlContent;
+      try {
+        sessionStorage.setItem('page:' + pageName, htmlContent);
+      } catch (e) {
+        // Bisa saja storage penuh atau diblokir; abaikan agar tidak mengganggu UX
+      }
+    }
+    
+        /**
+     * Memuat konten halaman-halaman penting di latar belakang
+     * dan menyimpannya ke dalam cache untuk navigasi yang lebih cepat.
+     */
+    function preloadImportantPages() {
+      // Daftar halaman yang ingin di-pramuat.
+      // Sesuaikan daftar ini dengan halaman yang paling sering diakses pengguna.
+      const pagesToPreload = ['Penjualan', 'Pembelian', 'Driver','LaporanHarian','Kalkulator','JurnalDepo','BukuDepo','BukuKantor'];
+
+      pagesToPreload.forEach(pageName => {
+        // Hanya lakukan pramuat jika halaman belum ada di cache
+        if (!window.pageCache[pageName]) {
+          google.script.run
+            .withSuccessHandler(function(htmlContent) {
+              // Simpan konten ke cache tanpa menampilkannya
+              window.pageCache[pageName] = htmlContent;
+              console.log(`Halaman '${pageName}' berhasil di-pramuat dan disimpan di cache.`);
+            })
+            .withFailureHandler(function(error) {
+              // Gagal pramuat tidak masalah, pengguna tetap bisa memuatnya saat diklik.
+              console.warn(`Gagal melakukan pramuat untuk halaman '${pageName}':`, error.message);
+            })
+            .getHtmlContent(pageName);
+        }
+      });
+    }
+
+    /**
+     * Menyuntikkan konten HTML ke DOM, menjalankan skripnya, dan memanggil fungsi init.
+     * @param {string} htmlContent - Konten HTML dari halaman.
+     * @param {string} pageName - Nama halaman (mis. 'Penjualan').

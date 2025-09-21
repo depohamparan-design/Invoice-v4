@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    @page { 
+      size: landscape; 
+    }
+
+    body { font-family: Arial, sans-serif; margin: 20px; font-size: 10px; }
+    h2 { text-align: center; margin-bottom: 5px; font-size: 16px;}
+    h3 { text-align: left; margin-top: 20px; margin-bottom: 10px; font-size: 13px; font-weight: bold; }
+    p.report-info { text-align: center; margin-top:0; margin-bottom: 15px; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+    th, td { border: 1px solid #888; padding: 4px; text-align: center; }
+    th { background-color: #e0e0e0; font-weight: bold; }
+    tfoot td { background-color: #f0f0f0; font-weight: bold; }
+    .summary-table { width: 40%; margin-left: auto; margin-right:0; border: none; margin-top: 20px; }
+    .summary-table td { border: none; padding: 3px 5px; }
+    .summary-table td:first-child {text-align: right; font-weight: bold;}
+    .summary-table td:last-child {text-align: left;}
+    .text-right { text-align: right !important; }
+    .text-left {text-align: left !important; }
+    .nowrap { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <h2>REKAP PEMBELIAN</h2> <? if (typeof reportDateForTemplate !== 'undefined' && reportDateForTemplate) { ?>
+    <p class="report-info">Tanggal Data: <?= reportDateForTemplate ?></p>
+  <? } ?>
+
+  <?
+    // Fungsi untuk mengurai nilai mata uang dari string ke angka
+    function parseCurrency(value) {
+      if (typeof value === 'number') {
+        return value;
+      }
+      if (typeof value === 'string') {
+        // Hapus simbol "Rp", spasi, lalu ganti titik pemisah ribuan dengan kosong, lalu ganti koma desimal dengan titik
+        var cleanedValue = value.replace(/Rp\s?/g, '').trim().replace(/\./g, '').replace(',', '.');
+        return parseFloat(cleanedValue) || 0;
+      }
+      return 0;
+    }
+
+    // Fungsi untuk memformat angka menjadi format mata uang Rupiah tanpa desimal
+    function formatCurrency(value) {
+      if (typeof value !== 'number') {
+        return value; // Kembalikan apa adanya jika bukan angka (misalnya sudah diformat dari server)
+      }
+      return value.toLocaleString('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+    
+    // Fungsi untuk memformat angka menjadi format mata uang Rupiah tanpa desimal (jika diperlukan, bisa sama dengan formatCurrency)
+    function formatCurrencyNoFractions(value) {
+      if (typeof value !== 'number') {
+        return value;
+      }
+      return value.toLocaleString('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+  ?>
+
+  <h3>PASIR KERING</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>NO.</th>
+        <th>DEPO</th>
+        <th class="nowrap">TANGGAL</th>
+        <th class="nowrap">NAMA DRIVER</th>
+        <th class="nowrap">NOPOL.</th>
+        <th class="nowrap">JAM MUAT</th>
+        <th class="nowrap">NO. NOTA</th>
+        <th class="nowrap">VOL (m³)</th>
+        <th class="nowrap">HARGA /m³</th>
+        <th class="nowrap">TOTAL</th>
+      </tr>
+    </thead>
+    <tbody>
+      <? 
+        var totalVolKering = 0;
+        var grandTotalKering = 0;
+        var dataFoundKering = false;
+        var noKering = 1; 
+        if (data && data.length > 0) {
+          for (var i = 0; i < data.length; i++) {
+            // Memfilter data untuk "Pasir Kering"
+            if (data[i].jenisPasir && data[i].jenisPasir.toString().toLowerCase() === "pasir kering") {
+              dataFoundKering = true;
+              var currentVolume = parseFloat(data[i].volA) || 0;
+              var currentHarga = parseCurrency(data[i].harga);
+              var currentTotal = parseCurrency(data[i].jumlahKotor);
+      ?>
+        <tr>
+          <td><?= noKering++ ?></td>
+          <td><?= data[i].depo || 'KRAKITAN' ?></td>
+          <td class="nowrap"><?= data[i].tanggal ?></td>
+          <td class="text-left nowrap"><?= data[i].namaDriver ?></td>
+          <td class="nowrap"><?= data[i].noPol ?></td>
+          <td class="nowrap"><?= data[i].jamMuat ?></td>
+          <td class="nowrap"><?= data[i].noNota ?></td>
+          <td class="nowrap"><?= currentVolume.toFixed(2) ?></td>
+          <td class="text-right nowrap"><?= formatCurrencyNoFractions(currentHarga) ?></td>
+          <td class="text-right nowrap"><?= formatCurrency(currentTotal) ?></td>
+        </tr>
+      <? 
+            totalVolKering += currentVolume;
+            grandTotalKering += currentTotal;
+            }
+          }
+        }
+        if (!dataFoundKering) {
+      ?>
+        <tr>
+          <td colspan="10" style="text-align:center;">Tidak ada data untuk Pasir Kering.</td> </tr>
+      <? } ?>
+    </tbody>
+    <? if (dataFoundKering) { ?>
+    <tfoot>
+      <tr>
+        <td colspan="7" class="text-center"><strong>Total Pasir Kering:</strong></td> <td class="text-right nowrap"><strong><?= totalVolKering.toFixed(2) ?></strong></td>
+        <td></td> 
+        <td class="text-right nowrap"><strong><?= formatCurrency(grandTotalKering) ?></strong></td>
+      </tr>
+    </tfoot>
+    <? } ?>
+  </table>
+
+  <h3>PASIR KOMBOR</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>NO.</th>
+        <th>DEPO</th>
+        <th class="nowrap">TANGGAL</th>
+        <th class="nowrap">NAMA DRIVER</th>
+        <th class="nowrap">NOPOL.</th>
+        <th class="nowrap">JAM MUAT</th>
+        <th class="nowrap">NO. NOTA</th>
+        <th class="nowrap">VOL (m³)</th>
+        <th class="nowrap">HARGA /m³</th>
+        <th class="nowrap">TOTAL</th>
+      </tr>
+    </thead>
+    <tbody>
+      <? 
+        var totalVolKombor = 0;
+        var grandTotalKombor = 0;
+        var dataFoundKombor = false;
+        var noKombor = 1; 
+        if (data && data.length > 0) {
+          for (var i = 0; i < data.length; i++) {
+            // Memfilter data untuk "Pasir Kombor"
+            if (data[i].jenisPasir && data[i].jenisPasir.toString().toLowerCase() === "pasir kombor") {
+              dataFoundKombor = true;
+              var currentVolume = parseFloat(data[i].volA) || 0;
+              var currentHarga = parseCurrency(data[i].harga);
+              var currentTotal = parseCurrency(data[i].jumlahKotor);
+      ?>
+        <tr>
+          <td><?= noKombor++ ?></td>
+          <td><?= data[i].depo || 'KRAKITAN' ?></td>
+          <td class="nowrap"><?= data[i].tanggal ?></td>
+          <td class="text-left nowrap"><?= data[i].namaDriver ?></td>
+          <td class="nowrap"><?= data[i].noPol ?></td>
+          <td class="nowrap"><?= data[i].jamMuat ?></td>
+          <td class="nowrap"><?= data[i].noNota ?></td>
+          <td class="nowrap"><?= currentVolume.toFixed(2) ?></td>
+          <td class="text-right nowrap"><?= formatCurrencyNoFractions(currentHarga) ?></td>
+          <td class="text-right nowrap"><?= formatCurrency(currentTotal) ?></td>
+        </tr>
+      <? 
+            totalVolKombor += currentVolume;
+            grandTotalKombor += currentTotal;
+            }
+          }
+        }
+        if (!dataFoundKombor) {
+      ?>
+        <tr>
+          <td colspan="10" style="text-align:center;">Tidak ada data untuk Pasir Kombor.</td> </tr>
+      <? } ?>
+    </tbody>
+    <? if (dataFoundKombor) { ?>
+    <tfoot>
+      <tr>
+        <td colspan="7" class="text-center"><strong>Total Pasir Kombor:</strong></td> <td class="text-right nowrap"><strong><?= totalVolKombor.toFixed(2) ?></strong></td>
+        <td></td> 
+        <td class="text-right nowrap"><strong><?= formatCurrency(grandTotalKombor) ?></strong></td>
+      </tr>
+    </tfoot>
+    <? } ?>
+  </table>
+
+  <? if (summary) { 
+      var summaryTotalVol = parseFloat(summary.totalVol) || 0;
+      var summaryGrandTotal = parseCurrency(summary.grandTotal);
+  ?>
+  <table class="summary-table">
+    <tr>
+      <td>Grand Total Volume (m³):</td>
+      <td class="text-right nowrap"><?= summaryTotalVol.toFixed(2) ?></td>
+    </tr>
+    <tr>
+      <td>Grand Total Keseluruhan:</td>
+      <td class="text-right nowrap"><?= formatCurrency(summaryGrandTotal) ?></td>
+    </tr>
+  </table>
+  <? } ?>
+
+</body>
+</html>

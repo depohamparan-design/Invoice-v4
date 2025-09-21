@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Depo Hamparan - Dashboard</title>
+  
+  <!-- Memuat CSS global dari file include -->
+  <?!= include('Sidebar_css'); ?>
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+  
+  <!-- Flatpickr (Date Picker) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  
+  <style>
+    /* CSS Lengkap untuk Tata Letak Utama SPA */
+    body {
+      display: flex;
+      min-height: 100vh;
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .sidebar-container {
+      width: 250px;
+      height: 100vh;
+      background: #ffffff;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 1000;
+      transition: transform 0.3s ease-in-out;
+      transform: translateX(0); /* Default terlihat di desktop */
+    }
+
+    .main-content-wrapper {
+      flex-grow: 1;
+      margin-left: 250px; /* Sesuaikan dengan lebar sidebar */
+      padding: 20px;
+      transition: margin-left 0.3s ease;
+      position: relative;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999; /* Di bawah sidebar */
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    .overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .sidebar-toggle-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 1050; /* Di atas semua elemen lain */
+      background-color: #0d6efd; /* Bootstrap primary blue */
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none; /* Sembunyikan di desktop */
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* Aturan untuk Tampilan Mobile */
+    @media (max-width: 768px) {
+      .main-content-wrapper {
+        margin-left: 0;
+        padding: 15px;
+      }
+      .sidebar-toggle-btn {
+        display: block; /* Tampilkan tombol toggle */
+      }
+      .sidebar-container {
+        transform: translateX(-100%); /* Sembunyikan sidebar di luar layar */
+      }
+      .sidebar-container.active {
+        transform: translateX(0); /* Tampilkan sidebar saat aktif */
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Container -->
+  <div class="sidebar-container" id="sidebar">
+    <?!= include('Sidebar'); ?>
+  </div>
+
+  <!-- Overlay untuk mode mobile -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Konten Utama -->
+  <div class="main-content-wrapper">  
+    <button class="sidebar-toggle-btn" id="sidebarToggle">
+      <i class="bi bi-list"></i>
+    </button>
+      
+    <!-- Area konten dinamis akan dimuat di sini -->
+    <div id="dynamic-content">
+      <!-- Konten default akan dimuat oleh JS -->
+    </div>
+
+    <!-- ===== PERUBAHAN: LOADER MENGGUNAKAN BOOTSTRAP SPINNER ===== -->
+    <div id="content-loader" class="content-loader-overlay" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    <!-- ========================================================== -->
+
+  </div>
+
+  <!-- Bootstrap Bundle with Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+  <!-- Memuat JavaScript global dari file include -->
+  <?!= include('Sidebar_js'); ?>
+
+  <script>
+    // --- CACHING & DYNAMIC PAGE LOADING ---
+
+    // Inisialisasi cache di window object agar persisten antar pemanggilan
+    window.pageCache = window.pageCache || {};
+    
+    // Helper cache sederhana (in-memory + sessionStorage)
+    function getCachedPage(pageName) {
+      if (window.pageCache[pageName]) return window.pageCache[pageName];
+      try {
+        const cached = sessionStorage.getItem('page:' + pageName);
+        if (cached) {
+          window.pageCache[pageName] = cached;
+          return cached;
+        }
+      } catch (e) {
+        console.warn('SessionStorage tidak tersedia:', e);
+      }
+      return null;
+    }
+    function setCachedPage(pageName, htmlContent) {
+      window.pageCache[pageName] = htmlContent;
+      try {
+        sessionStorage.setItem('page:' + pageName, htmlContent);
+      } catch (e) {
+        // Bisa saja storage penuh atau diblokir; abaikan agar tidak mengganggu UX
+      }
+    }
+    
+        /**
+     * Memuat konten halaman-halaman penting di latar belakang
+     * dan menyimpannya ke dalam cache untuk navigasi yang lebih cepat.
+     */
+    function preloadImportantPages() {
+      // Daftar halaman yang ingin di-pramuat.
+      // Sesuaikan daftar ini dengan halaman yang paling sering diakses pengguna.
+      const pagesToPreload = ['Penjualan', 'Pembelian', 'Driver','LaporanHarian','Kalkulator','JurnalDepo','BukuDepo','BukuKantor','LabaRugi'];
+
+      pagesToPreload.forEach(pageName => {
+        // Hanya lakukan pramuat jika halaman belum ada di cache
+        if (!window.pageCache[pageName]) {
+          google.script.run
+            .withSuccessHandler(function(htmlContent) {
+              // Simpan konten ke cache tanpa menampilkannya
+              window.pageCache[pageName] = htmlContent;
+              console.log(`Halaman '${pageName}' berhasil di-pramuat dan disimpan di cache.`);
+            })
+            .withFailureHandler(function(error) {
+              // Gagal pramuat tidak masalah, pengguna tetap bisa memuatnya saat diklik.
+              console.warn(`Gagal melakukan pramuat untuk halaman '${pageName}':`, error.message);
+            })
+            .getHtmlContent(pageName);
+        }
+      });
+    }
+
+    /**
+     * Menyuntikkan konten HTML ke DOM, menjalankan skripnya, dan memanggil fungsi init.
+     * @param {string} htmlContent - Konten HTML dari halaman.
+     * @param {string} pageName - Nama halaman (mis. 'Penjualan').
+     */
+    function renderPage(htmlContent, pageName) {
+      const dynamicContentDiv = document.getElementById('dynamic-content');
+      // Panggil disposer halaman sebelumnya (jika ada) untuk membersihkan resource seperti Chart.js
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const prev = urlParams.get('page') || 'Dashboard';
+        const disposeFnName = `dispose${prev}Page`;
+        if (typeof window[disposeFnName] === 'function') {
+          window[disposeFnName]();
+        }
+      } catch (e) { console.warn('Dispose previous page failed:', e); }
+
+      dynamicContentDiv.innerHTML = ''; // Selalu bersihkan konten sebelum memuat yang baru
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = htmlContent;
+      
+      const scriptsToExecute = [];
+      // Pisahkan elemen HTML dari skrip
+      Array.from(tempDiv.children).forEach(child => {
+        if (child.tagName === 'SCRIPT') {
+          scriptsToExecute.push(child);
+        } else {
+          dynamicContentDiv.appendChild(child);
+        }
+      });
+
+      // Jalankan skrip setelah konten HTML dirender
+      scriptsToExecute.forEach(oldScript => {
+        const newScript = document.createElement('script');
+        // Salin atribut jika ada (mis. src)
+        for (let i = 0; i < oldScript.attributes.length; i++) {
+          newScript.setAttribute(oldScript.attributes[i].name, oldScript.attributes[i].value);
+        }
+        newScript.textContent = oldScript.textContent; // Salin konten skrip inline
+        dynamicContentDiv.appendChild(newScript); // Tambahkan skrip ke DOM untuk dieksekusi
+      });
+
+      // Panggil fungsi inisialisasi spesifik halaman (mis. initPenjualanPage)
+      const initFunctionName = `init${pageName}Page`;
+      if (typeof window[initFunctionName] === 'function') {
+        try {
+          window[initFunctionName]();
+        } catch (e) {
+          console.error(`Error saat menjalankan ${initFunctionName}:`, e);
+          showAlert('error', 'Kesalahan Inisialisasi', `Gagal menginisialisasi halaman ${pageName}.`);
+        }
+      } else {
+        // Jika tidak ada fungsi init, sembunyikan loading
+        hideLoading();
+      }
+      // Simpan konten yang berhasil dirender ke cache persisten (kecuali halaman real‑time)
+      if (pageName !== 'Restan') setCachedPage(pageName, htmlContent);
+    }
+
+    /**
+     * Fungsi utama untuk memuat konten halaman, menggunakan cache jika tersedia.
+     * @param {string} pageName - Nama halaman yang akan dimuat.
+     */
+    function normalizePageClient(p){
+      const raw = (p || '').toString().trim();
+      return raw;
+    }
+
+    function loadPageContent(pageName) {
+      pageName = normalizePageClient(pageName);
+      showLoading();
+
+      // Helper: jika error sesi, redirect halus ke halaman login
+      const handleAuthFailure = (error) => {
+        const msg = (error && (error.message || error)) ? (error.message || String(error)) : '';
+        const lower = msg.toLowerCase();
+        if (lower.includes('sesi tidak') || lower.includes('login')) {
+          try {
+            google.script.run
+              .withSuccessHandler(function(appUrl){ window.location.href = appUrl + '?page=logout'; })
+              .withFailureHandler(function(){ window.location.reload(true); })
+              .myURL();
+          } catch (e) {
+            window.location.reload(true);
+          }
+          return true;
+        }
+        return false;
+      };
+
+      // 1) Fallback instan dari sessionStorage / in-memory
+      const cached = getCachedPage(pageName);
+      if (cached) {
+        // Render segera dari cache untuk menghindari blank screen
+        setTimeout(() => {
+          renderPage(cached, pageName);
+          try { if (window.sidebarSetActiveLink) window.sidebarSetActiveLink(pageName); } catch (e) {}
+          const newUrl = `${window.location.origin}${window.location.pathname}?page=${pageName}#${pageName}`;
+          window.history.pushState({ page: pageName }, '', newUrl);
+        }, 0);
+
+        // 2) Revalidate di background untuk memastikan konten terbaru
+        let revalidated = false;
+        const revalidateTimer = setTimeout(() => {
+          // Jika server lambat (>8s), beri tahu pengguna namun tetap bisa dipakai
+          if (!revalidated) {
+            console.info('Masih memuat pembaruan dari server...');
+          }
+        }, 8000);
+
+        google.script.run
+          .withSuccessHandler(function (freshHtml) {
+            revalidated = true;
+            clearTimeout(revalidateTimer);
+            // Jika user masih di halaman yang sama, perbarui tampilan
+            const urlParams = new URLSearchParams(window.location.search);
+            const current = urlParams.get('page') || 'Dashboard';
+            setCachedPage(pageName, freshHtml);
+            if (current === pageName && pageName !== 'Dashboard') {
+              renderPage(freshHtml, pageName);
+            }
+          })
+          .withFailureHandler(function (error) {
+            // Jika error karena sesi, lakukan redirect tegas
+            if (handleAuthFailure(error)) return;
+            // Tetap pakai cache; hanya tampilkan notifikasi jika ingin
+            console.warn('Gagal memperbarui halaman dari server:', error.message || error);
+            hideLoading();
+          })
+          .getHtmlContent(pageName);
+        return;
+      }
+
+      // 3) Tidak ada cache: ambil dari server, tetapi jangan kosongkan konten lama
+      google.script.run
+        .withSuccessHandler(function(htmlContent) {
+          renderPage(htmlContent, pageName);
+          try { if (window.sidebarSetActiveLink) window.sidebarSetActiveLink(pageName); } catch (e) {}
+          const newUrl = `${window.location.origin}${window.location.pathname}?page=${pageName}#${pageName}`;
+          window.history.pushState({ page: pageName }, '', newUrl);
+        })
+        .withFailureHandler(function(error) {
+          if (handleAuthFailure(error)) return;
+          hideLoading();
+          showAlert('error', 'Gagal Memuat', `Gagal memuat halaman: ${error.message || error}. Silakan coba lagi.`);
+        })
+        .getHtmlContent(pageName);
+    }
+    
+    // Event listener untuk memuat halaman awal dan menangani tombol back/forward browser
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const pageFromHash = window.location.hash.substring(1); // Mengambil teks setelah '#'
+      const pageFromQuery = urlParams.get('page');
+      const initialPageRaw = pageFromHash || pageFromQuery || '<?= currentPage ?>' || 'Dashboard';
+      const initialPage = normalizePageClient(initialPageRaw);
+      loadPageContent(initialPage);
+      try { if (window.sidebarSetActiveLink) window.sidebarSetActiveLink(initialPage); } catch (e) {}
+
+      setTimeout(preloadImportantPages, 2000)
+
+      window.addEventListener('popstate', function(event) {
+        const pageRaw = (event.state && event.state.page) || 'Dashboard';
+        const page = normalizePageClient(pageRaw);
+        loadPageContent(page);
+        try { if (window.sidebarSetActiveLink) window.sidebarSetActiveLink(page); } catch (e) {}
+      });
+
+      // =======================================================
+      // ===== PENAMBAHAN: LOGIKA AUTO LOGOUT KARENA INAKTIF =====
+      // =======================================================
+
+      // Atur waktu timeout dalam milidetik.
+      // Format: menit * detik * milidetik
+      // Contoh: 15 * 60 * 1000 = 15 menit
+      const INACTIVITY_TIMEOUT = 60 * 60 * 1000; 
+      let inactivityTimer;
+
+      // Fungsi untuk melakukan logout
+      function performLogout() {
+        // Hentikan listener agar tidak berjalan ganda
+        userActivityEvents.forEach(eventName => {
+          document.removeEventListener(eventName, resetInactivityTimer, true);
+        });
+        clearTimeout(inactivityTimer);
+
+        // Redirect seketika ke halaman logout tanpa bergantung pada callback server.
+        // Server (doGet) sudah menangani `?page=logout` dan memanggil clearSession() sendiri.
+        try {
+          window.location.replace('?page=logout');
+        } catch (e) {
+          window.location.href = '?page=logout';
+        }
+
+        // Upaya tambahan (best-effort) untuk membersihkan sesi di sisi server,
+        // tidak memblokir redirect di atas apabila google.script.run tidak jalan.
+        try {
+          google.script.run.withFailureHandler(function(){ /* abaikan */ }).clearSession();
+        } catch (e) { /* abaikan */ }
+      }
+
+      // Fungsi untuk mereset timer setiap kali ada aktivitas
+      function resetInactivityTimer() {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(performLogout, INACTIVITY_TIMEOUT);
+      }
+
+      // Daftar event yang dianggap sebagai aktivitas pengguna
+      const userActivityEvents = [
+        'mousemove', 'mousedown', 'click',
+        'keypress', 'scroll', 'touchstart'
+      ];
+
+      // Tambahkan listener ke setiap event untuk mereset timer
+      userActivityEvents.forEach(eventName => {
+        document.addEventListener(eventName, resetInactivityTimer, true);
+      });
+
+      // Mulai timer pertama kali saat halaman dimuat
+      resetInactivityTimer();
+
+      // Heartbeat ringan untuk mendeteksi sesi yang habis/terhapus tanpa interaksi UI
+      setInterval(function(){
+        try {
+          google.script.run
+            .withSuccessHandler(function(resp){
+              if (!resp || resp.ok !== true) {
+                // Jika sesi tidak valid, paksa redirect relatif yang tidak bergantung ke server callback
+                try { window.location.replace('?page=logout'); }
+                catch(e){ window.location.href='?page=logout'; }
+              }
+            })
+            .withFailureHandler(function(){
+              // Kegagalan panggilan dianggap sesi tidak valid -> redirect relatif
+              try { window.location.replace('?page=logout'); }
+              catch(e){ window.location.href='?page=logout'; }
+            })
+            .pingSession();
+        } catch (e) { /* abaikan */ }
+      }, 120000); // setiap 2 menit
+    });
+  </script>
+
+</body>
+</html>

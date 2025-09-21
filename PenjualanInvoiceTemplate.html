@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faktur Penjualan - Rangkap 4</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* --- Gaya Dasar Body --- */
+    body {
+      font-family: 'Poppins', sans-serif; /* [cite: 2] */
+      margin: 0; /* [cite: 3] */
+      padding: 0; /* [cite: 4] */
+      color: #000; /* [cite: 5] */
+      background-color: #fff; /* [cite: 6] */
+      display: flex; /* [cite: 7] */
+      flex-direction: column; /* Allow multiple invoices to stack vertically for preview */
+      align-items: center; /* [cite: 8, 9] */ /* Pusatkan konten secara horizontal */
+      min-height: 100vh; /* [cite: 10] */
+      font-size: 9px; /* [cite: 11] */
+    }
+
+    /* --- Kontainer Utama Faktur --- */
+    .invoice-container {
+      width: 148mm; /* [cite: 12] */
+      height: 105mm; /* [cite: 13] */
+      padding: 5mm; /* [cite: 14] */
+      background-color: #fff; /* [cite: 15] */
+      border: 1px solid #000; /* [cite: 16] */
+      box-shadow: none; /* [cite: 17] */
+      box-sizing: border-box; /* [cite: 18] */
+      margin-bottom: 10mm; /* Add margin for separation in web view, will be overridden by print styles */
+      page-break-after: always; /* Ensure each invoice is on a new page when printing */
+    }
+
+    .invoice-container:last-child {
+        page-break-after: auto; /* Prevent an extra blank page after the last invoice */
+        margin-bottom: 0;
+    }
+
+
+    /* --- Tata Letak Bagian Atas (Logo dan Info Kanan) --- */
+    .top-section-layout {
+        display: flex; /* [cite: 19] */
+        justify-content: space-between; /* [cite: 20] */
+        align-items: flex-start; /* [cite: 21] */
+        margin-bottom: 10px; /* [cite: 22] */
+    }
+
+    /* --- Kontainer Logo --- */
+    .header-logo-container {
+        text-align: left; /* [cite: 23] */
+        margin-bottom: 0; /* [cite: 24] */
+        flex-shrink: 0; /* [cite: 25] */
+        padding-right: 10px; /* [cite: 26] */
+    }
+
+    .logo-frame {
+        width: 250px;
+        height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        overflow: hidden;
+        font-size: 8px;
+        text-align: center;
+    }
+
+    .logo-frame img {
+        width: 100%; /* [cite: 39] */
+        height: 100%; /* [cite: 40] */
+        object-fit: contain; /* [cite: 41] */
+        display: block; /* [cite: 42] */
+    }
+
+    /* --- Info Faktur di Sisi Kanan --- */
+    .invoice-info-right {
+      max-width: 320px; /* [cite: 43] */
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      line-height: 1.3;
+      display: flex;
+      flex-direction: column; /* [cite: 44] */
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .detail-item label {
+      min-width: 70px; /* [cite: 45] */
+      text-align: left;
+      font-weight: normal;
+      flex-shrink: 0; /* [cite: 46] */
+    }
+
+    .detail-item .colon {
+      width: 5px;
+      text-align: center; /* [cite: 47] */
+      flex-shrink: 0; /* [cite: 47] */
+    }
+
+    .detail-item .value {
+      flex-grow: 1;
+      text-align: left;
+      white-space: nowrap;
+      border-bottom: 0.2px dashed #000;
+      padding-right: 10px; 
+    }
+
+
+    /* --- Judul Faktur (PENJUALAN) --- */
+    .invoice-title {
+      text-align: center; /* [cite: 49] */
+      font-size: 1.2em; /* [cite: 50] */
+      font-weight: bold; /* [cite: 51] */
+      margin: 1px 0; /* [cite: 52] */
+      padding: 3px 0; /* [cite: 54] */
+    }
+
+    /* --- Tabel Item --- */
+    .item-table {
+      width: 100%; /* [cite: 55] */
+      border-collapse: collapse; /* [cite: 56] */
+      margin-top: 1px; /* [cite: 57] */
+      font-size: 0.9em; /* [cite: 58] */
+    }
+    .item-table th, .item-table td {
+      border: 1px solid #000; /* [cite: 59] */
+      padding: 3px; /* [cite: 60] */
+      text-align: center; /* [cite: 61] */
+      vertical-align: top; /* [cite: 62] */
+    }
+    /* Default header color, will be overridden */
+    .item-table th {
+      /* background-color: #ff0000; */ /* [cite: 63] */ /* Default red, will be overridden */
+      color: #fff; /* [cite: 64] */
+      font-weight: bold; /* [cite: 65] */
+      padding: 5px 3px; /* [cite: 66] */
+    }
+    /* --- Lebar Kolom Tabel (sesuaikan sesuai kebutuhan) --- */
+    .item-table .col-no { width: 5%; /* [cite: 67] */ }
+    .item-table .col-nama-barang { width: 35%; text-align: left; /* [cite: 68] */ }
+    .item-table .col-vol { width: 15%; /* [cite: 69] */ }
+    .item-table .col-harga-satuan { width: 20%; }
+    .item-table .col-jumlah { width: 25%;}
+
+    /* --- Footer Tabel (Grand Total) --- */
+    .item-table tfoot td {
+      font-weight: bold; /* [cite: 70] */
+      background-color: #f1f3f5; /* [cite: 71] */
+      color: #000; /* [cite: 72] */
+    }
+    /* Default footer last child color, will be overridden */
+    .item-table tfoot td:last-child {
+        /* background-color: #ff0000; */ /* [cite: 73] */ /* Default red, will be overridden */
+        /* color: #fff; */ /* [cite: 74] */
+    }
+
+    /* --- Baris Tujuan Pengiriman --- */
+    .tujuan-label-row td, .tujuan-value-row td {
+        text-align: left; 
+        padding: 4px 5px; 
+        border-top: none; 
+        vertical-align: middle; 
+        border-bottom: none;
+    }
+    .tujuan-value-row td {
+        white-space: normal; 
+        overflow: visible; 
+        text-overflow: clip;
+    }
+
+    /* --- Penjajaran Spesifik untuk Nama Barang (Material Pasir) --- */
+    .item-table tbody tr td:nth-child(2) {
+        text-align: left; 
+        border-bottom: none;
+    }
+
+    /* --- Blok Tanda Tangan --- */
+    .signature-block {
+        margin-top: 15px; /* [cite: 83] */
+        display: flex; /* [cite: 84] */
+        justify-content: space-between; /* [cite: 85] */
+    }
+    .signature-block div {
+      width: 48%; /* [cite: 86] */
+      display: flex; /* [cite: 87] */
+      flex-direction: column; /* [cite: 88] */
+      align-items: center; /* [cite: 89] */
+      text-align: center; /* [cite: 90] */
+    }
+    .signature-block p {
+        margin-bottom: 5px; /* [cite: 91] */
+        width: 100%; /* [cite: 92] */
+    }
+    .signature-line {
+        margin-top: 40px; /* [cite: 93] */
+        padding-bottom: 2px; /* [cite: 95] */
+        display: block; /* [cite: 96] */
+        width: 100%; /* [cite: 97] */
+    }
+    .signature-name {
+        margin-top: 5px; /* [cite: 98] */
+        text-align: center;
+        font-weight: bold;
+        width: 100%; /* [cite: 99] */
+    }
+
+    /* --- Color Variations --- */
+    /* Copy 1: Red */
+    #invoice-1 .item-table th {
+        background-color: #ff0000; /* Red */
+        color: #fff;
+    }
+    #invoice-1 .item-table tfoot td:last-child {
+        background-color: #ff0000; /* Red */
+        color: #fff;
+    }
+
+    /* Copy 2: Yellow */
+    #invoice-2 .item-table th {
+        background-color: #ffff00; /* Yellow */
+        color: #000; /* Black text for yellow background for better readability */
+    }
+    #invoice-2 .item-table tfoot td:last-child {
+        background-color: #ffff00; /* Yellow */
+        color: #000; /* Black text */
+    }
+
+    /* Copy 3: Green */
+    #invoice-3 .item-table th {
+        background-color: #008000; /* Green */
+        color: #fff;
+    }
+    #invoice-3 .item-table tfoot td:last-child {
+        background-color: #008000; /* Green */
+        color: #fff;
+    }
+
+    /* Copy 4: Gray */
+    #invoice-4 .item-table th {
+        background-color: #999999; /* Gray */
+        color: #fff; /* White text for contrast */
+    }
+    #invoice-4 .item-table tfoot td:last-child {
+        background-color: #999999; /* Gray */
+        color: #fff;
+    }
+
+
+    /* --- Gaya Spesifik untuk Cetak (Ukuran A6 Landscape) --- */
+    @page {
+      size: A6 landscape; /* [cite: 100] */
+      margin: 5mm; /* Adjusted margin for print to maximize content area */
+    }
+    @media print {
+      html, body {
+        width: 148mm; /* [cite: 101] */
+        height: auto; /* Allow content to flow naturally for height per page */
+        margin: 0; /* [cite: 103] */
+        padding: 0; /* [cite: 104] */
+        overflow: visible; /* [cite: 105] */ /* Changed to visible for printing */
+        font-size: 9pt; /* [cite: 106] */
+        background-color: #fff; /* Ensure background is white for print */
+      }
+      .invoice-container {
+        width: 100%; /* [cite: 107] */
+        height: calc(105mm - 10mm); /* A6 height minus top/bottom margin specified in @page */
+        padding: 0; /* Padding is handled by @page margin */
+        border: none; /* Remove border for print if not desired */
+        box-shadow: none;
+        box-sizing: border-box;
+        page-break-inside: avoid;
+        margin: 0 auto; /* Center the container on the page */
+        page-break-after: always; /* Ensure each .invoice-container is on a new page */
+      }
+       .invoice-container:last-child {
+        page-break-after: auto; /* Prevent an extra blank page after the last invoice */
+      }
+
+      table {
+        width: 100%; /* [cite: 108] */
+        border-collapse: collapse; /* [cite: 108] */
+        page-break-inside: avoid;
+      }
+
+      tr, td, th {
+        page-break-inside: avoid; /* [cite: 109] */
+        page-break-after: auto; /* [cite: 109] */
+      }
+
+      .signature-block {
+        page-break-inside: avoid; /* [cite: 110] */
+        margin-top: 10px; /* [cite: 110] */
+        text-align: center; /* [cite: 110] */
+      }
+      /* Hide elements not for printing, if any. For this case, none needed yet. */
+      .no-print {
+          display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="invoice-container" id="invoice-1">
+    <div class="top-section-layout">
+        <div class="header-logo-container">
+            <div class="logo-frame">
+                <img src="https://drive.google.com/thumbnail?id=1w7dzZsYnSsBrSZTDVfsmr5S0Yqc2HKnJ" alt="Logo Perusahaan">
+            </div>
+        </div>
+        <div class="invoice-info-right">
+            <div class="detail-item">
+                <label style="font-weight: bold;">No. Nota</label><span class="colon" style="font-weight: bold;">:</span><span class="value" style="font-weight: bold;"><?= data.noNota ?></span> </div>
+            <div class="detail-item">
+                <label>Tanggal</label><span class="colon">:</span><span class="value"><?= data.tanggal ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Jam Muat</label><span class="colon">:</span><span class="value"><?= data.jamMuat ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Proyek</label><span class="colon">:</span><span class="value"><strong><?= data.project ?></strong></span> </div>
+            <div class="detail-item">
+                <label>Nama Driver</label><span class="colon">:</span><span class="value"><?= data.namaDriver ?></span>
+            </div>
+            <div class="detail-item">
+                <label>No. Polisi</label><span class="colon">:</span><span class="value"><?= data.noPol ?></span> </div>
+        </div>
+    </div>
+    <div class="invoice-title">PENJUALAN</div>
+    <table class="item-table">
+      <colgroup>
+          <col class="col-no">
+          <col class="col-nama-barang">
+          <col class="col-vol">
+          <col class="col-harga-satuan">
+          <col class="col-jumlah">
+      </colgroup>
+      <thead> <tr>
+          <th>No</th> <th>Nama Barang</th> <th>Vol.</th> <th>Harga Satuan</th> <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="3">1</td> <td>Material <?= data.jenisPasir ?></td>
+          <td rowspan="3"><?= data.volume ?></td> <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.harga ?><? } ?></td>    <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+        <tr class="tujuan-label-row">
+            <td>Tujuan Pengiriman:</td> </tr>
+        <tr class="tujuan-value-row">
+            <td class="tujuan-value"><?= data.tujuan ?></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="text-center">Grand Total:</td> <td class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="signature-block">
+        <div> <p>Penerima,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.namaDriver ?> )</div>
+        </div>
+        <div>
+            <p>Hormat Kami,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.mandor ?> )</div>
+        </div>
+    </div>
+  </div>
+
+  <div class="invoice-container" id="invoice-2">
+    <div class="top-section-layout">
+        <div class="header-logo-container">
+            <div class="logo-frame">
+                <img src="https://drive.google.com/thumbnail?id=1w7dzZsYnSsBrSZTDVfsmr5S0Yqc2HKnJ" alt="Logo Perusahaan">
+            </div>
+        </div>
+        <div class="invoice-info-right">
+             <div class="detail-item">
+                <label style="font-weight: bold;">No. Nota</label><span class="colon" style="font-weight: bold;">:</span><span class="value" style="font-weight: bold;"><?= data.noNota ?></span> </div>
+            <div class="detail-item">
+                <label>Tanggal</label><span class="colon">:</span><span class="value"><?= data.tanggal ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Jam Muat</label><span class="colon">:</span><span class="value"><?= data.jamMuat ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Proyek</label><span class="colon">:</span><span class="value"><strong><?= data.project ?></strong></span> </div>
+            <div class="detail-item">
+                <label>Nama Driver</label><span class="colon">:</span><span class="value"><?= data.namaDriver ?></span>
+            </div>
+            <div class="detail-item">
+                <label>No. Polisi</label><span class="colon">:</span><span class="value"><?= data.noPol ?></span> </div>
+        </div>
+    </div>
+    <div class="invoice-title">PENJUALAN</div>
+    <table class="item-table">
+      <colgroup>
+          <col class="col-no">
+          <col class="col-nama-barang">
+          <col class="col-vol">
+          <col class="col-harga-satuan">
+          <col class="col-jumlah">
+      </colgroup>
+      <thead> <tr>
+          <th>No</th> <th>Nama Barang</th> <th>Vol.</th> <th>Harga Satuan</th> <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="3">1</td> <td>Material <?= data.jenisPasir ?></td>
+          <td rowspan="3"><?= data.volume ?></td> <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.harga ?><? } ?></td>    <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+        <tr class="tujuan-label-row">
+            <td>Tujuan Pengiriman:</td> </tr>
+        <tr class="tujuan-value-row">
+            <td class="tujuan-value"><?= data.tujuan ?></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="text-center">Grand Total:</td> <td class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="signature-block">
+        <div> <p>Penerima,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.namaDriver ?> )</div>
+        </div>
+        <div>
+            <p>Hormat Kami,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.mandor ?> )</div>
+        </div>
+    </div>
+  </div>
+
+  <div class="invoice-container" id="invoice-3">
+    <div class="top-section-layout">
+        <div class="header-logo-container">
+            <div class="logo-frame">
+                <img src="https://drive.google.com/thumbnail?id=11Xc-g6rlMrVQYDOoOFsCWzP5vF9ruKT8" alt="Logo Perusahaan">
+            </div>
+        </div>
+        <div class="invoice-info-right">
+             <div class="detail-item">
+                <label style="font-weight: bold;">No. Nota</label><span class="colon" style="font-weight: bold;">:</span><span class="value" style="font-weight: bold;"><?= data.noNota ?></span> </div>
+            <div class="detail-item">
+                <label>Tanggal</label><span class="colon">:</span><span class="value"><?= data.tanggal ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Jam Muat</label><span class="colon">:</span><span class="value"><?= data.jamMuat ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Proyek</label><span class="colon">:</span><span class="value"><strong><?= data.project ?></strong></span> </div>
+            <div class="detail-item">
+                <label>Nama Driver</label><span class="colon">:</span><span class="value"><?= data.namaDriver ?></span>
+            </div>
+            <div class="detail-item">
+                <label>No. Polisi</label><span class="colon">:</span><span class="value"><?= data.noPol ?></span> </div>
+        </div>
+    </div>
+    <div class="invoice-title">PENJUALAN</div>
+    <table class="item-table">
+      <colgroup>
+          <col class="col-no">
+          <col class="col-nama-barang">
+          <col class="col-vol">
+          <col class="col-harga-satuan">
+          <col class="col-jumlah">
+      </colgroup>
+      <thead> <tr>
+          <th>No</th> <th>Nama Barang</th> <th>Vol.</th> <th>Harga Satuan</th> <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="3">1</td> <td>Material <?= data.jenisPasir ?></td>
+          <td rowspan="3"><?= data.volume ?></td> <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.harga ?><? } ?></td>    <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+        <tr class="tujuan-label-row">
+            <td>Tujuan Pengiriman:</td> </tr>
+        <tr class="tujuan-value-row">
+            <td class="tujuan-value"><?= data.tujuan ?></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="text-center">Grand Total:</td> <td class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="signature-block">
+        <div> <p>Penerima,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.namaDriver ?>) </div>
+        </div>
+        <div>
+            <p>Hormat Kami,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.mandor ?>) </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="invoice-container" id="invoice-4">
+    <div class="top-section-layout">
+        <div class="header-logo-container">
+            <div class="logo-frame">
+                <img src="https://drive.google.com/thumbnail?id=1w7dzZsYnSsBrSZTDVfsmr5S0Yqc2HKnJ" alt="Logo Perusahaan">
+            </div>
+        </div>
+        <div class="invoice-info-right">
+             <div class="detail-item">
+                <label style="font-weight: bold;">No. Nota</label><span class="colon" style="font-weight: bold;">:</span><span class="value" style="font-weight: bold;"><?= data.noNota ?></span> </div>
+            <div class="detail-item">
+                <label>Tanggal</label><span class="colon">:</span><span class="value"><?= data.tanggal ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Jam Muat</label><span class="colon">:</span><span class="value"><?= data.jamMuat ?></span>
+            </div>
+            <div class="detail-item">
+                <label>Proyek</label><span class="colon">:</span><span class="value"><strong><?= data.project ?></strong></span> </div>
+            <div class="detail-item">
+                <label>Nama Driver</label><span class="colon">:</span><span class="value"><?= data.namaDriver ?></span>
+            </div>
+            <div class="detail-item">
+                <label>No. Polisi</label><span class="colon">:</span><span class="value"><?= data.noPol ?></span> </div>
+        </div>
+    </div>
+    <div class="invoice-title">PENJUALAN</div>
+    <table class="item-table">
+      <colgroup>
+          <col class="col-no">
+          <col class="col-nama-barang">
+          <col class="col-vol">
+          <col class="col-harga-satuan">
+          <col class="col-jumlah">
+      </colgroup>
+      <thead> <tr>
+          <th>No</th> <th>Nama Barang</th> <th>Vol.</th> <th>Harga Satuan</th> <th>Jumlah</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="3">1</td> <td>Material <?= data.jenisPasir ?></td>
+          <td rowspan="3"><?= data.volume ?></td> <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.harga ?><? } ?></td>    <td rowspan="3" class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+        <tr class="tujuan-label-row">
+            <td>Tujuan Pengiriman:</td> </tr>
+        <tr class="tujuan-value-row">
+            <td class="tujuan-value"><?= data.tujuan ?></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="text-center">Grand Total:</td> <td class="text-end"><? if (!data.isADP) { ?><?= data.total ?><? } ?></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="signature-block">
+        <div> <p>Penerima,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.namaDriver ?> )</div>
+        </div>
+        <div>
+            <p>Hormat Kami,</p> <div class="signature-line"></div> <div class="signature-name">( <?= data.mandor ?> )</div>
+        </div>
+    </div>
+  </div>
+
+  <script>
+
+  </script>
+</body>
+</html>

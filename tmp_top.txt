@@ -1,0 +1,600 @@
+<!-- Style khusus untuk halaman Dashboard Depo -->
+<style>
+  body {
+    background-color: #f8f9fa;
+  }
+  /* Styling untuk kartu KPI */
+  .kpi-card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    border-left: 4px solid var(--kpi-color, #0d6efd);
+    margin-top : 10px;
+  }
+  .kpi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .kpi-card .card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+  }
+  .kpi-card .card-title i {
+    margin-right: 10px;
+    font-size: 1.1rem;
+    color: var(--kpi-color, #0d6efd);
+  }
+  .kpi-card .card-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #212529;
+    line-height: 1.2;
+  }
+  .kpi-card .card-value .unit {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #495057;
+    margin-left: 4px;
+  }
+  /* Styling untuk kontainer grafik */
+  .chart-container {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    position: relative;
+    height: 420px; /* Tinggi konsisten untuk grafik */
+  }
+
+  /* Filter Info */
+  #filter-info-container {
+    display: none; /* Sembunyikan secara default */
+    align-items: center;
+    background-color: #e9ecef;
+    padding: 8px 15px;
+    border-radius: 8px;
+    margin-left: 1rem;
+  }
+</style>
+
+<!-- Konten Utama Halaman Dashboard Depo -->
+<div class="container-fluid py-3">
+  
+  <!-- Header: Judul dan Filter Waktu -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+        <div>
+            <h3 class="mb-0 text-primary">Dashboard Depo</h3>
+            <p class="mb-0 text-muted">Analisis Performa Penjualan, Pembelian, dan Stok Pasir</p>
+        </div>
+        <div id="filter-info-container">
+            <span class="fw-bold me-2">Filter Aktif:</span>
+            <span id="active-filter-text" class="badge bg-primary"></span>
+            <button id="clear-filter-btn" class="btn-close ms-2" aria-label="Hapus Filter"></button>
+        </div>
+    </div>
+    <div class="col-md-4 col-lg-3">
+      <input type="text" id="dashboardDepoTimeFilter" class="form-control" placeholder="Pilih rentang tanggal...">
+    </div>
+
+    <!-- TAB: OPERASIONAL (Jurnal Depo) -->
+    <div class="tab-pane fade" id="operasional" role="tabpanel" aria-labelledby="operasional-tab">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="kpi-card" style="--kpi-color: #0d6efd;">
+                    <div class="card-title"><i class="bi bi-arrow-down-circle"></i> Pemasukan Operasional</div>
+                    <div class="card-value" id="kpi-opr-pemasukan"><div class="spinner-border spinner-border-sm"></div></div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="kpi-card" style="--kpi-color: #dc3545;">
+                    <div class="card-title"><i class="bi bi-arrow-up-circle"></i> Beban Operasional</div>
+                    <div class="card-value" id="kpi-opr-pengeluaran"><div class="spinner-border spinner-border-sm"></div></div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="kpi-card" style="--kpi-color: #198754;">
+                    <div class="card-title"><i class="bi bi-wallet2"></i> Laba/Rugi Operasional</div>
+                    <div class="card-value" id="kpi-opr-laba-rugi"><div class="spinner-border spinner-border-sm"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="chart-container" id="container-opr-komposisi-pemasukan">
+                    <h5 class="mb-3">Komposisi Pemasukan (Kategori)</h5>
+                    <canvas id="chart-opr-komposisi-pemasukan"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container" id="container-opr-komposisi-pengeluaran">
+                    <h5 class="mb-3">Komposisi Beban (Kategori)</h5>
+                    <canvas id="chart-opr-komposisi-pengeluaran"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="chart-container" id="container-opr-tren-saldo">
+                    <h5 class="mb-3">Tren Saldo Operasional</h5>
+                    <canvas id="chart-opr-tren-saldo"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container" id="container-opr-top-pengeluaran">
+                    <h5 class="mb-3">Beban Terbesar</h5>
+                    <canvas id="chart-opr-top-pengeluaran"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <!-- Navigasi Tab -->
+  <ul class="nav nav-tabs" id="dashboardTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="ringkasan-tab" data-bs-toggle="tab" data-bs-target="#ringkasan" type="button" role="tab" aria-controls="ringkasan" aria-selected="true"><i class="bi bi-pie-chart-fill me-2"></i>Ringkasan</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="penjualan-tab" data-bs-toggle="tab" data-bs-target="#penjualan" type="button" role="tab" aria-controls="penjualan" aria-selected="false"><i class="bi bi-graph-up-arrow me-2"></i>Analisis Penjualan</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="pembelian-tab" data-bs-toggle="tab" data-bs-target="#pembelian" type="button" role="tab" aria-controls="pembelian" aria-selected="false"><i class="bi bi-graph-down-arrow me-2"></i>Analisis Pembelian</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="operasional-tab" data-bs-toggle="tab" data-bs-target="#operasional" type="button" role="tab" aria-controls="operasional" aria-selected="false"><i class="bi bi-cash-stack me-2"></i>Operasional</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="stok-tab" data-bs-toggle="tab" data-bs-target="#stok" type="button" role="tab" aria-controls="stok" aria-selected="false"><i class="bi bi-box-seam me-2"></i>Stok & Restan</button>
+    </li>
+  </ul>
+
+  <!-- Konten Tab -->
+  <div class="tab-content" id="dashboardTabContent">
+    
+    <!-- TAB: RINGKASAN -->
+    <div class="tab-pane fade show active" id="ringkasan" role="tabpanel" aria-labelledby="ringkasan-tab">
+      <div class="row g-4 mb-4">
+        <div class="col-lg-4 col-md-6">
+          <div class="kpi-card" style="--kpi-color: #ffc107;">
+            <div class="card-title"><i class="bi bi-cash-coin"></i> Total Penjualan</div>
+            <div class="card-value" id="kpi-total-penjualan"><div class="spinner-border spinner-border-sm"></div></div>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <div class="kpi-card" style="--kpi-color: #dc3545;">
+            <div class="card-title"><i class="bi bi-receipt"></i> Biaya Pembelian</div>
+            <div class="card-value" id="kpi-total-biaya-pembelian"><div class="spinner-border spinner-border-sm"></div></div>
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <div class="kpi-card" style="--kpi-color: #198754;">
+            <div class="card-title"><i class="bi bi-graph-up-arrow"></i> Laba Kotor</div>
+            <div class="card-value" id="kpi-laba-kotor"><div class="spinner-border spinner-border-sm"></div></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row g-4 mb-4">
+        <div class="col-12">
+          <div class="chart-container" id="container-tren-volume">
+            <h5 class="mb-3">Tren Volume Penjualan & Pembelian</h5>
+            <canvas id="chart-tren-volume"></canvas>
+            <div class="loader-overlay" style="display: none;"><div class="spinner-border text-primary"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: ANALISIS PENJUALAN -->
+    <div class="tab-pane fade" id="penjualan" role="tabpanel" aria-labelledby="penjualan-tab">
+        <div id="kpi-penjualan-container" class="row">
+            <!-- Kartu KPI Penjualan akan dimuat di sini oleh JS -->
+        </div>
+        <hr class="my-4">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="chart-container" id="container-tren-harga-jual">
+                    <h5 class="mb-3">Tren Harga Jual Harian per Jenis Pasir (/m³)</h5>
+                    <canvas id="chart-tren-harga-jual"></canvas>
+                    <div class="loader-overlay" style="display: none;"><div class="spinner-border text-primary"></div></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container" id="container-komposisi-penjualan">
+                    <h5 class="mb-3">Komposisi Penjualan (Jenis Pasir)</h5>
+                    <canvas id="chart-komposisi-penjualan"></canvas>
+                    <div class="loader-overlay" style="display: none;"><div class="spinner-border text-primary"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 mb-4">
+            <div class="col-lg-12">
+                <div class="chart-container" id="container-distribusi-tujuan">
+                    <h5 class="mb-3">Distribusi Penjualan (Tujuan)</h5>
+                    <canvas id="chart-distribusi-tujuan"></canvas>
+                    <div class="loader-overlay" style="display: none;"><div class="spinner-border text-primary"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: ANALISIS PEMBELIAN -->
+    <div class="tab-pane fade" id="pembelian" role="tabpanel" aria-labelledby="pembelian-tab">
+        <div id="kpi-pembelian-container" class="row">
+            <!-- Kartu KPI Pembelian akan dimuat di sini oleh JS -->
+        </div>
+        <hr class="my-4">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="chart-container" id="container-tren-harga-beli">
+                    <h5 class="mb-3">Tren Harga Beli Harian per Jenis Pasir (/m³)</h5>
+                    <canvas id="chart-tren-harga-beli"></canvas>
+                    <div class="loader-overlay" style="display: none;"><div class="spinner-border text-primary"></div></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container" id="container-komposisi-pembelian">
+                    <h5 class="mb-3">Komposisi Pembelian (Jenis Pasir)</h5>
+                    <canvas id="chart-komposisi-pembelian"></canvas>
+                    <div class="loader-overlay" style="display: none;"><div class="spinner-border text-primary"></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 mb-4">
+            <div class="col-lg-12">
+                <div class="chart-container" id="container-distribusi-truk">
+                    <h5 class="mb-3">Distribusi Pembelian (Jenis Truk)</h5>
+                    <canvas id="chart-distribusi-truk"></canvas>
+                    <div class="loader-overlay" style="display: none;"><div class="spinner-border text-primary"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: STOK & RESTAN -->
+    <div class="tab-pane fade" id="stok" role="tabpanel" aria-labelledby="stok-tab">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div id="kpi-stok-container" class="row g-4">
+                    <!-- Kartu KPI Stok akan dimuat di sini -->
+                </div>
+            </div>
+            <div class="col-lg-4 d-flex flex-column">
+                <div class="kpi-card flex-grow-1" style="--kpi-color: #20c997;">
+                    <div class="card-title"><i class="bi bi-plus-slash-minus"></i> Total Restan Bersih</div>
+                    <div class="card-value" id="kpi-total-restan-bersih"><div class="spinner-border spinner-border-sm"></div></div>
+                    <small class="text-muted mt-1">Kumulatif (Dihasilkan - Dikurangi)</small>
+                </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button class="btn btn-lg btn-success" id="btn-kurangi-restan">
+                        <i class="bi bi-dash-circle me-2"></i> Kurangi Stok Restan
+                    </button>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="row g-4 mb-4">
+             <div class="col-lg-12">
+                <h5 class="mb-3">Sisa Restan per Jenis</h5>
+                <div id="kpi-restan-container" class="row g-4">
+                    <!-- Kartu KPI Restan akan dimuat di sini -->
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal untuk Mengurangi Restan -->
+<div class="modal fade" id="restanModal" tabindex="-1" aria-labelledby="restanModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="restanModalLabel">Form Pengurangan Stok Restan</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="restanForm">
+          <div class="mb-3">
+            <label for="restanJenisPasir" class="form-label">Jenis Pasir</label>
+            <select class="form-select" id="restanJenisPasir" required>
+              <option value="" disabled selected>Pilih jenis pasir...</option>
+              <option value="Semua">Semua Jenis Pasir (Restan)</option>
+              <option value="Pasir Kombor">PASIR KOMBOR</option>
+              <option value="Pasir Kering">Pasir KERING</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="restanVolume" class="form-label">Volume Dikurangi (m³)</label>
+            <input type="number" step="0.1" class="form-control" id="restanVolume" required>
+          </div>
+          <div class="mb-3">
+            <label for="restanTanggal" class="form-label">Tanggal Pengurangan</label>
+            <input type="date" class="form-control" id="restanTanggal" required>
+          </div>
+          <div class="mb-3">
+            <label for="restanKeterangan" class="form-label">Keterangan</label>
+            <textarea class="form-control" id="restanKeterangan" rows="3" placeholder="Contoh: Digunakan untuk urug depo"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary" id="saveRestanAdjustmentBtn">Simpan Pengurangan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // State management untuk dashboard
+  window.dashboardDepoState = {
+    charts: {},
+    dom: {},
+    restanModalInstance: null,
+    flatpickrInstance: null,
+    // **PERUBAHAN**: `originalData` sekarang akan memiliki properti `kpis` dan `charts`.
+    originalData: {
+        kpis: null,
+        charts: null
+    },
+    activeFilter: {
+      type: null,
+      value: null
+    }
+  };
+
+  // Fungsi inisialisasi utama saat halaman dimuat
+  window.initDashboardDepoPage = function() {
+    console.log("Menginisialisasi Halaman Dashboard Depo (Revisi UI/UX & Frontend Logic)...");
+    setupDomReferences();
+    setupEventListeners();
+    
+    const modalEl = document.getElementById('restanModal');
+    if (modalEl) {
+      window.dashboardDepoState.restanModalInstance = new bootstrap.Modal(modalEl);
+    }
+    
+    setupFlatpickr();
+
+    const initialDates = window.dashboardDepoState.flatpickrInstance.selectedDates;
+    fetchAndRenderAllData(initialDates);
+  };
+
+  // Mengumpulkan semua referensi elemen DOM
+  function setupDomReferences() {
+    const s = window.dashboardDepoState;
+    s.dom = {
+      timeFilter: document.getElementById('dashboardDepoTimeFilter'),
+      filterInfo: {
+          container: document.getElementById('filter-info-container'),
+          text: document.getElementById('active-filter-text'),
+          clearBtn: document.getElementById('clear-filter-btn'),
+      },
+      kpis: {
+        totalPenjualan: document.getElementById('kpi-total-penjualan'),
+        totalBiayaPembelian: document.getElementById('kpi-total-biaya-pembelian'),
+        labaKotor: document.getElementById('kpi-laba-kotor'),
+        totalRestanBersih: document.getElementById('kpi-total-restan-bersih'),
+        oprPemasukan: document.getElementById('kpi-opr-pemasukan'),
+        oprPengeluaran: document.getElementById('kpi-opr-pengeluaran'),
+        oprLabaRugi: document.getElementById('kpi-opr-laba-rugi'),
+      },
+      kpiContainers: {
+        penjualan: document.getElementById('kpi-penjualan-container'),
+        pembelian: document.getElementById('kpi-pembelian-container'),
+        stok: document.getElementById('kpi-stok-container'),
+        restan: document.getElementById('kpi-restan-container'),
+      },
+      charts: {
+        trenVolume: document.getElementById('chart-tren-volume'),
+        trenHargaJual: document.getElementById('chart-tren-harga-jual'),
+        trenHargaBeli: document.getElementById('chart-tren-harga-beli'),
+        komposisiPenjualan: document.getElementById('chart-komposisi-penjualan'),
+        komposisiPembelian: document.getElementById('chart-komposisi-pembelian'),
+        distribusiTujuan: document.getElementById('chart-distribusi-tujuan'),
+        distribusiTruk: document.getElementById('chart-distribusi-truk'),
+        oprKomposisiPemasukan: document.getElementById('chart-opr-komposisi-pemasukan'),
+        oprKomposisiPengeluaran: document.getElementById('chart-opr-komposisi-pengeluaran'),
+        oprTrenSaldo: document.getElementById('chart-opr-tren-saldo'),
+        oprTopPengeluaran: document.getElementById('chart-opr-top-pengeluaran'),
+      },
+      btnKurangiRestan: document.getElementById('btn-kurangi-restan'),
+      restanForm: document.getElementById('restanForm'),
+      saveRestanBtn: document.getElementById('saveRestanAdjustmentBtn'),
+    };
+  }
+
+  // Menyiapkan semua event listener
+  function setupEventListeners() {
+    const d = window.dashboardDepoState.dom;
+    d.btnKurangiRestan.addEventListener('click', showRestanModal);
+    d.saveRestanBtn.addEventListener('click', handleSaveRestan);
+    d.filterInfo.clearBtn.addEventListener('click', clearActiveFilter);
+    // Lazy load Operasional saat tab dibuka pertama kali
+    const oprTab = document.getElementById('operasional-tab');
+    if (oprTab) {
+      oprTab.addEventListener('shown.bs.tab', () => {
+        if (!window.dashboardDepoState._oprLoaded) {
+          fetchAndRenderOperasional(window.dashboardDepoState.flatpickrInstance.selectedDates);
+          window.dashboardDepoState._oprLoaded = true;
+        }
+      });
+    }
+  }
+
+  // Konfigurasi Flatpickr
+  function setupFlatpickr() {
+    const today = new Date();
+    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    window.dashboardDepoState.flatpickrInstance = flatpickr(window.dashboardDepoState.dom.timeFilter, {
+      mode: 'range',
+      dateFormat: "d-m-Y",
+      defaultDate: [startOfMonth, endOfMonth],
+      onChange: function(selectedDates) {
+        if (selectedDates.length === 2) {
+          fetchAndRenderAllData(selectedDates);
+          if (window.dashboardDepoState._oprLoaded) {
+            fetchAndRenderOperasional(selectedDates);
+          }
+        }
+      },
+    });
+  }
+
+  // **PERUBAHAN UTAMA**: Aggregator + SWR untuk mengambil data dari backend
+  function fetchAndRenderAllData(dateRange) {
+    if (!dateRange || dateRange.length < 2) return;
+    if (typeof showLoading === 'function') { showLoading(); }
+    const dateRangeISO = dateRange.map(d => d.toISOString());
+    const storageKey = `dashboarddepo:init:v1:${dateRangeISO[0].slice(0,10)}:${dateRangeISO[1].slice(0,10)}`;
+
+    const applyData = (resp) => {
+      if (!resp || !resp.success) return;
+      window.dashboardDepoState.originalData = { kpis: resp.kpis, charts: resp.charts };
+      renderDashboard();
+    };
+
+    try {
+      const cached = sessionStorage.getItem(storageKey);
+      if (cached) {
+        const resp = JSON.parse(cached);
+        applyData(resp);
+        google.script.run
+          .withSuccessHandler(fresh => { try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {} applyData(fresh); if (typeof hideLoading === 'function') hideLoading(); })
+          .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); showErrorAlert('Kesalahan Server', err.message); })
+          .getDashboardDepoData(dateRangeISO);
+        return;
+      }
+    } catch (e) {}
+
+    google.script.run
+      .withSuccessHandler(resp => { try { sessionStorage.setItem(storageKey, JSON.stringify(resp)); } catch (e) {} applyData(resp); if (typeof hideLoading === 'function') hideLoading(); })
+      .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); showErrorAlert('Kesalahan Server', err.message); })
+      .getDashboardDepoData(dateRangeISO);
+  }
+
+  // Fungsi utama untuk me-render seluruh komponen dashboard
+  function renderDashboard() {
+      const { originalData, activeFilter } = window.dashboardDepoState;
+      if (!originalData || !originalData.kpis || !originalData.charts) return;
+
+      // Fungsi filter tidak perlu diubah karena struktur data yang difilter tetap sama
+      const filteredData = applyDataFilters(originalData, activeFilter);
+
+      updateKpis(filteredData.kpis);
+      renderAllCharts(filteredData.charts);
+      updateFilterDisplay();
+  }
+
+  // Fungsi untuk menerapkan filter ke data asli (logika tidak berubah)
+  function applyDataFilters(originalData, filter) {
+      if (!filter.type || !filter.value) {
+          return JSON.parse(JSON.stringify(originalData));
+      }
+
+      let filtered = JSON.parse(JSON.stringify(originalData));
+      const filterValue = filter.value;
+
+      if (filter.type === 'sandType') {
+          const filterKpi = (kpiObj) => kpiObj ? { [filterValue]: kpiObj[filterValue] || 0 } : {};
+          
+          filtered.kpis.volumePenjualanPerJenis = filterKpi(filtered.kpis.volumePenjualanPerJenis);
+          filtered.kpis.totalPenjualanPerJenis = filterKpi(filtered.kpis.totalPenjualanPerJenis);
+          filtered.kpis.volumePembelianPerJenis = filterKpi(filtered.kpis.volumePembelianPerJenis);
+          filtered.kpis.totalPembelianPerJenis = filterKpi(filtered.kpis.totalPembelianPerJenis);
+          
+          const filterChart = (chartData) => {
+              if (!chartData || !chartData.datasets) return chartData;
+              chartData.datasets = chartData.datasets.filter(ds => 
+                  ds.label.includes(filterValue) || ds.label.toLowerCase().includes('total')
+              );
+              return chartData;
+          };
+          
+          filtered.charts.trenVolume = filterChart(filtered.charts.trenVolume);
+          
+          const trenHargaJual = JSON.parse(JSON.stringify(filtered.charts.trenHarga));
+          trenHargaJual.datasets = trenHargaJual.datasets.filter(ds => ds.label.startsWith('Harga Jual') && ds.label.includes(filterValue));
+          
+          const trenHargaBeli = JSON.parse(JSON.stringify(filtered.charts.trenHarga));
+          trenHargaBeli.datasets = trenHargaBeli.datasets.filter(ds => ds.label.startsWith('Harga Beli') && ds.label.includes(filterValue));
+
+          filtered.charts.trenHargaJual = trenHargaJual;
+          filtered.charts.trenHargaBeli = trenHargaBeli;
+      }
+      
+      return filtered;
+  }
+
+  // Memperbarui semua kartu KPI (logika tidak berubah)
+  function updateKpis(kpiData) {
+    const d = window.dashboardDepoState.dom;
+    if (!kpiData) return;
+
+    d.kpis.totalPenjualan.innerHTML = formatRupiah(kpiData.totalPenjualan);
+    d.kpis.totalBiayaPembelian.innerHTML = formatRupiah(kpiData.totalBiayaPembelian);
+    d.kpis.labaKotor.innerHTML = formatRupiah(kpiData.labaKotor);
+    d.kpis.totalRestanBersih.innerHTML = `${(kpiData.totalRestanBersih || 0).toFixed(2)} <span class="unit">m³</span>`;
+
+    renderSalesPurchaseCards(d.kpiContainers.penjualan, kpiData.volumePenjualanPerJenis, kpiData.totalPenjualanPerJenis, 'Jual', '#0d6efd');
+    renderSalesPurchaseCards(d.kpiContainers.pembelian, kpiData.volumePembelianPerJenis, kpiData.totalPembelianPerJenis, 'Beli', '#198754');
+    
+    renderSimpleKpiCards(d.kpiContainers.stok, kpiData.stokPerJenis, 'Stok', 'm³', '#fd7e14');
+    renderSimpleKpiCards(d.kpiContainers.restan, kpiData.restanPerJenis, 'Restan', 'm³', '#20c997', true);
+  }
+  
+  function renderSalesPurchaseCards(container, volumeData, totalData, titlePrefix, color) {
+    container.innerHTML = '';
+    const sandTypes = Object.keys(volumeData || {});
+    if (sandTypes.length === 0) {
+        container.innerHTML = '<div class="col"><p class="text-muted fst-italic">Tidak ada data untuk ditampilkan.</p></div>';
+        return;
+    }
+
+    sandTypes.forEach(jenis => {
+        const volume = volumeData[jenis] || 0;
+        const total = (totalData || {})[jenis] || 0;
+        
+        const col = document.createElement('div');
+        col.className = 'col-lg-6 mb-4';
+        col.innerHTML = `
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="kpi-card h-100" style="--kpi-color: ${color};">
+                        <div class="card-title"><i class="bi bi-box-seam"></i> Volume ${titlePrefix} ${jenis}</div>
+                        <div class="card-value">${volume.toFixed(2)} <span class="unit">m³</span></div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="kpi-card h-100" style="--kpi-color: ${color};">
+                        <div class="card-title"><i class="bi bi-cash-coin"></i> Total ${titlePrefix} ${jenis}</div>
+                        <div class="card-value">${formatRupiah(total)}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.appendChild(col);
+    });
+  }
+
+  function renderSimpleKpiCards(container, data, titlePrefix, unit, color, capitalize = false, extras = null) {
+    container.innerHTML = ''; 
+    const keys = Object.keys(data || {});
+    if (keys.length === 0) {
+        container.innerHTML = '<div class="col"><p class="text-muted fst-italic">Tidak ada data untuk ditampilkan.</p></div>';

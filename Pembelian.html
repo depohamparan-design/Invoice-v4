@@ -1,0 +1,1583 @@
+<!-- Perbaikan CSS ditambahkan di sini -->
+<style>
+  /* 2. Mencegah teks tabel terlipat (wrap) dan mengatur lebar kolom */
+  /* Memaksa kolom tabel untuk menyesuaikan dengan isinya dan tidak terpotong */
+  #purchaseDataTable th,
+  #purchaseDataTable td {
+    white-space: nowrap; /* Mencegah teks turun baris */
+    vertical-align: middle; /* Menjaga teks tetap di tengah secara vertikal */
+  }
+
+  /* Memberikan lebar minimum pada kolom tertentu agar tidak terlalu sempit */
+  #purchaseDataTable th:nth-child(2), /* Jenis Pasir */
+  #purchaseDataTable th:nth-child(4), /* Jenis Truk */
+  #purchaseDataTable th:nth-child(5) { /* Nama Driver */
+    min-width: 150px;
+  }
+
+  /* Menyesuaikan lebar untuk input datalist agar tidak terlalu sempit */
+  .form-control-with-datalist {
+    min-width: 150px; /* Sesuaikan sesuai kebutuhan */
+  }
+
+  #purchaseDataTable th:nth-child(18), /* Jumlah Kotor */
+  #purchaseDataTable th:nth-child(24) { /* Grand Total */
+    min-width: 170px;
+  }
+
+  /* Sedikit padding untuk header agar tidak terlalu rapat */
+  #purchaseDataTable thead th {
+    padding: 0.5rem;
+  }
+
+  /* Gaya untuk tombol aksi di tabel */
+  #purchaseDataTable .action-buttons {
+      min-width: 120px; /* Memberikan ruang yang cukup untuk 2-3 tombol */
+  }
+
+</style>
+
+<!-- Konten Utama Halaman Pembelian -->
+<div class="header-container d-flex justify-content-between align-items-center mb-3">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Manajemen Pembelian</h1>
+    <p class="mb-0 text-muted">Monitor dan kelola data pembelian</p>
+  </div>
+</div>
+<hr class="my-3" />
+<!-- Form Tambah Data Baru -->
+<div class="card shadow-sm mb-4" id="purchaseNewFormCard">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Tambah Data Pembelian Baru</h6>
+    </div>
+    <div class="card-body">
+        <form id="purchaseNewSaleForm" class="needs-validation" novalidate>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="purchaseNewNoNota" class="form-label">No. Nota</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewNoNota" readonly required>
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewTanggal" class="form-label">Tanggal</label>
+                    <input type="date" class="form-control form-control-sm bg-light" id="purchaseNewTanggal" readonly required>
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewJamMuat" class="form-label">Jam Muat</label>
+                    <input type="time" class="form-control form-control-sm bg-light" id="purchaseNewJamMuat" readonly required>
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewNamaDriver" class="form-label">Nama Driver</label>
+                    <input class="form-control form-control-sm form-control-with-datalist" list="newDriverNames" id="purchaseNewNamaDriver" placeholder="Ketik untuk mencari driver..." autocomplete="off" required>
+                    <datalist id="newDriverNames">
+                        <!-- Options akan diisi oleh JavaScript -->
+                    </datalist>
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewNoPol" class="form-label">No. Polisi</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewNoPol" readonly required>
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewJenisTruk" class="form-label">Jenis Truk</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewJenisTruk" readonly>
+                </div>
+                <div class="col-md-3 ">
+                    <label for="purchaseNewP" class="form-label">P</label>
+                    <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseNewP" value="0">
+                </div>
+                <div class="col-md-3 ">
+                    <label for="purchaseNewL" class="form-label">L</label>
+                    <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseNewL" value="0">
+                </div>
+                <div class="col-md-3 ">
+                    <label for="purchaseNewT" class="form-label">T</label>
+                    <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseNewT" value="0">
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewVol" class="form-label">Vol</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewVol" readonly value="0.0">
+                </div>
+                
+                <div class="col-md-12 border-top pt-3">
+                    <h6 class="mb-2">Volume Tambahan</h6>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="purchaseNewP1" class="form-label">Panjang</label>
+                    <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseNewP1" value="0">
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewL1" class="form-label">Lebar</label>
+                    <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseNewL1" value="0">
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewT1" class="form-label">Tinggi</label>
+                    <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseNewT1" value="0">
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewVolTambahan" class="form-label">Vol Tambahan</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewVolTambahan" readonly value="0.0">
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewVolA" class="form-label">Vol Akhir</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewVolA" readonly value="0.0">
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewJenisPasir" class="form-label">Jenis Pasir</label>
+                    <select class="form-select form-select-sm" id="purchaseNewJenisPasir" required>
+                        <option value="">Pilih Jenis Pasir</option>
+                    </select>
+                </div>
+                
+                <!-- Jenis Transaksi Radio Buttons -->
+                <div class="col-md-6">
+                    <label class="form-label">Jenis Transaksi</label>
+                    <div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="newJenisTransaksi" id="newJenisTransaksiBiasa" value="Pembelian Reguler" checked>
+                            <label class="form-check-label" for="newJenisTransaksiBiasa">Pembelian Reguler</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="newJenisTransaksi" id="newJenisTransaksiDO" value="Pembelian DO">
+                            <label class="form-check-label" for="newJenisTransaksiDO">Pembelian DO</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="purchaseNewHarga" class="form-label">Harga Beli /m³</label>
+                    <input type="text" class="form-control form-control-sm" id="purchaseNewHarga" value="Rp 0" required>
+                </div>
+                <!-- UBAH: Input Harga DO disembunyikan karena tidak lagi dipakai untuk input manual -->
+                <div class="col-md-3" id="purchaseNewHargaDODisplay" style="display: none;">
+                    <label for="purchaseNewHargaDO" class="form-label">Harga DO</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewHargaDO" readonly value="Rp 0">
+                </div>
+                <div class="col-md-3" id="purchaseNewSupplierDODisplay" style="display: none;">
+                    <label for="purchaseNewSupplierDO" class="form-label">Supplier DO</label>
+                    <select class="form-select form-select-sm" id="purchaseNewSupplierDO">
+                        <option value="">Pilih Supplier</option>
+                    </select>
+                </div>
+                <div class="col-md-3" id="purchaseNewOngkosGendongDisplay" style="display: none;">
+                    <label for="purchaseNewOngkosGendong" class="form-label">Total Ongkos Gendong</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewOngkosGendong" readonly value="Rp 0">
+                </div>
+
+                <div class="col-md-3 d-none">
+                    <label for="purchaseNewJumlahKotor" class="form-label">Jumlah Kotor</label>
+                    <input type="text" class="form-control form-control-sm" id="purchaseNewJumlahKotor" readonly value="Rp 0">
+                </div>
+                
+                <div class="col-md-12 border-top pt-3 d-none">
+                    <h6 class="mb-2">Biaya Tambahan (Opsional)</h6>
+                </div>
+
+                <div class="col-md-3 d-none">
+                    <label for="purchaseNewMelops" class="form-label">Mel.OPS</label>
+                    <input type="text" class="form-control form-control-sm" id="purchaseNewMelops" value="Rp 0">
+                </div>
+                <div class="col-md-3 d-none">
+                    <label for="purchaseNewMelman" class="form-label">Mel.MAN</label>
+                    <input type="text" class="form-control form-control-sm" id="purchaseNewMelman" value="Rp 0">
+                </div>
+                <div class="col-md-3 d-none">
+                    <label for="purchaseNewMelckr" class="form-label">Mel.CKR</labeL>
+                    <input type="text" class="form-control form-control-sm" id="purchaseNewMelckr" value="Rp 0">
+                </div>
+                <div class="col-md-3 d-none">
+                    <label for="purchaseNewKantor" class="form-label">Kantor</label>
+                    <input type="text" class="form-control form-control-sm" id="purchaseNewKantor" value="Rp 0">
+                </div>
+                <div class="col-md-3">
+                    <label for="purchaseNewGrandTotal" class="form-label">Grand Total</label>
+                    <input type="text" class="form-control form-control-sm bg-light" id="purchaseNewGrandTotal" readonly value="Rp 0" />
+                </div>
+            </div>
+            <div class="mt-3 d-flex justify-content-end align-items-center gap-2">
+                <div class="col-md-1 p-0">
+                    <input type="text" class="form-control form-control-sm bg-warning" id="purchaseNewMandor" readonly />
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm py-0" style="height: 30px" id="purchaseNewSaveOnlyBtn">Simpan</button>
+                <button type="button" class="btn btn-success btn-sm " id="purchaseNewSaveAndPrintBtn">Cetak</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Daftar Pembelian -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Daftar Pembelian</h6>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            <div class="col-md-4 d-flex"> <input type="text" id="purchaseFilterInput" class="form-control form-control-sm me-2" placeholder="Cari data..."> <button class="btn btn-secondary btn-sm" id="purchaseClearFilterBtn">Clear</button>
+            </div>
+            <div class="col-md-3">
+                <select id="purchaseSortColumn" class="form-select form-select-sm">
+                    <option value="">Urutkan Berdasarkan</option>
+                    <option value="noNota">No. Nota</option>
+                    <option value="tanggal">Tanggal</option>
+                    <option value="jenisTruk">Jenis Truk</option>
+                    <option value="namaDriver">Nama Driver</option>
+                    <option value="jenisPasir">Jenis Pasir</option>
+                    <option value="grandTotal">Grand Total</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="purchaseJenisTransaksiFilter" class="form-select form-select-sm">
+                    <option value="">Semua Jenis Transaksi</option>
+                    <option value="Pembelian Reguler">Pembelian Reguler</option>
+                    <option value="Pembelian DO">Pembelian DO</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select id="purchaseSortOrder" class="form-select form-select-sm">
+                    <option value="asc">Ascending</option>
+                    <option value="desc">Descending</option>
+                </select>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm" id="purchaseDataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Nota</th>
+                        <th>Jenis Pasir</th>
+                        <th>Tanggal</th>
+                        <th>Jenis Transaksi</th>
+                        <th>Jenis Truk</th>
+                        <th>Nama Driver</th>
+                        <th>No.Pol</th>
+                        <th>Jam</th>
+                        <th>P</th>
+                        <th>L</th>
+                        <th>T</th>
+                        <th>Vol</th>
+                        <th>P1</th>
+                        <th>L1</th>
+                        <th>T1</th>
+                        <th>Vol T</th>
+                        <th>Vol A</th>
+                        <th>Harga</th>
+                        <th style="display : none;">Harga DO</th>
+                        <th>Ongkos Gendong</th>
+                        <th>Supplier</th>
+                        <th>Jumlah Kotor</th>
+                        <th>Mel.OPS</th>
+                        <th>Mel.MAN</th>
+                        <th>Mel.CKR</th>
+                        <th>Kantor</th>
+                        <th>Mandor</th>
+                        <th>Grand Total</th>
+                        <th>Cetak</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="purchaseTableBody">
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div>
+                <label for="purchaseRowsPerPageSelect" class="form-label me-2">Baris per halaman:</label>
+                <select id="purchaseRowsPerPageSelect" class="form-select form-select-sm d-inline-block w-auto">
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </div>
+            <div id="purchasePageInfo"></div>
+            <div>
+                <button class="btn btn-secondary btn-sm" id="purchasePrevPageBtn">Prev</button>
+                <button class="btn btn-secondary btn-sm" id="purchaseNextPageBtn">Next</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit Data -->
+<div class="modal fade" id="purchaseDataModal" tabindex="-1" aria-labelledby="purchaseDataModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="purchaseDataModalLabel">Edit Data Pembelian</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="purchaseDataForm" class="needs-validation" novalidate>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="purchaseNoNota" class="form-label">No. Nota</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseNoNota" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseTanggal" class="form-label">Tanggal</label>
+                            <input type="date" class="form-control form-control-sm bg-light" id="purchaseTanggal" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseJamMuat" class="form-label">Jam Muat</label>
+                            <input type="time" class="form-control form-control-sm bg-light" id="purchaseJamMuat" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseNamaDriver" class="form-label">Nama Driver</label>
+                            <input class="form-control form-control-sm form-control-with-datalist" list="driverNames" id="purchaseNamaDriver" placeholder="Ketik untuk mencari driver..." autocomplete="off" required>
+                            <datalist id="driverNames">
+                                <!-- Options akan diisi oleh JavaScript -->
+                            </datalist>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseNoPol" class="form-label">No. Polisi</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseNoPol" readonly required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseJenisTruk" class="form-label"  >Jenis Truk</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseJenisTruk" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseP" class="form-label">P</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseP" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseL" class="form-label">L</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseL" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseT" class="form-label">T</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseT" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseVol" class="form-label">Vol</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseVol" readonly value="0.0">
+                        </div>
+
+                        <div class="col-md-12 border-top pt-3">
+                            <h6 class="mb-2">Volume Tambahan</h6>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="purchaseP1" class="form-label">Panjang</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseP1" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseL1" class="form-label">Lebar</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseL1" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseT1" class="form-label">Tinggi</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="purchaseT1" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseVolTambahan" class="form-label">Vol Tambahan</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseVolTambahan" readonly value="0.0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseVolA" class="form-label">Vol Akhir</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseVolA" readonly value="0.0">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseJenisPasir" class="form-label">Jenis Pasir</label>
+                            <select class="form-select form-select-sm" id="purchaseJenisPasir" required>
+                                <option value="">Pilih Jenis Pasir</option>
+                            </select>
+                        </div>
+
+                        <!-- Jenis Transaksi Radio Buttons for Edit Modal -->
+                        <div class="col-md-6">
+                            <label class="form-label">Jenis Transaksi</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="jenisTransaksi" id="jenisTransaksiBiasa" value="Pembelian Reguler">
+                                    <label class="form-check-label" for="jenisTransaksiBiasa">Pembelian Reguler</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="jenisTransaksi" id="jenisTransaksiDO" value="Pembelian DO">
+                                    <label class="form-check-label" for="jenisTransaksiDO">Pembelian DO</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="purchaseHarga" class="form-label">Harga Beli /m³</label>
+                            <input type="text" class="form-control form-control-sm" id="purchaseHarga" value="Rp 0" required>
+                        </div>
+                        <div class="col-md-3" id="purchaseHargaDODisplay" style="display: none;">
+                            <label for="purchaseHargaDO" class="form-label">Harga DO (Flat)</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseHargaDO" readonly value="Rp 0">
+                        </div>
+                        <div class="col-md-3" id="purchaseSupplierDODisplay" style="display: none;">
+                            <label for="purchaseSupplierDO" class="form-label">Supplier DO</label>
+                            <select class="form-select form-select-sm" id="purchaseSupplierDO">
+                                <option value="">Pilih Supplier</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3" id="purchaseOngkosGendongDisplay" style="display: none;">
+                            <label for="purchaseOngkosGendong" class="form-label">Total Ongkos Gendong</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseOngkosGendong" readonly value="Rp 0">
+                        </div>
+
+                        <div class="col-md-3 d-none">
+                            <label for="purchaseJumlahKotor" class="form-label">Jumlah Kotor</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseJumlahKotor" readonly value="Rp 0">
+                        </div>
+                        
+                        <div class="col-md-12 border-top pt-3 d-none">
+                            <h6 class="mb-2">Biaya Tambahan (Opsional)</h6>
+                        </div>
+
+                        <div class="col-md-3 d-none">
+                            <label for="purchaseMelops" class="form-label">Mel.OPS</label>
+                            <input type="text" class="form-control form-control-sm" id="purchaseMelops" value="Rp 0"/>
+                        </div>
+                        <div class="col-md-3 d-none ">
+                            <label for="purchaseMelman" class="form-label">Mel.MAN</label>
+                            <input type="text" class="form-control form-control-sm" id="purchaseMelman" value="Rp 0"/>
+                        </div>
+                        <div class="col-md-3 d-none">
+                            <label for="purchaseMelckr" class="form-label">Mel.CKR</label>
+                            <input type="text" class="form-control form-control-sm" id="purchaseMelckr" value="Rp 0"/>
+                        </div>
+                        <div class="col-md-3 d-none">
+                            <label for="purchaseKantor" class="form-label">Kantor</label>
+                            <input type="text" class="form-control form-control-sm" id="purchaseKantor" value="Rp 0"/>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="purchaseGrandTotal" class="form-label">Grand Total</label>
+                            <input type="text" class="form-control form-control-sm bg-light" id="purchaseGrandTotal" readonly value="Rp 0"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-md-1 p-0">
+                        <input type="text" class="form-control form-control-sm bg-warning" id="purchaseMandor" readonly />
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-success btn-sm" id="purchaseSaveAndPrintBtn">Cetak</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- Skrip spesifik halaman Pembelian -->
+<script>
+// =====================================================================
+// I. STATE MANAGEMENT & DOM REFERENCES (Prefix with 'purchase')
+// =====================================================================
+
+// Gunakan window object untuk menyimpan state agar tidak error saat dideklarasi ulang
+window.purchaseState = window.purchaseState || {
+    allSales: [],
+    filtered: [],
+    pageData: [],
+    drivers: [], // Array of {nama, noPol, jenisTruk, p, l, t, vol}
+    jenisPasir: [], // Harga_Beli data
+    hargaDOData: [], // Harga_DO data (tetap dibutuhkan untuk ongkos gendong)
+    permissions: {},
+    editingNoNota: null,
+    nextNotaNumber: null,
+    currentPage: 1,
+    rowsPerPage: 25,
+    totalRows: 0,
+    serverPaging: false,
+    modalInstance: null,
+    dom: {} // Simpan semua referensi DOM di sini
+};
+
+// Fungsi untuk mengisi referensi DOM. Dijalankan setiap kali halaman dimuat.
+function purchase_setupDomReferences() {
+    const s = window.purchaseState;
+    s.dom = {
+        // Modal Form (Edit)
+        dataModalEl: document.getElementById('purchaseDataModal'),
+        dataForm: document.getElementById('purchaseDataForm'),
+        modalLabel: document.getElementById('purchaseDataModalLabel'),
+        noNotaInput: document.getElementById('purchaseNoNota'),
+        mandorInput: document.getElementById('purchaseMandor'),
+        saveOnlyBtn: document.getElementById('purchaseSaveOnlyBtn'),
+        saveAndPrintBtn: document.getElementById('purchaseSaveAndPrintBtn'),
+        jenisPasirSelect: document.getElementById('purchaseJenisPasir'),
+        hargaInput: document.getElementById('purchaseHarga'),
+        namaDriverInput: document.getElementById('purchaseNamaDriver'),
+        namaDriverDatalist: document.getElementById('driverNames'),
+        noPolInput: document.getElementById('purchaseNoPol'),
+        tanggalModalInput: document.getElementById('purchaseTanggal'),
+        jamMuatModalInput: document.getElementById('purchaseJamMuat'),
+        jenisTrukModalInput: document.getElementById('purchaseJenisTruk'),
+        pInput: document.getElementById('purchaseP'),
+        lInput: document.getElementById('purchaseL'),
+        tInput: document.getElementById('purchaseT'),
+        volDisplay: document.getElementById('purchaseVol'),
+        p1Input: document.getElementById('purchaseP1'),
+        l1Input: document.getElementById('purchaseL1'),
+        t1Input: document.getElementById('purchaseT1'),
+        volTambahanDisplay: document.getElementById('purchaseVolTambahan'),
+        volADisplay: document.getElementById('purchaseVolA'),
+        jumlahKotorDisplay: document.getElementById('purchaseJumlahKotor'),
+        melopsInput: document.getElementById('purchaseMelops'),
+        melmanInput: document.getElementById('purchaseMelman'),
+        melckrInput: document.getElementById('purchaseMelckr'),
+        kantorInput: document.getElementById('purchaseKantor'),
+        grandTotalDisplay: document.getElementById('purchaseGrandTotal'),
+        jenisTransaksiRadios: document.querySelectorAll('input[name="jenisTransaksi"]'),
+        hargaDODisplay: document.getElementById('purchaseHargaDODisplay'),
+        hargaDOInput: document.getElementById('purchaseHargaDO'),
+        ongkosGendongDisplay: document.getElementById('purchaseOngkosGendongDisplay'),
+        ongkosGendongInput: document.getElementById('purchaseOngkosGendong'),
+        supplierDODisplay: document.getElementById('purchaseSupplierDODisplay'),
+        supplierDOSelect: document.getElementById('purchaseSupplierDO'),
+
+
+        // New Form (Add)
+        newSaleForm: document.getElementById('purchaseNewSaleForm'),
+        newNoNotaInput: document.getElementById('purchaseNewNoNota'),
+        newTanggalInput: document.getElementById('purchaseNewTanggal'),
+        newJamMuatInput: document.getElementById('purchaseNewJamMuat'),
+        newNamaDriverInput: document.getElementById('purchaseNewNamaDriver'),
+        newNamaDriverDatalist: document.getElementById('newDriverNames'),
+        newNoPolInput: document.getElementById('purchaseNewNoPol'),
+        newJenisTrukInput: document.getElementById('purchaseNewJenisTruk'),
+        newPInput: document.getElementById('purchaseNewP'),
+        newLInput: document.getElementById('purchaseNewL'),
+        newTInput: document.getElementById('purchaseNewT'),
+        newVolDisplay: document.getElementById('purchaseNewVol'),
+        newP1Input: document.getElementById('purchaseNewP1'),
+        newL1Input: document.getElementById('purchaseNewL1'),
+        newT1Input: document.getElementById('purchaseNewT1'),
+        newVolTambahanDisplay: document.getElementById('purchaseNewVolTambahan'),
+        newVolADisplay: document.getElementById('purchaseNewVolA'),
+        newJenisPasirSelect: document.getElementById('purchaseNewJenisPasir'),
+        newHargaInput: document.getElementById('purchaseNewHarga'),
+        newJumlahKotorDisplay: document.getElementById('purchaseNewJumlahKotor'),
+        newMelopsInput: document.getElementById('purchaseNewMelops'),
+        newMelmanInput: document.getElementById('purchaseNewMelman'),
+        newMelckrInput: document.getElementById('purchaseNewMelckr'),
+        newKantorInput: document.getElementById('purchaseNewKantor'),
+        newMandorInput: document.getElementById('purchaseNewMandor'),
+        newGrandTotalDisplay: document.getElementById('purchaseNewGrandTotal'),
+        newSaveOnlyBtn: document.getElementById('purchaseNewSaveOnlyBtn'),
+        newSaveAndPrintBtn: document.getElementById('purchaseNewSaveAndPrintBtn'),
+        newFormCard: document.getElementById('purchaseNewFormCard'),
+        newJenisTransaksiRadios: document.querySelectorAll('input[name="newJenisTransaksi"]'),
+        newHargaDODisplay: document.getElementById('purchaseNewHargaDODisplay'),
+        newHargaDOInput: document.getElementById('purchaseNewHargaDO'),
+        newOngkosGendongDisplay: document.getElementById('purchaseNewOngkosGendongDisplay'),
+        newOngkosGendongInput: document.getElementById('purchaseNewOngkosGendong'),
+        newSupplierDODisplay: document.getElementById('purchaseNewSupplierDODisplay'),
+        newSupplierDOSelect: document.getElementById('purchaseNewSupplierDO'),
+
+
+        // Filter and Pagination
+        searchInput: document.getElementById('purchaseFilterInput'),
+        sortColumnSelect: document.getElementById('purchaseSortColumn'),
+        sortOrderSelect: document.getElementById('purchaseSortOrder'),
+        clearFilterBtn: document.getElementById('purchaseClearFilterBtn'),
+        jenisTransaksiFilterSelect: document.getElementById('purchaseJenisTransaksiFilter'),
+        dataTableBody: document.getElementById('purchaseTableBody'),
+        pageInfoEl: document.getElementById('purchasePageInfo'),
+        prevPageBtn: document.getElementById('purchasePrevPageBtn'),
+        nextPageBtn: document.getElementById('purchaseNextPageBtn'),
+        rowsPerPageSelect: document.getElementById('purchaseRowsPerPageSelect')
+    };
+}
+
+
+// =====================================================================
+// II. HELPER FUNCTIONS (Prefix with 'purchase_')
+// =====================================================================
+function purchase_parseRupiah(rupiahStr) {
+    if (typeof rupiahStr === 'number') return rupiahStr;
+    if (!rupiahStr || typeof rupiahStr !== 'string') return 0;
+    return parseFloat(rupiahStr.replace(/[^0-9,]/g, '').replace(',', '.')) || 0;
+}
+
+function purchase_formatRupiah(number) {
+    if (number == null || isNaN(number)) return 'Rp 0';
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+    }).format(number);
+}
+
+function purchase_calculateBaseVol(p, l, t) {
+    return parseFloat(((parseFloat(p) || 0) * (parseFloat(l) || 0) * (parseFloat(t) || 0)) / 1000000).toFixed(1);
+}
+
+function purchase_calculateVolTambahan(p1, l1, t1) {
+    return parseFloat(((parseFloat(p1) || 0) * (parseFloat(l1) || 0) * (parseFloat(t1) || 0)) / 1000000).toFixed(1);
+}
+
+function purchase_calculateVolA(baseVol, volTambahan, jenisPasir, jenisTransaksi = 'Pembelian Reguler', supplier = '') {
+    // Tanpa fallback: jika Restan tidak dikonfigurasi, gunakan 0
+    let indexValue = 0;
+    try {
+        const s = window.purchaseState || {};
+        const jpLower = String(jenisPasir || '').toLowerCase();
+        if (jenisTransaksi === 'Pembelian DO' && supplier) {
+            const doList = Array.isArray(s.hargaDOData) ? s.hargaDOData : [];
+            const m = doList.find(h => h && String(h.jenisPasir || '').toLowerCase() === jpLower && String(h.supplier || '').toLowerCase() === String(supplier || '').toLowerCase());
+            if (m && typeof m.restan === 'number' && isFinite(m.restan) && m.restan >= 0) {
+                indexValue = m.restan;
+            }
+        }
+        if (!(indexValue > 0 || indexValue === 0)) {
+            const list = Array.isArray(s.jenisPasir) ? s.jenisPasir : [];
+            const rec = list.find(jp => jp && String(jp.jenisPasir || '').toLowerCase() === jpLower);
+            if (rec && typeof rec.restan === 'number' && isFinite(rec.restan) && rec.restan >= 0) {
+                indexValue = rec.restan;
+            }
+        }
+        // Tanpa fallback default: biarkan 0 jika tidak terkonfigurasi
+    } catch (e) {
+        // biarkan indexValue = 0
+    }
+
+    const calculatedVolA = (parseFloat(baseVol) || 0) + (parseFloat(volTambahan) || 0) - indexValue;
+    return parseFloat(parseFloat(calculatedVolA).toFixed(1));
+}
+
+function purchase_calculateTotalJasa(melops, melman, melckr, kantor) {
+    return (purchase_parseRupiah(melops) || 0) +
+           (purchase_parseRupiah(melman) || 0) +
+           (purchase_parseRupiah(melckr) || 0) +
+           (purchase_parseRupiah(kantor) || 0);
+}
+
+// UBAH: Logika kalkulasi utama disesuaikan dengan aturan baru
+function purchase_updateCalculations(isNewForm = false) {
+    const s = window.purchaseState;
+    const d = s.dom;
+
+    const p = parseFloat(isNewForm ? d.newPInput.value : d.pInput.value) || 0;
+    const l = parseFloat(isNewForm ? d.newLInput.value : d.lInput.value) || 0;
+    const t = parseFloat(isNewForm ? d.newTInput.value : d.tInput.value) || 0;
+    const p1 = parseFloat(isNewForm ? d.newP1Input.value : d.p1Input.value) || 0;
+    const l1 = parseFloat(isNewForm ? d.newL1Input.value : d.l1Input.value) || 0;
+    const t1 = parseFloat(isNewForm ? d.newT1Input.value : d.t1Input.value) || 0;
+    
+    const melops = isNewForm ? d.newMelopsInput.value : d.melopsInput.value;
+    const melman = isNewForm ? d.newMelmanInput.value : d.melmanInput.value; 
+    const melckr = isNewForm ? d.newMelckrInput.value : d.melckrInput.value; 
+    const kantor = isNewForm ? d.newKantorInput.value : d.kantorInput.value; 
+    
+    const jenisPasir = isNewForm ? d.newJenisPasirSelect.value : d.jenisPasirSelect.value;
+    const selectedJenisTransaksiRadio = isNewForm ? document.querySelector('input[name="newJenisTransaksi"]:checked') : document.querySelector('input[name="jenisTransaksi"]:checked');
+    const jenisTransaksi = selectedJenisTransaksiRadio ? selectedJenisTransaksiRadio.value : 'Pembelian Reguler';
+
+    const baseVol = purchase_calculateBaseVol(p, l, t);
+    const volTambahan = purchase_calculateVolTambahan(p1, l1, t1);
+    const supplier = isNewForm ? (d.newSupplierDOSelect ? d.newSupplierDOSelect.value : '') : (d.supplierDOSelect ? d.supplierDOSelect.value : '');
+    const volA = purchase_calculateVolA(baseVol, volTambahan, jenisPasir, jenisTransaksi, supplier);
+
+    let jumlahKotor;
+    let grandTotal;
+    let totalOngkosGendong = 0;
+    
+    const hargaBeli = purchase_parseRupiah(isNewForm ? d.newHargaInput.value : d.hargaInput.value);
+
+    // Hitung Jumlah Kotor selalu dengan cara yang sama
+    jumlahKotor = volA * hargaBeli;
+
+    if (jenisTransaksi === 'Pembelian DO') {
+        // Untuk DO, hitung ongkos gendong berdasar supplier terpilih (jika ada)
+        const supplier = isNewForm ? (d.newSupplierDOSelect ? d.newSupplierDOSelect.value : '') : (d.supplierDOSelect ? d.supplierDOSelect.value : '');
+        let selectedHargaDOData = null;
+        if (supplier) {
+            selectedHargaDOData = s.hargaDOData.find(h => h.jenisPasir === jenisPasir && String(h.supplier || '').toLowerCase() === String(supplier).toLowerCase());
+        }
+        if (!selectedHargaDOData) {
+            selectedHargaDOData = s.hargaDOData.find(h => h.jenisPasir === jenisPasir);
+        }
+        const hargaOngkosGendongPerM3 = selectedHargaDOData ? selectedHargaDOData.hargaOngkosGendong : 0;
+
+        totalOngkosGendong = hargaOngkosGendongPerM3 * volA;
+        totalOngkosGendong = Math.round(totalOngkosGendong / 1000) * 1000;
+
+        // Tampilkan ongkos gendong di form
+        if (isNewForm) {
+            d.newOngkosGendongInput.value = purchase_formatRupiah(totalOngkosGendong);
+        } else {
+            d.ongkosGendongInput.value = purchase_formatRupiah(totalOngkosGendong);
+        }
+    }
+    
+    // Grand Total dihitung dari Jumlah Kotor yang sudah seragam
+    grandTotal = jumlahKotor - purchase_calculateTotalJasa(melops, melman, melckr, kantor);
+    
+    // Pembulatan final
+    jumlahKotor = Math.round(jumlahKotor / 1000) * 1000;
+    grandTotal = Math.round(grandTotal / 1000) * 1000;
+
+    // Update nilai di display
+    if (isNewForm) {
+        d.newVolDisplay.value = parseFloat(baseVol).toFixed(1);
+        d.newVolTambahanDisplay.value = parseFloat(volTambahan).toFixed(1);
+        d.newVolADisplay.value = volA.toFixed(1);
+        d.newJumlahKotorDisplay.value = purchase_formatRupiah(jumlahKotor);
+        d.newGrandTotalDisplay.value = purchase_formatRupiah(grandTotal);
+    } else {
+        d.volDisplay.value = parseFloat(baseVol).toFixed(1);
+        d.volTambahanDisplay.value = parseFloat(volTambahan).toFixed(1);
+        d.volADisplay.value = volA.toFixed(1);
+        d.jumlahKotorDisplay.value = purchase_formatRupiah(jumlahKotor);
+        d.grandTotalDisplay.value = purchase_formatRupiah(grandTotal);
+    }
+}
+
+// UBAH: Logika untuk menampilkan/menyembunyikan field harga disederhanakan
+function purchase_toggleHargaFields(isNewForm = false) {
+    const s = window.purchaseState;
+    const d = s.dom;
+    const selectedJenisTransaksiRadio = isNewForm ? document.querySelector('input[name="newJenisTransaksi"]:checked') : document.querySelector('input[name="jenisTransaksi"]:checked');
+    const jenisTransaksi = selectedJenisTransaksiRadio ? selectedJenisTransaksiRadio.value : 'Pembelian Reguler';
+
+    const hargaInputEl = isNewForm ? d.newHargaInput : d.hargaInput;
+    const hargaDODisplayEl = isNewForm ? d.newHargaDODisplay : d.hargaDODisplay;
+    const ongkosGendongDisplayEl = isNewForm ? d.newOngkosGendongDisplay : d.ongkosGendongDisplay;
+    const supplierDisplayEl = isNewForm ? d.newSupplierDODisplay : d.supplierDODisplay;
+
+    // BARU: Input Harga Beli selalu terlihat
+    hargaInputEl.style.display = 'block';
+    hargaInputEl.setAttribute('required', 'required');
+
+    // BARU: Input Harga DO (flat) selalu disembunyikan
+    hargaDODisplayEl.style.display = 'none';
+
+    // BARU: Input Ongkos Gendong hanya terlihat saat Pembelian DO
+    if (jenisTransaksi === 'Pembelian DO') {
+        ongkosGendongDisplayEl.style.display = 'block';
+        if (supplierDisplayEl) supplierDisplayEl.style.display = 'block';
+    } else {
+        ongkosGendongDisplayEl.style.display = 'none';
+        if (supplierDisplayEl) supplierDisplayEl.style.display = 'none';
+    }
+
+    purchase_updateCalculations(isNewForm); // Hitung ulang setelah mengubah visibilitas
+}
+
+
+// =====================================================================
+// III. DATA HANDLING & UI RENDERING FUNCTIONS (Prefix with 'purchase_')
+// =====================================================================
+
+function purchase_loadInitialData(onCompleteCallback = null) {
+    showLoading('Memuat Data Awal Pembelian...');
+    const s = window.purchaseState;
+
+    // Fallback cepat: gunakan cache sessionStorage jika ada, lalu revalidate di background
+    try {
+        const cachedStr = sessionStorage.getItem('pembelian:initial:v4');
+        if (cachedStr) {
+            const initialData = JSON.parse(cachedStr);
+            s.serverPaging = !!initialData.serverPaging;
+            s.totalRows = parseInt(initialData.totalRows || 0, 10) || 0;
+            if (initialData.pageSize) s.rowsPerPage = parseInt(initialData.pageSize, 10) || s.rowsPerPage;
+            if (s.serverPaging) {
+                s.pageData = initialData.salesData || [];
+                s.allSales = [];
+                s.filtered = [];
+            } else {
+                s.allSales = initialData.salesData || [];
+                s.pageData = [];
+            }
+            s.drivers = initialData.driverData || [];
+            s.jenisPasir = initialData.hargaBeliData || [];
+            s.hargaDOData = initialData.hargaDOData || [];
+            s.nextNotaNumber = initialData.nextNoNota;
+            s.permissions = initialData.permissions || {};
+
+            if (s.dom.newFormCard) {
+                s.dom.newFormCard.style.display = s.permissions.pembelian_add ? 'block' : 'none';
+            }
+            if (s.dom.newSaveOnlyBtn) {
+                s.dom.newSaveOnlyBtn.style.display = s.permissions.pembelian_add ? 'inline-block' : 'none';
+            }
+            if (s.dom.newSaveAndPrintBtn) {
+                s.dom.newSaveAndPrintBtn.style.display = s.permissions.pembelian_pdf_create ? 'inline-block' : 'none';
+            }
+
+            purchase_populateDropdowns();
+            purchase_resetNewForm();
+            if (s.serverPaging) { s.currentPage = 1; purchase_renderTable(); } else { purchase_applyFilterAndSort(); }
+            hideLoading();
+
+            // Revalidate di background
+            google.script.run
+                .withSuccessHandler(fresh => {
+                    try { sessionStorage.setItem('pembelian:initial:v4', JSON.stringify(fresh)); } catch (e) {}
+                    s.serverPaging = !!fresh.serverPaging;
+                    s.totalRows = parseInt(fresh.totalRows || 0, 10) || 0;
+                    if (fresh.pageSize) s.rowsPerPage = parseInt(fresh.pageSize, 10) || s.rowsPerPage;
+                    if (s.serverPaging) { s.pageData = fresh.salesData || []; s.allSales = []; s.filtered = []; } else { s.allSales = fresh.salesData || []; s.pageData = []; }
+                    s.drivers = fresh.driverData || [];
+                    s.jenisPasir = fresh.hargaBeliData || [];
+                    s.hargaDOData = fresh.hargaDOData || [];
+                    s.nextNotaNumber = fresh.nextNoNota;
+                    s.permissions = fresh.permissions || {};
+                    purchase_populateDropdowns();
+                    if (s.serverPaging) { s.currentPage = 1; purchase_renderTable(); } else { purchase_applyFilterAndSort(); }
+                    if (onCompleteCallback && typeof onCompleteCallback === 'function') onCompleteCallback();
+                })
+                .withFailureHandler(err => {
+                    // Tetap gunakan cache; tidak mengganggu UX
+                    if (onCompleteCallback && typeof onCompleteCallback === 'function') onCompleteCallback(err);
+                })
+                .purchase_getInitialDashboardData();
+            return;
+        }
+    } catch (e) { /* abaikan masalah storage */ }
+
+    // Tanpa cache: ambil dari server dan simpan ke sessionStorage
+    google.script.run
+        .withSuccessHandler(initialData => {
+            try { sessionStorage.setItem('pembelian:initial:v4', JSON.stringify(initialData)); } catch (e) {}
+            s.serverPaging = !!initialData.serverPaging;
+            s.totalRows = parseInt(initialData.totalRows || 0, 10) || 0;
+            if (initialData.pageSize) s.rowsPerPage = parseInt(initialData.pageSize, 10) || s.rowsPerPage;
+            if (s.serverPaging) { s.pageData = initialData.salesData || []; s.allSales = []; s.filtered = []; } else { s.allSales = initialData.salesData || []; s.pageData = []; }
+            s.drivers = initialData.driverData || [];
+            s.jenisPasir = initialData.hargaBeliData || [];
+            s.hargaDOData = initialData.hargaDOData || [];
+            s.nextNotaNumber = initialData.nextNoNota;
+            s.permissions = initialData.permissions || {};
+
+            if (s.dom.newFormCard) {
+                s.dom.newFormCard.style.display = s.permissions.pembelian_add ? 'block' : 'none';
+            }
+            if (s.dom.newSaveOnlyBtn) {
+                s.dom.newSaveOnlyBtn.style.display = s.permissions.pembelian_add ? 'inline-block' : 'none';
+            }
+            if (s.dom.newSaveAndPrintBtn) {
+                s.dom.newSaveAndPrintBtn.style.display = s.permissions.pembelian_pdf_create ? 'inline-block' : 'none';
+            }
+
+            purchase_populateDropdowns();
+            purchase_resetNewForm();
+            if (s.serverPaging) { s.currentPage = 1; purchase_renderTable(); } else { purchase_applyFilterAndSort(); }
+            hideLoading();
+
+            if (onCompleteCallback && typeof onCompleteCallback === 'function') {
+                onCompleteCallback();
+            }
+        })
+        .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', 'Error Memuat Data Pembelian', 'Gagal memuat data awal: ' + error.message);
+            if (onCompleteCallback && typeof onCompleteCallback === 'function') {
+                onCompleteCallback(error);
+            }
+        })
+        .purchase_getInitialDashboardData();
+}
+
+function purchase_renderTable() {
+    const s = window.purchaseState;
+    const d = s.dom;
+    d.dataTableBody.innerHTML = '';
+    const isServer = !!s.serverPaging;
+    const hasClient = !isServer && s.filtered && s.filtered.length > 0;
+    const hasServer = isServer && s.pageData && s.pageData.length > 0;
+
+    if (!hasClient && !hasServer) {
+        const tr = d.dataTableBody.insertRow();
+        const cell = tr.insertCell();
+        cell.colSpan = 30;
+        cell.textContent = 'Tidak ada data pembelian untuk ditampilkan.';
+        cell.className = 'text-center text-muted fst-italic';
+        purchase_updatePaginationInfo();
+        return;
+    }
+
+    const paginatedItems = isServer ? (s.pageData || []) : (function(){
+        const startIndex = (s.currentPage - 1) * s.rowsPerPage;
+        const endIndex = startIndex + s.rowsPerPage;
+        return s.filtered.slice(startIndex, endIndex);
+    })();
+
+    const fragment = document.createDocumentFragment();
+    paginatedItems.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${item.noNota ?? '-'}</td>
+            <td>${item.jenisPasir ?? '-'}</td>
+            <td>${item.tanggal ?? '-'}</td>
+            <td>${item.jenisTransaksi ?? '-'}</td>
+            <td>${item.jenisTruk ?? '-'}</td>
+            <td>${item.namaDriver ?? '-'}</td>
+            <td>${item.noPol ?? '-'}</td>
+            <td>${item.jamMuat ?? '-'}</td>
+            <td>${item.p?.toFixed(1) ?? '-'}</td>
+            <td>${item.l?.toFixed(1) ?? '-'}</td>
+            <td>${item.t?.toFixed(1) ?? '-'}</td>
+            <td>${item.vol?.toFixed(1) ?? '-'}</td>
+            <td>${item.p1?.toFixed(1) ?? '-'}</td>
+            <td>${item.l1?.toFixed(1) ?? '-'}</td>
+            <td>${item.t1?.toFixed(1) ?? '-'}</td>
+            <td>${item.volTambahan?.toFixed(1) ?? '-'}</td>
+            <td>${item.volA?.toFixed(1) ?? '-'}</td>
+            <td>${purchase_formatRupiah(item.harga)}</td>
+            <td style="display: none;">${purchase_formatRupiah(item.hargaDO)}</td>
+            <td>${purchase_formatRupiah(item.ongkosGendong)}</td>
+            <td>${item.supplier || '-'}</td>
+            <td>${purchase_formatRupiah(item.jumlahKotor)}</td>
+            <td>${purchase_formatRupiah(item.melops)}</td>
+            <td>${purchase_formatRupiah(item.melman)}</td>
+            <td>${purchase_formatRupiah(item.melckr)}</td>
+            <td>${purchase_formatRupiah(item.kantor)}</td>
+            <td>${item.mandor || '-'}</td>
+            <td>${purchase_formatRupiah(item.grandTotal)}</td>
+            <td class="text-center">
+                ${s.permissions.pembelian_pdf_create ? `<button class="btn btn-sm btn-info btn-print" data-nota="${item.noNota}" title="Cetak Invoice"><i class="bi bi-printer"></i></button>` : '<span class="text-muted">-</span>'}
+            </td>
+            <td class="text-center action-buttons">
+                ${s.permissions.pembelian_edit ? `<button class="btn btn-sm btn-warning me-1 btn-edit" data-nota="${item.noNota}" title="Edit"><i class="bi bi-pencil-square"></i></button>` : ''}
+                ${s.permissions.pembelian_delete ? `<button class="btn btn-sm btn-danger btn-delete" data-nota="${item.noNota}" title="Hapus"><i class="bi bi-trash"></i></button>` : ''}
+                ${!s.permissions.pembelian_edit && !s.permissions.pembelian_delete ? '<span class="text-muted">-</span>' : ''}
+            </td>
+        `;
+        fragment.appendChild(tr);
+    });
+    d.dataTableBody.appendChild(fragment);
+    purchase_updatePaginationInfo();
+}
+
+function purchase_populateDropdowns() {
+    const s = window.purchaseState;
+    const d = s.dom;
+    
+    d.namaDriverDatalist.innerHTML = '';
+    d.newNamaDriverDatalist.innerHTML = '';
+    d.jenisPasirSelect.innerHTML = '<option value="">Pilih Jenis Pasir</option>';
+    d.newJenisPasirSelect.innerHTML = '<option value="">Pilih Jenis Pasir</option>';
+
+    const uniqueDriverNames = Array.from(new Set(s.drivers.map(drv => drv.nama))).filter(Boolean);
+    uniqueDriverNames.sort().forEach(nama => {
+        const option1 = document.createElement('option');
+        option1.value = nama;
+        d.namaDriverDatalist.appendChild(option1);
+
+        const option2 = document.createElement('option');
+        option2.value = nama;
+        d.newNamaDriverDatalist.appendChild(option2);
+    });
+
+    const allJenisPasir = new Set();
+    s.jenisPasir.forEach(jp => allJenisPasir.add(jp.jenisPasir));
+    s.hargaDOData.forEach(jp => allJenisPasir.add(jp.jenisPasir));
+
+    const sortedJenisPasir = Array.from(allJenisPasir).filter(Boolean).sort();
+    sortedJenisPasir.forEach(jp => {
+        d.jenisPasirSelect.add(new Option(jp, jp));
+        d.newJenisPasirSelect.add(new Option(jp, jp));
+    });
+}
+
+// BARU: Populate dropdown Supplier DO sesuai jenis pasir
+function purchase_populateSupplierOptions(isNewForm = false) {
+    const s = window.purchaseState;
+    const d = s.dom;
+    const jenisPasir = isNewForm ? (d.newJenisPasirSelect ? d.newJenisPasirSelect.value : '') : (d.jenisPasirSelect ? d.jenisPasirSelect.value : '');
+    const supplierSelect = isNewForm ? d.newSupplierDOSelect : d.supplierDOSelect;
+    if (!supplierSelect) return;
+    supplierSelect.innerHTML = '<option value="">Pilih Supplier</option>';
+    if (!jenisPasir) return;
+    const suppliers = new Set();
+    (s.hargaDOData || []).forEach(h => {
+        if (String(h.jenisPasir || '').toLowerCase() === String(jenisPasir || '').toLowerCase() && h.supplier) suppliers.add(h.supplier);
+    });
+    Array.from(suppliers).sort().forEach(sp => {
+        supplierSelect.add(new Option(sp, sp));
+    });
+}
+
+function purchase_applyFilterAndSort() {
+    const s = window.purchaseState;
+    const d = s.dom;
+    if (s.serverPaging) {
+        s.currentPage = 1;
+        purchase_fetchPage();
+        return;
+    }
+    let data = [...s.allSales];
+
+    const filterText = d.searchInput.value.toLowerCase();
+    if (filterText) {
+        data = data.filter(row => Object.values(row).join(' ').toLowerCase().includes(filterText));
+    }
+
+    const jenisTransaksiFilter = d.jenisTransaksiFilterSelect.value; 
+    if (jenisTransaksiFilter) { 
+        data = data.filter(row => row.jenisTransaksi === jenisTransaksiFilter);
+    }
+
+    let sortColumn = d.sortColumnSelect.value;
+    let sortOrder = d.sortOrderSelect.value;
+
+    if (!sortColumn) {
+        sortColumn = 'noNota';
+        sortOrder = 'desc';
+    }
+
+    data.sort((a, b) => {
+        let valA = a[sortColumn];
+        let valB = b[sortColumn];
+
+        if (sortColumn === 'noNota' || sortColumn === 'grandTotal' || sortColumn === 'hargaDO' || sortColumn === 'ongkosGendong') {
+            valA = parseFloat(valA) || 0;
+            valB = parseFloat(valB) || 0;
+        }
+        
+        if (sortColumn === 'tanggal') {
+            const partsA = String(valA).split('/');
+            const dateA = new Date(partsA[2], partsA[1] - 1, partsA[0]);
+            const partsB = String(valB).split('/');
+            const dateB = new Date(partsB[2], partsB[1] - 1, partsB[0]);
+            if (sortOrder === 'asc') {
+                return dateA - dateB;
+            } else {
+                return dateB - dateA;
+            }
+        }
+
+        if (typeof valA === 'number' && typeof valB === 'number') {
+            return sortOrder === 'asc' ? valA - valB : valB - valA;
+        } else {
+            return sortOrder === 'asc' 
+                ? String(valA).localeCompare(String(valB)) 
+                : String(valB).localeCompare(String(valA));
+        }
+    });
+
+    s.filtered = data;
+    s.currentPage = 1;
+    purchase_renderTable();
+}
+
+// Ambil halaman pembelian dari server saat serverPaging aktif
+function purchase_fetchPage() {
+    const s = window.purchaseState; const d = s.dom;
+    const search = (d.searchInput && d.searchInput.value) || '';
+    const sortField = (d.sortColumnSelect && d.sortColumnSelect.value) || '';
+    const sortOrder = (d.sortOrderSelect && d.sortOrderSelect.value) || 'asc';
+    const jenisTransaksi = (d.jenisTransaksiFilterSelect && d.jenisTransaksiFilterSelect.value) || '';
+    showLoading && showLoading('Memuat data...');
+    google.script.run
+        .withSuccessHandler(resp => {
+            hideLoading && hideLoading();
+            if (resp && resp.success) {
+                s.pageData = resp.rows || [];
+                s.totalRows = parseInt(resp.totalRows || s.totalRows || 0, 10) || 0;
+                purchase_renderTable();
+            }
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error Server', err.message); })
+        .purchase_getPurchasesPage({ page: s.currentPage, pageSize: s.rowsPerPage, search: search, sortField: sortField, sortOrder: sortOrder, jenisTransaksi: jenisTransaksi });
+}
+
+// =====================================================================
+// IV. MODAL & FORM FUNCTIONS
+// =====================================================================
+function purchase_resetNewForm(nextNotaNumber) {
+    const s = window.purchaseState;
+    const d = s.dom;
+    d.newSaleForm.reset();
+    d.newSaleForm.classList.remove('was-validated');
+    d.newNoNotaInput.value = nextNotaNumber || s.nextNotaNumber;
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    d.newTanggalInput.value = `${year}-${month}-${day}`;
+    d.newJamMuatInput.value = new Date().toTimeString().slice(0, 5);
+    d.newNamaDriverInput.value = '';
+    d.newNoPolInput.value = '';
+    d.newJenisTrukInput.value = '';
+    d.newPInput.value = 0;
+    d.newLInput.value = 0;
+    d.newTInput.value = 0;
+    d.newVolDisplay.value = '0.0';
+
+    d.newJenisTransaksiRadios[0].checked = true;
+    purchase_toggleHargaFields(true);
+
+    google.script.run.withSuccessHandler(username => {
+        d.newMandorInput.value = username || '';
+    }).purchase_getLoggedInUsername();
+
+    purchase_updateCalculations(true);
+}
+
+function purchase_showEditForm(noNota) {
+    const s = window.purchaseState;
+    const d = s.dom;
+    const data = s.allSales.find(item => item.noNota == noNota);
+    if (!data) {
+        showAlert('error', 'Data Tidak Ditemukan', 'Data tidak ditemukan untuk diedit.');
+        return;
+    }
+
+    s.editingNoNota = noNota;
+    d.modalLabel.textContent = 'Edit Data Pembelian';
+
+    d.noNotaInput.value = data.noNota;
+    d.jenisPasirSelect.value = data.jenisPasir ?? '';
+    d.tanggalModalInput.value = data.tanggal.split('/').reverse().join('-');
+    d.jamMuatModalInput.value = data.jamMuat ?? '';
+    d.namaDriverInput.value = data.namaDriver ?? '';
+    d.noPolInput.value = data.noPol ?? '';
+    d.jenisTrukModalInput.value = data.jenisTruk ?? '';
+
+    d.pInput.value = data.p ?? 0;
+    d.lInput.value = data.l ?? 0;
+    d.tInput.value = data.t ?? 0;
+    d.volDisplay.value = data.vol?.toFixed(1) ?? 0.0;
+    d.p1Input.value = data.p1 ?? 0;
+    d.l1Input.value = data.l1 ?? 0;
+    d.t1Input.value = data.t1 ?? 0;
+
+    const jenisTransaksiRadio = Array.from(d.jenisTransaksiRadios).find(radio => radio.value === (data.jenisTransaksi || 'Pembelian Reguler'));
+    if (jenisTransaksiRadio) {
+        jenisTransaksiRadio.checked = true;
+    }
+    
+    // BARU: Harga Beli (dari kolom 'harga') selalu ditampilkan di input harga utama
+    d.hargaInput.value = purchase_formatRupiah(data.harga); 
+    d.hargaDOInput.value = purchase_formatRupiah(data.hargaDO);
+    d.ongkosGendongInput.value = purchase_formatRupiah(data.ongkosGendong);
+
+    purchase_toggleHargaFields(false); // Panggil ini setelah set radio button
+    // Jika DO, populate supplier & set nilai default edit
+    if ((data.jenisTransaksi || '') === 'Pembelian DO') {
+        purchase_populateSupplierOptions(false);
+        if (s.dom && s.dom.supplierDOSelect) {
+            s.dom.supplierDOSelect.value = data.supplier || '';
+        }
+    }
+
+    d.melopsInput.value = purchase_formatRupiah(data.melops);
+    d.melmanInput.value = purchase_formatRupiah(data.melman);
+    d.melckrInput.value = purchase_formatRupiah(data.melckr);
+    d.kantorInput.value = purchase_formatRupiah(data.kantor);
+    d.mandorInput.value = data.mandor || '';
+
+    if (s.dom.saveOnlyBtn) {
+        s.dom.saveOnlyBtn.style.display = s.permissions.pembelian_edit ? 'inline-block' : 'none';
+    }
+    if (s.dom.saveAndPrintBtn) {
+        s.dom.saveAndPrintBtn.style.display = s.permissions.pembelian_pdf_create ? 'inline-block' : 'none';
+    }
+
+    purchase_updateMelHarga(data.jenisTruk, false);
+    purchase_updateCalculations(false);
+    s.modalInstance.show();
+}
+
+function purchase_handleSave(isEdit, shouldPrint) {
+    const s = window.purchaseState;
+    const d = s.dom;
+    const form = isEdit ? d.dataForm : d.newSaleForm;
+    
+    if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+    }
+
+    const selectedDriverName = isEdit ? d.namaDriverInput.value : d.newNamaDriverInput.value;
+    const selectedDriver = s.drivers.find(drv => drv.nama === selectedDriverName);
+
+    if (!selectedDriver) {
+        showAlert('error', 'Validasi Input', 'Nama Driver tidak valid. Pilih dari daftar yang tersedia atau pastikan nama driver sudah benar.');
+        return;
+    }
+
+    const pVal = parseFloat(isEdit ? d.pInput.value : d.newPInput.value) || 0;
+    const lVal = parseFloat(isEdit ? d.lInput.value : d.newLInput.value) || 0;
+    const tVal = parseFloat(isEdit ? d.tInput.value : d.newTInput.value) || 0;
+    const calculatedBaseVol = purchase_calculateBaseVol(pVal, lVal, tVal);
+
+    const jenisPasir = isEdit ? d.jenisPasirSelect.value : d.newJenisPasirSelect.value;
+    const jenisTransaksi = isEdit ? document.querySelector('input[name="jenisTransaksi"]:checked').value : document.querySelector('input[name="newJenisTransaksi"]:checked').value;
+
+    // UBAH: Logika pengambilan harga disederhanakan
+    const hargaVal = purchase_parseRupiah(isEdit ? d.hargaInput.value : d.newHargaInput.value);
+    const hargaDOFlatVal = 0; // BARU: Harga DO Flat tidak lagi dikirim dari form, set ke 0
+
+    const formData = {
+        jenisPasir: jenisPasir,
+        tanggal: isEdit ? d.tanggalModalInput.value : d.newTanggalInput.value,
+        jamMuat: isEdit ? d.jamMuatModalInput.value : d.newJamMuatInput.value,
+        jenisTruk: selectedDriver.jenisTruk,
+        namaDriver: selectedDriver.nama,
+        noPol: selectedDriver.noPol,
+        p: pVal,
+        l: lVal,
+        t: tVal,
+        vol: calculatedBaseVol,
+        p1: parseFloat(isEdit ? d.p1Input.value : d.newP1Input.value) || 0,
+        l1: parseFloat(isEdit ? d.l1Input.value : d.newL1Input.value) || 0,
+        t1: parseFloat(isEdit ? d.t1Input.value : d.newT1Input.value) || 0,
+        volA: parseFloat(isEdit ? d.volADisplay.value : d.newVolADisplay.value) || 0,
+        harga: hargaVal, // BARU: Ini adalah harga beli untuk semua jenis transaksi
+        hargaDOFlat: hargaDOFlatVal, // BARU: Selalu kirim 0
+        
+        // hargaOngkosGendongPerM3 tidak perlu dikirim, karena backend akan mengambilnya sendiri
+        
+        jumlahKotor: purchase_parseRupiah(isEdit ? d.jumlahKotorDisplay.value : d.newJumlahKotorDisplay.value),
+        melops: purchase_parseRupiah(isEdit ? d.melopsInput.value : d.newMelopsInput.value),
+        melman: purchase_parseRupiah(isEdit ? d.melmanInput.value : d.newMelmanInput.value),
+        melckr: purchase_parseRupiah(isEdit ? d.melckrInput.value : d.newMelckrInput.value),
+        kantor: purchase_parseRupiah(isEdit ? d.kantorInput.value : d.newKantorInput.value),
+        mandor: isEdit ? d.mandorInput.value : d.newMandorInput.value,
+        jenisTransaksi: jenisTransaksi,
+        supplier: (() => {
+            if (jenisTransaksi !== 'Pembelian DO') return '';
+            return isEdit ? (d.supplierDOSelect ? d.supplierDOSelect.value : '') : (d.newSupplierDOSelect ? d.newSupplierDOSelect.value : '');
+        })(),
+        // Optimasi: kirim restan ke backend agar tidak perlu lookup ulang
+        restan: (() => {
+            const s = window.purchaseState || {};
+            const jpLower = String(jenisPasir || '').toLowerCase();
+            if (jenisTransaksi === 'Pembelian DO') {
+                const supplier = isEdit ? (d.supplierDOSelect ? d.supplierDOSelect.value : '') : (d.newSupplierDOSelect ? d.newSupplierDOSelect.value : '');
+                if (supplier) {
+                    const m = (s.hargaDOData || []).find(h => h && String(h.jenisPasir || '').toLowerCase() === jpLower && String(h.supplier || '').toLowerCase() === String(supplier || '').toLowerCase());
+                    if (m && typeof m.restan === 'number' && isFinite(m.restan) && m.restan >= 0) return m.restan;
+                }
+            }
+            const rec = (s.jenisPasir || []).find(jp => jp && String(jp.jenisPasir || '').toLowerCase() === jpLower);
+            return (rec && typeof rec.restan === 'number' && isFinite(rec.restan) && rec.restan >= 0) ? rec.restan : 0;
+        })()
+    };
+    
+    const serverFunction = isEdit ? 'purchase_updateData' : 'purchase_addNewData';
+    const serverArgs = isEdit ? [s.editingNoNota, formData] : [formData];
+    
+    showLoading('Menyimpan data...');
+    google.script.run
+        .withSuccessHandler(response => {
+            hideLoading();
+            if (response.success) {
+                if(isEdit) s.modalInstance.hide();
+                
+                const notaToProcess = isEdit ? s.editingNoNota : response.noNota;
+
+                try { sessionStorage.removeItem('pembelian:initial:v4'); } catch (e) {}
+
+                purchase_loadInitialData(() => {
+                    if (shouldPrint) {
+                        const itemToPrint = s.allSales.find(item => String(item.noNota) === String(notaToProcess));
+                        if (itemToPrint) {
+                            purchase_printInvoiceHtml(itemToPrint.noNota, true);
+                        } else {
+                            showAlert('error', 'Gagal Cetak', 'Data tidak ditemukan untuk dicetak setelah refresh.');
+                        }
+                    }
+                });
+            } else {
+                showAlert('error', 'Gagal!', response.message);
+            }
+        })
+        .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', 'Error Server', error.message);
+        })
+        [serverFunction](...serverArgs);
+}
+
+function purchase_confirmDeleteData(noNota) {
+    showConfirm(
+        'Konfirmasi Hapus',
+        `Yakin ingin menghapus data pembelian NO.NOTA ${noNota}?`,
+        'Ya, Hapus!',
+        () => {
+            showLoading('Menghapus Data...');
+            google.script.run
+                .withSuccessHandler(res => {
+                    hideLoading();
+                    if (res.success) {
+                        try { sessionStorage.removeItem('pembelian:initial:v4'); } catch (e) {}
+                        purchase_loadInitialData();
+                    } else {
+                        showAlert('error', 'Gagal!', res.message);
+                    }
+                })
+                .withFailureHandler(err => {
+                    hideLoading();
+                    showAlert('error', 'Error Server!', 'Gagal menghapus data: ' + err.message);
+                })
+                .purchase_deleteData(noNota);
+        }
+    );
+}
+
+function purchase_printInvoiceHtml(noNota, savePdf = false) {
+    showLoading('Menyiapkan Invoice...');
+    const s = window.purchaseState;
+    const itemToPrint = (s.serverPaging ? (s.pageData || []) : (s.allSales || [])).find(item => String(item.noNota) == String(noNota));
+    if (!itemToPrint) {
+        hideLoading();
+        showAlert('error', 'Data Tidak Ditemukan', 'Data tidak ditemukan untuk dicetak.');
+        return;
+    }
+    const invoiceTypeToPass = itemToPrint.jenisTransaksi === 'Pembelian DO' ? 'pembelian_do' : 'pembelian_biasa';
+
+    google.script.run
+        .withSuccessHandler(response => {
+            hideLoading();
+            if (response.success && response.html) {
+                const iframe = document.createElement('iframe');
+                iframe.style.position = 'fixed';
+                iframe.style.width = '0';
+                iframe.style.height = '0';
+                iframe.style.border = 'none';
+                iframe.style.left = '-9999px';
+                document.body.appendChild(iframe);
+                
+                iframe.contentWindow.document.open();
+                iframe.contentWindow.document.write(response.html);
+                iframe.contentWindow.document.close();
+                
+                iframe.onload = function() {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                    
+                    if (savePdf) {
+                        google.script.run
+                            .withSuccessHandler(pdfResponse => {
+                                if (pdfResponse.success) {
+                                    if (pdfResponse.nextNoNota) {
+                                        purchase_resetNewForm(pdfResponse.nextNoNota);
+                                    }
+                                } else {
+                                    showAlert('error', 'Gagal Simpan PDF', pdfResponse.message);
+                                }
+                                document.body.removeChild(iframe);
+                            })
+                            .withFailureHandler(err => {
+                                showAlert('error', 'Error Server', 'Gagal menyimpan PDF: ' + err.message);
+                                document.body.removeChild(iframe);
+                            })
+                            .purchase_savePdfInvoice(noNota);
+                    } else {
+                        google.script.run
+                            .withSuccessHandler(nextNoNota => {
+                                purchase_resetNewForm(nextNoNota);
+                            })
+                            .purchase_getNextNoNota();
+                        document.body.removeChild(iframe);
+                    }
+                };
+            } else {
+                showAlert('error', 'Gagal Cetak', response.message);
+            }
+        })
+        .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', 'Error Server', error.message);
+        })
+        .purchase_getInvoiceHtml(noNota, invoiceTypeToPass);
+}
+
+
+// =====================================================================
+// V. PAGINATION FUNCTIONS
+// =====================================================================
+function purchase_updatePaginationInfo() {
+    const s = window.purchaseState;
+    const d = s.dom;
+    const totalPages = s.serverPaging ? (Math.ceil((s.totalRows || 0) / s.rowsPerPage) || 1) : (Math.ceil(s.filtered.length / s.rowsPerPage) || 1);
+    d.pageInfoEl.textContent = `${s.currentPage} dari ${totalPages}`;
+    d.prevPageBtn.disabled = s.currentPage === 1;
+    d.nextPageBtn.disabled = s.currentPage === totalPages;
+}
+
+// =====================================================================
+// VI. INITIALIZATION & EVENT LISTENERS
+// =====================================================================
+function purchase_setupEventListeners() {
+    const s = window.purchaseState;
+    const d = s.dom;
+
+    // --- Filter, Sort, Pagination ---
+    let searchTimeout;
+    d.searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            purchase_applyFilterAndSort();
+        }, 300);
+    });
+
+    d.clearFilterBtn.addEventListener('click', () => { d.searchInput.value = ''; purchase_applyFilterAndSort(); });
+    d.jenisTransaksiFilterSelect.addEventListener('change', purchase_applyFilterAndSort); 
+    d.sortColumnSelect.addEventListener('change', purchase_applyFilterAndSort);
+    d.sortOrderSelect.addEventListener('change', purchase_applyFilterAndSort);
+    d.rowsPerPageSelect.addEventListener('change', (e) => { s.rowsPerPage = parseInt(e.target.value); s.currentPage = 1; if (s.serverPaging) { purchase_fetchPage(); } else { purchase_renderTable(); } });
+    d.prevPageBtn.addEventListener('click', () => { if (s.currentPage > 1) { s.currentPage--; if (s.serverPaging) { purchase_fetchPage(); } else { purchase_renderTable(); } } });
+    d.nextPageBtn.addEventListener('click', () => { const totalPages = s.serverPaging ? Math.ceil((s.totalRows||0)/s.rowsPerPage) : Math.ceil(s.filtered.length / s.rowsPerPage); if (s.currentPage < totalPages) { s.currentPage++; if (s.serverPaging) { purchase_fetchPage(); } else { purchase_renderTable(); } } });
+
+    // --- Table Action Buttons (Event Delegation) ---
+    d.dataTableBody.addEventListener('click', (e) => {
+        const target = e.target.closest('button');
+        if (!target) return;
+        const noNota = target.dataset.nota;
+        if (target.classList.contains('btn-edit') && s.permissions.pembelian_edit) purchase_showEditForm(noNota);
+        if (target.classList.contains('btn-delete') && s.permissions.pembelian_delete) purchase_confirmDeleteData(noNota);
+        if (target.classList.contains('btn-print') && s.permissions.pembelian_pdf_create) purchase_printInvoiceHtml(noNota, true);
+    });
+
+    // --- Driver/NoPol Sync Logic ---
+    const syncDriverAndNoPol = (isNewForm) => {
+        const driverInput = isNewForm ? d.newNamaDriverInput : d.namaDriverInput;
+        const noPolInput = isNewForm ? d.newNoPolInput : d.noPolInput;
+        const jenisTrukInput = isNewForm ? d.newJenisTrukInput : d.jenisTrukModalInput;
+        const pInput = isNewForm ? d.newPInput : d.pInput;
+        const lInput = isNewForm ? d.newLInput : d.lInput;
+        const tInput = isNewForm ? d.newTInput : d.tInput;
+
+        const selectedDriverName = driverInput.value;
+        const selectedDriver = s.drivers.find(drv => drv.nama === selectedDriverName);
+
+        if (selectedDriver) {
+            noPolInput.value = selectedDriver.noPol;
+            jenisTrukInput.value = selectedDriver.jenisTruk;
+            pInput.value = selectedDriver.p;
+            lInput.value = selectedDriver.l;
+            tInput.value = selectedDriver.t;
+            
+            purchase_updateMelHarga(selectedDriver.jenisTruk, isNewForm);
+        } else {
+            noPolInput.value = '';
+            jenisTrukInput.value = '';
+            pInput.value = 0;
+            lInput.value = 0;
+            tInput.value = 0;
+            purchase_updateMelHarga('', isNewForm);
+        }
+        purchase_updateCalculations(isNewForm);
+    };
+    
+    d.newNamaDriverInput.addEventListener('input', () => syncDriverAndNoPol(true));
+    d.namaDriverInput.addEventListener('input', () => syncDriverAndNoPol(false));
+
+    d.newJenisTrukInput.addEventListener('change', (e) => { purchase_updateMelHarga(e.target.value, true); });
+    d.jenisTrukModalInput.addEventListener('change', (e) => { purchase_updateMelHarga(e.target.value, false); });
+
+
+    // --- Calculation Logic ---
+    const setupCalcListeners = (isNewForm) => {
+        const inputs = isNewForm 
+            ? [d.newPInput, d.newLInput, d.newTInput, d.newP1Input, d.newL1Input, d.newT1Input, d.newHargaInput, d.newMelopsInput, d.newMelmanInput, d.newMelckrInput, d.newKantorInput]
+            : [d.pInput, d.lInput, d.tInput, d.p1Input, d.l1Input, d.t1Input, d.hargaInput, d.melopsInput, d.melmanInput, d.melckrInput, d.kantorInput];
+        
+        inputs.forEach(el => el.addEventListener('input', () => purchase_updateCalculations(isNewForm)));
+
+        const currencyInputs = isNewForm
+            ? [d.newHargaInput, d.newMelopsInput, d.newMelmanInput, d.newMelckrInput, d.newKantorInput]
+            : [d.hargaInput, d.melopsInput, d.melmanInput, d.melckrInput, d.kantorInput];
+        
+        currencyInputs.forEach(el => el.addEventListener('blur', (e) => {
+            e.target.value = purchase_formatRupiah(purchase_parseRupiah(e.target.value));
+        }));
+
+        const jenisPasirSelect = isNewForm ? d.newJenisPasirSelect : d.jenisPasirSelect;
+        const hargaInput = isNewForm ? d.newHargaInput : d.hargaInput;
+        
+        // UBAH: Event listener saat jenis pasir berubah
+        jenisPasirSelect.addEventListener('change', () => {
+            // BARU: Selalu ambil harga dari data Harga_Beli (s.jenisPasir)
+            const selectedPasirBeli = s.jenisPasir.find(jp => jp.jenisPasir === jenisPasirSelect.value);
+            hargaInput.value = selectedPasirBeli ? purchase_formatRupiah(selectedPasirBeli.harga) : purchase_formatRupiah(0);
+            
+            // Selalu hitung ulang
+            purchase_updateCalculations(isNewForm);
+            // BARU: Perbarui opsi supplier jika DO
+            const selectedJenisTransaksiRadio = isNewForm ? document.querySelector('input[name="newJenisTransaksi"]:checked') : document.querySelector('input[name="jenisTransaksi"]:checked');
+            if (selectedJenisTransaksiRadio && selectedJenisTransaksiRadio.value === 'Pembelian DO') {
+                purchase_populateSupplierOptions(isNewForm);
+            }
+        });
+
+        // UBAH: Event listener untuk radio button jenis transaksi
+        const jenisTransaksiRadios = isNewForm ? d.newJenisTransaksiRadios : d.jenisTransaksiRadios;
+        jenisTransaksiRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                // Cukup panggil toggleHargaFields, karena kalkulasi ulang sudah ada di dalamnya
+                purchase_toggleHargaFields(isNewForm);
+                
+                // BARU: Pastikan harga beli di-update kembali saat toggle, jika jenis pasir sudah dipilih
+                const currentJenisPasir = jenisPasirSelect.value;
+                if (currentJenisPasir) {
+                    const selectedPasirBeli = s.jenisPasir.find(jp => jp.jenisPasir === currentJenisPasir);
+                    hargaInput.value = selectedPasirBeli ? purchase_formatRupiah(selectedPasirBeli.harga) : purchase_formatRupiah(0);
+                    purchase_updateCalculations(isNewForm); // Panggil kalkulasi lagi setelah harga di-set
+                }
+                // BARU: Tampilkan dan populate supplier saat DO
+                const val = radio.value;
+                if (val === 'Pembelian DO') {
+                    purchase_populateSupplierOptions(isNewForm);
+                }
+            });
+        });
+
+        // BARU: Listener supplier select
+        const supplierSelect = isNewForm ? d.newSupplierDOSelect : d.supplierDOSelect;
+        if (supplierSelect) {
+            supplierSelect.addEventListener('change', () => purchase_updateCalculations(isNewForm));
+        }
+    };
+    setupCalcListeners(true);
+    setupCalcListeners(false);
+
+    // --- Form Submission ---
+    d.newSaleForm.addEventListener('submit', (e) => { e.preventDefault(); purchase_handleSave(false, false); });
+    d.newSaveAndPrintBtn.addEventListener('click', () => purchase_handleSave(false, true));
+    d.dataForm.addEventListener('submit', (e) => { e.preventDefault(); purchase_handleSave(true, false); });
+    d.saveAndPrintBtn.addEventListener('click', () => purchase_handleSave(true, true));
+}
+
+function purchase_updateMelHarga(jenisTruk, isNewForm) {
+    const s = window.purchaseState;
+    const d = s.dom;
+    const melops = isNewForm ? d.newMelopsInput : d.melopsInput;
+    const melman = isNewForm ? d.newMelmanInput : d.melmanInput;
+    const melckr = isNewForm ? d.newMelckrInput : d.melckrInput;
+    const kantor = isNewForm ? d.newKantorInput : d.kantorInput;
+
+    if (!jenisTruk) {
+        [melops, melman, melckr, kantor].forEach(el => el.value = purchase_formatRupiah(0));
+        return;
+    }
+
+    google.script.run
+        .withSuccessHandler(melHarga => {
+            melops.value = purchase_formatRupiah(melHarga.melops);
+            melman.value = purchase_formatRupiah(melHarga.melman);
+            melckr.value = purchase_formatRupiah(melHarga.melckr);
+            kantor.value = purchase_formatRupiah(melHarga.kantor);
+            purchase_updateCalculations(isNewForm);
+        })
+        .withFailureHandler(error => {
+            showAlert('error', 'Gagal Memuat Harga Mel', error.message);
+        })
+        .purchase_getMelHargaData(jenisTruk);
+}
+
+// Fungsi inisialisasi utama untuk halaman Pembelian
+window.initPembelianPage = function() {
+    const s = window.purchaseState;
+    
+    purchase_setupDomReferences();
+    
+    if (s.modalInstance) {
+        s.modalInstance.dispose();
+    }
+    s.modalInstance = new bootstrap.Modal(s.dom.dataModalEl);
+
+    purchase_setupEventListeners();
+
+    purchase_loadInitialData();
+};
+</script>

@@ -1,0 +1,174 @@
+<script>
+  // ===== FUNGSI LOADING BARU =====
+  // Fungsi untuk menampilkan loading di dalam area konten
+  function showLoading() {
+    const loader = document.getElementById('content-loader');
+    if (loader) {
+      // Menggunakan display flex agar spinner dari bootstrap bisa ditengah
+      loader.style.display = 'flex';
+    }
+  }
+
+  // Fungsi untuk menyembunyikan loading
+  function hideLoading() {
+    const loader = document.getElementById('content-loader');
+    if (loader) {
+      loader.style.display = 'none';
+    }
+  }
+  // ===============================
+     
+  // ===== PERUBAHAN: FUNGSI ALERT TANPA KELAS TAILWIND =====
+  /**
+   * Menampilkan notifikasi (alert) menggunakan SweetAlert2 dengan tema default.
+   * @param {string} icon - Tipe ikon ('success', 'error', 'warning', 'info', 'question').
+   * @param {string} title - Judul alert.
+   * @param {string} html - Konten HTML untuk ditampilkan di dalam alert.
+   */
+  function showAlert(icon, title, html) {
+    Swal.fire({
+       icon: icon,
+       title: title,
+       html: html,
+       confirmButtonColor: '#0d6efd' // Warna biru primary Bootstrap
+    });
+  }
+   
+  // Fungsi untuk menampilkan dialog konfirmasi
+  function showConfirm(title, text, confirmButtonText, callback) {
+    Swal.fire({
+       title: title,
+       text: text,
+       icon: 'warning',
+       showCancelButton: true,
+       confirmButtonText: confirmButtonText,
+       cancelButtonText: 'Batal',
+       confirmButtonColor: '#dc3545', // Warna merah danger Bootstrap
+       cancelButtonColor: '#6c757d'  // Warna abu-abu secondary Bootstrap
+    }).then((result) => {
+       if (result.isConfirmed) {
+          callback();
+       }
+    });
+  }
+  // =======================================================
+
+  window.updateProfilePictureInSidebar = function(newPhotoURL) {
+      const sidebarProfilePhoto = document.getElementById('sidebarProfilePhoto');
+      if (sidebarProfilePhoto) {
+          sidebarProfilePhoto.src = newPhotoURL;
+      }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    // Helper: ambil halaman saat ini dari hash lalu query sebagai fallback
+    function getCurrentPageFromLocation() {
+      const hash = (window.location.hash || '').replace(/^#/, '').trim();
+      if (hash) return hash;
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('page') || '').trim();
+      return q || 'Dashboard';
+    }
+
+    let currentPage = getCurrentPageFromLocation();
+
+    // Pilih semua tautan navigasi dengan atribut data-page
+    const navLinks = document.querySelectorAll('.nav-menu .nav-link[data-page], .dropdown-item[data-page]'); 
+
+    // Fungsi untuk menghapus kelas active dari semua nav-link
+    function clearActive() {
+      navLinks.forEach(link => link.classList.remove('active'));
+    }
+
+    // Set active berdasarkan URL saat ini saat DOM dimuat
+    function setActiveLink(page) {
+      clearActive();
+      navLinks.forEach(link => {
+        const linkPage = link.getAttribute('data-page');
+        if (linkPage && linkPage.toLowerCase() === page.toLowerCase()) {
+          link.classList.add('active');
+        }
+      });
+    }
+    // Ekspos fungsi agar bisa dipanggil dari skrip lain (Index.html)
+    window.sidebarSetActiveLink = setActiveLink;
+    
+    setActiveLink(currentPage);
+
+    // Sinkronkan active saat user menggunakan tombol Back/Forward atau hash berubah
+    window.addEventListener('popstate', function(){
+      setActiveLink(getCurrentPageFromLocation());
+    });
+    window.addEventListener('hashchange', function(){
+      setActiveLink(getCurrentPageFromLocation());
+    });
+
+    // Tambahkan event listener klik untuk memuat konten SPA
+    navLinks.forEach(link => {
+      link.addEventListener('click', function(event) {
+        event.preventDefault(); // Mencegah perilaku default tautan
+        const pageToLoad = this.getAttribute('data-page');
+        if (pageToLoad) {
+          // Panggil fungsi loadPageContent dari Index.html
+          if (typeof loadPageContent === 'function') {
+            loadPageContent(pageToLoad);
+            setActiveLink(pageToLoad);
+          } else {
+            console.error("loadPageContent function not found. Ensure Index.html is loaded correctly.");
+          }
+        }
+        // Tutup sidebar di mobile setelah klik
+        if (window.innerWidth <= 768) {
+          const sidebar = document.getElementById('sidebar');
+          const overlay = document.getElementById('overlay');
+          if (sidebar) sidebar.classList.remove('active');
+          if (overlay) overlay.classList.remove('active');
+        }
+      });
+    });
+
+    // --- Kode untuk Sidebar Responsif ---
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const mainContentWrapper = document.querySelector('.main-content-wrapper');
+
+    function checkScreenSize() {
+      if (!sidebar || !overlay || !mainContentWrapper) return; 
+
+      if (window.innerWidth <= 768) {
+        sidebar.classList.remove('active'); 
+        mainContentWrapper.style.marginLeft = '0';
+        if (sidebarToggle) sidebarToggle.style.display = 'block';
+      } else {
+        sidebar.classList.remove('active'); 
+        mainContentWrapper.style.marginLeft = '250px'; 
+        overlay.classList.remove('active'); 
+        if (sidebarToggle) sidebarToggle.style.display = 'none'; 
+      }
+    }
+
+    if (sidebarToggle) {
+      sidebarToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('active'); 
+        overlay.classList.toggle('active');
+      });
+    }
+
+    if (overlay) {
+      overlay.addEventListener('click', function() {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+    }
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+
+    // --- Inisialisasi Dropdown Bootstrap ---
+    const userDropdownElement = document.getElementById('userDropdown');
+    if (userDropdownElement && typeof bootstrap !== 'undefined') {
+      new bootstrap.Dropdown(userDropdownElement);
+    }
+  });
+</script>

@@ -1,0 +1,487 @@
+<!-- Konten HTML (tidak berubah) -->
+<div class="header-container d-flex justify-content-between align-items-center mb-3">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Pengaturan Izin</h1>
+    <p class="mb-0 text-muted">Manaajemen Izin User</p>
+  </div>
+</div>
+<hr class="my-3" />
+
+<div class="content-container bg-light rounded-3 p-4">
+    <!-- Navigasi Tab -->
+    <ul class="nav nav-tabs mb-4" id="pengaturanTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="permissions-tab" data-bs-toggle="tab" data-bs-target="#permissions-tab-pane" type="button" role="tab" aria-controls="permissions-tab-pane" aria-selected="true">
+                <i class="bi bi-shield-check me-2"></i>Izin Peran
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users-tab-pane" type="button" role="tab" aria-controls="users-tab-pane" aria-selected="false">
+                <i class="bi bi-people-fill me-2"></i>Manajemen Pengguna
+            </button>
+        </li>
+    </ul>
+
+    <!-- Konten Tab -->
+    <div class="tab-content" id="pengaturanTabContent">
+        <!-- Tab 1: Izin Peran -->
+        <div class="tab-pane fade show active" id="permissions-tab-pane" role="tabpanel" aria-labelledby="permissions-tab" tabindex="0">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <p class="text-muted mb-0">Pilih fitur yang dapat diakses oleh setiap peran pengguna.</p>
+                <button id="savePermissionsBtn" class="btn btn-primary">
+                    <i class="bi bi-save me-2"></i>Simpan
+                </button>
+            </div>
+            <div id="permissionsContainer" class="row g-4">
+                <!-- Loader -->
+                <div class="text-center p-5"><span class="spinner-border" role="status"></span><p class="mt-2">Memuat data izin...</p></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Manajemen Pengguna -->
+        <div class="tab-pane fade" id="users-tab-pane" role="tabpanel" aria-labelledby="users-tab" tabindex="0">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <p class="text-muted mb-0">Tambah, ubah, atau hapus data pengguna.</p>
+                <button id="addUserBtn" class="btn btn-success">
+                    <i class="bi bi-plus-circle me-2"></i>Tambah Pengguna
+                </button>
+            </div>
+            <div id="usersContainer" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                <!-- Loader -->
+                 <div class="text-center p-5 col-12"><span class="spinner-border" role="status"></span><p class="mt-2">Memuat data pengguna...</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Ubah Pengguna (Bootstrap Modal) -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="userModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userModalLabel"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <input type="hidden" id="userId">
+                        <div class="mb-3">
+                            <label for="fullName" class="form-label">Nama Lengkap</label>
+                            <input type="text" class="form-control" id="fullName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password">
+                            <div id="passwordHelp" class="form-text">Kosongkan jika tidak ingin mengubah password.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Peran</label>
+                            <select class="form-select" id="role" required>
+                                <option value="admin">Admin</option>
+                                <option value="user">User</option>
+                                <option value="staff">Staff</option>
+                                <option value="guest">Guest</option>
+                            </select>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="isActive" checked>
+                            <label class="form-check-label" for="isActive">Status Aktif</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" form="userForm" class="btn btn-primary">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gaya khusus untuk halaman pengaturan -->
+<style>
+    .content-container { background-color: #f8f9fa; border-radius: 0.75rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+    .permission-card { transition: all 0.2s ease-in-out; border-radius: 0.75rem; }
+    .permission-card:hover { transform: translateY(-5px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
+    .user-card { background-color: #ffffff; border-radius: 0.75rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); transition: all 0.3s ease; position: relative; padding: 1rem; display: flex; flex-direction: column; align-items: flex-start; z-index: 1; }
+    .user-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); z-index: 101; }
+    .user-card .user-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; margin-right: 1rem; border: 1px solid #e2e8f0; flex-shrink: 0; }
+    
+    /* [PERBAIKAN] CSS untuk mengatasi nama yang panjang */
+    .user-card .user-info {
+        flex-grow: 1;
+        text-align: left;
+        min-width: 0; /* Penting agar flex item dapat menyusut dan ellipsis berfungsi */
+    }
+    .user-card .user-name {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.25rem;
+        white-space: nowrap;      /* Mencegah teks turun ke baris baru */
+        overflow: hidden;         /* Menyembunyikan teks yang meluap */
+        text-overflow: ellipsis;  /* Menampilkan '...' pada teks yang terpotong */
+    }
+    /* Akhir perbaikan CSS */
+
+    .user-card .user-role { display: inline-block; font-size: 0.75rem; font-weight: 500; padding: 0.125rem 0.5rem; border-radius: 9999px; }
+    .user-card .user-role.role-admin { background-color: #fce7f3; color: #be185d; }
+    .user-card .user-role.role-user { background-color: #d1fae5; color: #065f46; }
+    .user-card .user-role.role-guest { background-color: #e0f2fe; color: #1e40af; }
+    .user-card .user-role.role-staff { background-color: #fff7ed; color: #9a3412; }
+    .user-card .username-text { color: #4b5563; font-size: 0.875rem; width: 100%; text-align: left; }
+    .popover-content { position: absolute; background-color: #ffffff; border-radius: 0.75rem; box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); padding: 1rem; z-index: 100; min-width: 250px; visibility: hidden; opacity: 0; transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-10px); pointer-events: none; }
+    .user-card:hover .popover-content { visibility: visible; opacity: 1; pointer-events: all; transform: translateX(-50%) translateY(0px); }
+    .popover-arrow { position: absolute; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #ffffff; bottom: -8px; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1)); }
+</style>
+
+<!-- [KUNCI] Semua JavaScript untuk halaman ini ada di dalam satu <script> tag -->
+<script>
+    // Pastikan fungsi init unik dan tidak menimpa fungsi dari halaman lain
+    if (typeof window.initPengaturanPage !== 'function') {
+        // Variabel global khusus untuk halaman ini
+        let userMasterData = new Map();
+
+        // Seluruh logika dibungkus dalam fungsi inisialisasi
+        window.initPengaturanPage = function() {
+            if(typeof hideLoading === 'function') hideLoading();
+
+            // Inisialisasi Modal Bootstrap
+            const userModalEl = document.getElementById('userModal');
+            if (!userModalEl) {
+                console.error("Elemen modal #userModal tidak ditemukan!");
+                return;
+            }
+            const userModal = new bootstrap.Modal(userModalEl);
+
+            // --- Event Listeners ---
+            document.getElementById('savePermissionsBtn').addEventListener('click', savePermissionsHandler);
+            document.getElementById('addUserBtn').addEventListener('click', () => openUserModal(null, userModal));
+            document.getElementById('userForm').addEventListener('submit', (e) => handleUserFormSubmit(e, userModal));
+            
+            loadPermissions();
+
+            const usersTab = document.getElementById('users-tab');
+            usersTab.addEventListener('shown.bs.tab', event => {
+                const container = document.getElementById('usersContainer');
+                // Hanya load jika container masih berisi loader
+                if (container && container.querySelector('.spinner-border')) { 
+                    loadUsers();
+                }
+            });
+        }; // --- Akhir dari initPengaturanPage ---
+
+        // --- Fungsi Notifikasi & Loader (menggunakan SweetAlert2) ---
+        function showLoader(title, text) {
+            Swal.fire({
+                title: title || 'Memproses...',
+                text: text || 'Mohon tunggu sebentar.',
+                allowOutsideClick: false,
+                didOpen: () => { Swal.showLoading(); }
+            });
+        }
+
+        function handleError(error) {
+            Swal.close();
+            const errorMessage = (error && (error.message || error.error)) ? (error.message || error.error) : 'Terjadi kesalahan yang tidak diketahui.';
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops... Terjadi Kesalahan',
+                text: errorMessage
+            });
+            console.error('Apps Script Error:', error);
+        }
+
+        // --- MANAJEMEN IZIN (PERMISSIONS) ---
+        function loadPermissions() {
+            const storageKey = 'pengaturan:permissions:v1';
+            const applyData = (resp) => {
+                if (resp && !resp.error) renderPermissionCards(resp);
+                else document.getElementById('permissionsContainer').innerHTML = `<div class="col-12 alert alert-danger">${resp && resp.error ? resp.error : 'Gagal memuat izin.'}</div>`;
+            };
+            try {
+                const cached = sessionStorage.getItem(storageKey);
+                if (cached) {
+                    applyData(JSON.parse(cached));
+                    google.script.run.withSuccessHandler(fresh => { try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {} applyData(fresh); }).withFailureHandler(handleError).getPermissionDataForFrontend();
+                    return;
+                }
+            } catch (e) {}
+            google.script.run.withSuccessHandler(resp => { try { sessionStorage.setItem(storageKey, JSON.stringify(resp)); } catch (e) {} applyData(resp); }).withFailureHandler(handleError).getPermissionDataForFrontend();
+        }
+
+        function renderPermissionCards(data) {
+            const container = document.getElementById('permissionsContainer');
+            if (!data || data.length <= 1) {
+                container.innerHTML = `<div class="alert alert-warning">Tidak ada data izin untuk ditampilkan.</div>`;
+                return;
+            }
+            container.innerHTML = '';
+            const headers = data[0];
+            const permissions = data.slice(1);
+            const groupedPermissions = permissions.reduce((acc, row) => {
+                const featureName = row[0] || '';
+                const category = featureName.split('_')[0] || 'lainnya';
+                if (!acc[category]) acc[category] = [];
+                acc[category].push(row);
+                return acc;
+            }, {});
+            const accordion = document.createElement('div');
+            accordion.className = 'accordion';
+            accordion.id = 'permissionsAccordion';
+            Object.keys(groupedPermissions).sort().forEach((category, index) => {
+                const accordionItem = document.createElement('div');
+                accordionItem.className = 'accordion-item shadow-sm mb-3';
+                const isFirstItem = index === 0;
+                let categoryTitle = category.charAt(0).toUpperCase() + category.slice(1).replace(/([A-Z])/g, ' $1').trim();
+                accordionItem.innerHTML = `<h2 class="accordion-header" id="heading-${category}"><button class="accordion-button ${isFirstItem ? '' : 'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-${category}" aria-expanded="${isFirstItem}" aria-controls="collapse-${category}">${categoryTitle}</button></h2><div id="collapse-${category}" class="accordion-collapse collapse ${isFirstItem ? 'show' : ''}" data-bs-parent="#permissionsAccordion"><div class="accordion-body"><div class="row g-4"></div></div></div>`;
+                const cardContainer = accordionItem.querySelector('.row');
+                groupedPermissions[category].forEach(row => {
+                    const cardData = {};
+                    headers.forEach((h, i) => cardData[h] = row[i]);
+                    const createToggle = (role, isAllowed, label) => `<div class="d-flex justify-content-between align-items-center py-2"><label for="${cardData.Feature}-${role}" class="form-check-label">${label}</label><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="${cardData.Feature}-${role}" data-role="${role.toLowerCase()}" ${isAllowed ? 'checked' : ''}></div></div>`;
+                    const cardCol = document.createElement('div');
+                    cardCol.className = 'col-12 col-md-6 col-lg-4';
+                    cardCol.innerHTML = `<div class="card h-100 permission-card shadow-sm" data-feature="${cardData.Feature}"><div class="card-body"><h5 class="card-title">${cardData.DisplayName}</h5><p class="card-subtitle mb-2 text-muted small">${cardData.Feature}</p><hr>${createToggle('Admin', cardData.Role_admin, 'Admin')}${createToggle('User', cardData.Role_user, 'User')}${createToggle('Staff', cardData.Role_staff, 'Staff')}${createToggle('Guest', cardData.Role_guest, 'Guest')}</div></div>`;
+                    cardContainer.appendChild(cardCol);
+                });
+                accordion.appendChild(accordionItem);
+            });
+            container.appendChild(accordion);
+        }
+
+        function savePermissionsHandler() {
+            showLoader('Menyimpan Izin...');
+            const permissionsToSave = [];
+            document.querySelectorAll('.permission-card').forEach(card => {
+                const feature = card.dataset.feature;
+                if (feature) {
+                    permissionsToSave.push({
+                        feature: feature,
+                        admin: card.querySelector('[data-role="admin"]').checked,
+                        user: card.querySelector('[data-role="user"]').checked,
+                        staff: card.querySelector('[data-role="staff"]').checked,
+                        guest: card.querySelector('[data-role="guest"]').checked,
+                    });
+                }
+            });
+
+            google.script.run
+                .withSuccessHandler(response => {
+                    Swal.close();
+                    if (response.status === 'success') {
+                        Swal.fire('Berhasil!', response.message, 'success');
+                        try { sessionStorage.removeItem('pengaturan:permissions:v1'); } catch (e) {}
+                    } else {
+                        handleError(response);
+                    }
+                })
+                .withFailureHandler(handleError)
+                .savePermissions(permissionsToSave);
+        }
+
+        // --- MANAJEMEN PENGGUNA (USERS) ---
+        function loadUsers() {
+            const storageKey = 'pengaturan:users:v1';
+            const applyUsers = (resp) => {
+                if (resp && !resp.error) renderUserCards(resp);
+                else document.getElementById('usersContainer').innerHTML = `<div class=\"col-12 alert alert-danger\">${resp && resp.error ? resp.error : 'Gagal memuat pengguna.'}</div>`;
+            };
+            try {
+                const cached = sessionStorage.getItem(storageKey);
+                if (cached) {
+                    applyUsers(JSON.parse(cached));
+                    google.script.run.withSuccessHandler(fresh => { try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {} applyUsers(fresh); }).withFailureHandler(handleError).userManagement_getUsers();
+                    return;
+                }
+            } catch (e) {}
+            google.script.run.withSuccessHandler(resp => { try { sessionStorage.setItem(storageKey, JSON.stringify(resp)); } catch (e) {} applyUsers(resp); }).withFailureHandler(handleError).userManagement_getUsers();
+        }
+
+        function renderUserCards(users) {
+            const container = document.getElementById('usersContainer');
+            container.innerHTML = '';
+            userMasterData.clear();
+
+            if (!users || users.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center text-muted mt-4"><p>Tidak ada data pengguna untuk ditampilkan.</p></div>';
+                return;
+            }
+            
+            const frag = document.createDocumentFragment();
+            users.forEach(user => {
+                const cleanUserId = user.UserID.trim();
+                userMasterData.set(cleanUserId, user);
+
+                const isActive = user.IsActive === true || user.IsActive === 'true';
+                const statusText = isActive ? 'Aktif' : 'Non-Aktif';
+                const statusColor = isActive ? 'text-success' : 'text-danger';
+                const roleClass = `role-${user.Role.toLowerCase()}`;
+
+                const userCardCol = document.createElement('div');
+                userCardCol.className = 'col';
+                
+                userCardCol.innerHTML = `
+                    <div class="user-card">
+                        <div class="d-flex align-items-center w-100 mb-2">
+                            <img src="${user.PhotoURL}" onerror="this.onerror=null;this.src='https.placehold.co/100x100/e9ecef/6c757d?text=${user.FullName.charAt(0)}';" class="user-avatar">
+                            <div class="user-info">
+                                <h5 class="user-name">${user.FullName}</h5>
+                                <span class="user-role ${roleClass}">${user.Role}</span>
+                            </div>
+                        </div>
+                        <p class="username-text">@${user.Username}</p>
+                        <div class="popover-content">
+                            <div class="popover-arrow"></div>
+                            <p class="text-center"><strong>Username:</strong> @${user.Username}</p>
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div><span class="me-2">Status:</span><span class="status-text ${statusColor}">${statusText}</span></div>
+                                <div class="form-check form-switch ms-auto">
+                                    <input class="form-check-input" type="checkbox" id="status-toggle-${cleanUserId}" data-user-id="${cleanUserId}" ${isActive ? 'checked' : ''}>
+                                    <label class="form-check-label sr-only" for="status-toggle-${cleanUserId}">Toggle Status</label>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-center gap-2 mt-3">
+                                <button class="btn btn-sm btn-warning edit-user-btn" data-user-id="${cleanUserId}"><i class="fas fa-pencil-alt"></i> Edit</button>
+                                <button class="btn btn-sm btn-danger delete-user-btn" data-user-id="${cleanUserId}"><i class="fas fa-trash-alt"></i> Hapus</button>
+                            </div>
+                        </div>
+                    </div>`;
+                frag.appendChild(userCardCol);
+            });
+            container.appendChild(frag);
+
+            // Add event listeners after cards are rendered
+            container.querySelectorAll('.edit-user-btn').forEach(btn => btn.addEventListener('click', (e) => editUserHandler(e.currentTarget.dataset.userId)));
+            container.querySelectorAll('.delete-user-btn').forEach(btn => btn.addEventListener('click', (e) => confirmDeleteUser(e.currentTarget.dataset.userId)));
+            container.querySelectorAll('.form-check-input[type="checkbox"]').forEach(toggle => toggle.addEventListener('change', (e) => toggleUserStatusHandler(e.currentTarget, e.currentTarget.dataset.userId)));
+        }
+
+        function toggleUserStatusHandler(checkbox, userId) {
+            const cleanUserId = userId.trim();
+            const userData = userMasterData.get(cleanUserId);
+            if (!userData) return handleError({ message: `Data pengguna tidak ditemukan (ID: ${cleanUserId})` });
+            
+            const newStatus = checkbox.checked;
+            showLoader('Mengubah status...');
+            google.script.run
+                .withSuccessHandler(response => {
+                    Swal.close();
+                    if (response.status === 'success') {
+                        try { sessionStorage.removeItem('pengaturan:users:v1'); } catch (e) {}
+                        Swal.fire('Berhasil!', response.message, 'success').then(() => loadUsers());
+                    } else {
+                        handleError(response);
+                        checkbox.checked = !newStatus; // Revert
+                    }
+                })
+                .withFailureHandler(error => {
+                    handleError(error);
+                    checkbox.checked = !newStatus; // Revert
+                })
+                .userManagement_toggleUserStatus(cleanUserId, newStatus);
+        }
+
+        function editUserHandler(userId) {
+            const cleanUserId = userId.trim();
+            const userData = userMasterData.get(cleanUserId);
+            if (!userData) return handleError({message: "Data pengguna tidak ditemukan."});
+            
+            const userModal = bootstrap.Modal.getInstance(document.getElementById('userModal'));
+            openUserModal(userData, userModal);
+        }
+        
+        function openUserModal(userData, modalInstance) {
+            const form = document.getElementById('userForm');
+            form.reset();
+            
+            document.getElementById('userModalLabel').textContent = userData ? 'Ubah Data Pengguna' : 'Tambah Pengguna Baru';
+            document.getElementById('passwordHelp').style.display = userData ? 'block' : 'none';
+            document.getElementById('username').readOnly = !!userData;
+
+            const isActiveSwitch = document.getElementById('isActive');
+            if (userData) {
+                document.getElementById('userId').value = userData.UserID.trim();
+                document.getElementById('fullName').value = userData.FullName;
+                document.getElementById('username').value = userData.Username;
+                document.getElementById('role').value = userData.Role;
+                isActiveSwitch.checked = userData.IsActive === 'true' || userData.IsActive === true;
+            } else {
+                document.getElementById('userId').value = '';
+                isActiveSwitch.checked = true;
+            }
+            modalInstance.show();
+        }
+
+        function handleUserFormSubmit(event, modalInstance) {
+            event.preventDefault();
+            const user = {
+                userId: document.getElementById('userId').value.trim(),
+                fullName: document.getElementById('fullName').value,
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                role: document.getElementById('role').value,
+                isActive: document.getElementById('isActive').checked, 
+            };
+
+            if (!user.userId && !user.password) {
+                return Swal.fire('Validasi Gagal', 'Password wajib diisi untuk pengguna baru.', 'error');
+            }
+
+            modalInstance.hide();
+            showLoader('Menyimpan Data...');
+
+            google.script.run
+                .withSuccessHandler(response => {
+                    Swal.close();
+                    if (response.status === 'success') {
+                        try { sessionStorage.removeItem('pengaturan:users:v1'); } catch (e) {}
+                        Swal.fire('Berhasil!', response.message, 'success').then(() => loadUsers());
+                    } else {
+                        handleError(response);
+                    }
+                })
+                .withFailureHandler(handleError)
+                .userManagement_saveUser(user);
+        }
+
+        function confirmDeleteUser(userId) {
+            const cleanUserId = userId.trim();
+            const userData = userMasterData.get(cleanUserId);
+            if (!userData) return handleError({ message: "Data pengguna tidak ditemukan." });
+
+            Swal.fire({
+                title: 'Konfirmasi Hapus',
+                text: `Yakin ingin menghapus pengguna "${userData.FullName}"?`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Hapus!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    deleteUser(cleanUserId);
+                }
+            });
+        }
+
+        function deleteUser(userId) {
+            showLoader('Menghapus Pengguna...');
+            google.script.run
+                .withSuccessHandler(response => {
+                    Swal.close();
+                    if (response.status === 'success') {
+                        try { sessionStorage.removeItem('pengaturan:users:v1'); } catch (e) {}
+                        Swal.fire('Terhapus!', response.message, 'success').then(() => loadUsers());
+                    } else {
+                        handleError(response);
+                    }
+                })
+                .withFailureHandler(handleError)
+                .userManagement_deleteUser(userId);
+        }
+    }
+</script>

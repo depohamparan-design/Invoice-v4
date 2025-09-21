@@ -1,0 +1,825 @@
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+/* ===========================
+   Reset dan Dasar
+   =========================== */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* Cegah scroll horizontal */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===========================
+   Kontainer Utama
+   =========================== */
+.container-fluid-full {
+  display: flex;
+  flex: 1; /* Mengisi ruang vertikal yang tersedia */
+  overflow: hidden; /* Cegah scroll yang tidak perlu */
+  min-height: 0; /* Penting untuk flexbox agar scroll bekerja */
+}
+
+/* ===========================
+   Loader Overlay (Pengganti Tailwind)
+   =========================== */
+.content-loader-overlay {
+  /* --- PERUBAHAN UTAMA --- */
+  position: fixed; /* Diubah dari 'absolute' ke 'fixed' */
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 250px; /* Sesuaikan dengan lebar sidebar di desktop */
+  /* ---------------------- */
+
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  /* border-radius tidak diperlukan lagi karena akan mengisi seluruh area */
+  transition: left 0.3s ease; /* Tambahkan transisi untuk 'left' */
+}
+
+.content-loader-overlay .spinner-border {
+    width: 3rem; 
+    height: 3rem; 
+}
+
+/* Penyesuaian untuk Tampilan Mobile */
+@media (max-width: 768px) {
+  .content-loader-overlay {
+    left: 0; /* Di mobile, loader menutupi seluruh layar */
+  }
+}
+
+/* ===========================
+   Sidebar
+   =========================== */
+.sidebar-container {
+  width: 250px; /* Lebar default untuk desktop */
+  flex-shrink: 0;
+  background-color: #f8f9fa;
+  padding: 1rem;
+  overflow-y: auto;
+  overflow-x: hidden; /* Pastikan tidak ada scrollbar horizontal */
+  height: 100%;
+  border-right: 1px solid #dee2e6;
+  box-sizing: border-box;
+  position: fixed; /* Tetapkan posisi sidebar */
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  transition: transform 0.3s ease-in-out; /* Transisi untuk slide-in/out */
+  transform: translateX(0); /* Default: terlihat di desktop */
+}
+
+/* ===========================
+   Konten Utama
+   =========================== */
+.main-content-wrapper {
+  flex-grow: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+  overflow-x: hidden; /* Cegah scroll horizontal di konten utama */
+  height: 100%;
+  min-width: 0; /* Agar flexbox tidak menyebabkan overflow */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin-left: 250px; /* Sesuaikan dengan lebar sidebar default di desktop */
+  transition: margin-left 0.3s ease; /* Transisi untuk perubahan margin */
+  position: relative; /* Diperlukan untuk tombol toggle */
+}
+
+/* ===========================
+   Footer
+   =========================== */
+.footer-app {
+  background-color: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+  padding: 1rem 0;
+  width: 100%;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+  /* Tab aktif */
+  .nav-tabs .nav-link.active {
+    background-color: #EF4444 !important;  /* Merah terang */
+    color: #ffffff !important;
+    border-color: #EF4444 !important;
+  }
+
+  /* Semua tab default */
+  .nav-tabs .nav-link {
+    color: #1A535C;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  /* Hover tab (tidak aktif) */
+  .nav-tabs .nav-link:not(.active):hover {
+    background-color: #F87171;  /* Merah muda */
+    color: #ffffff;
+    border-color: #EF4444;
+  }
+
+/* ===========================
+   Action Buttons (Global)
+   =========================== */
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+/* Dropdown Aksi (bi-three-dots) */
+.action-dropdown {
+    position: relative;
+    display: inline-block;
+    z-index: 10; /* Pastikan dropdown aksi di atas konten tabel */
+}
+
+/* Tombol toggle untuk ikon tiga titik */
+.action-dropdown-toggle {
+    background-color: transparent; /* Hilangkan latar belakang */
+    border: none; /* Hilangkan border */
+    color: #6c757d; /* Warna ikon */
+    font-size: 1.25rem; /* Ukuran ikon yang pas */
+    padding: 0; /* Hapus padding */
+    line-height: 1; /* Pastikan ikon di tengah */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.action-dropdown-toggle:hover,
+.action-dropdown-toggle:focus {
+    background-color: #e2e6ea; /* Latar belakang samar saat hover/fokus */
+    color: #495057; /* Warna ikon saat hover/fokus */
+    box-shadow: none;
+    outline: none;
+}
+
+/* Konten dropdown (edit/hapus) */
+.action-dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #fff; /* Latar belakang putih */
+    min-width: 140px; /* Lebar minimum */
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2); /* Bayangan kecil */
+    z-index: 100; /* Pastikan di atas elemen lain */
+    border-radius: 8px;
+    overflow: hidden;
+    right: 0; /* Posisikan ke kanan tombol toggle */
+    transform: translateY(5px); /* Sedikit geser ke bawah */
+}
+
+.action-dropdown-content.show {
+    display: block; /* Tampilkan saat ada kelas 'show' */
+}
+
+.action-dropdown-content button {
+    color: #333; /* Warna teks item */
+    padding: 8px 12px;
+    text-decoration: none;
+    display: flex; /* Gunakan flexbox untuk ikon dan teks */
+    align-items: center;
+    font-size: 0.9rem; /* Ukuran teks */
+    transition: background-color 0.2s ease;
+    width: 100%; /* Pastikan tombol mengisi lebar dropdown */
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+}
+
+.action-dropdown-content button:hover {
+    background-color: #f1f1f1;
+}
+
+.action-dropdown-content button i {
+    margin-right: 8px; /* Spasi antara ikon dan teks */
+}
+
+
+/* ===========================
+   Styling Tabel
+   =========================== */
+table {
+  border-collapse: collapse !important;
+  width: 100%;
+  font-size: 0.8rem;
+  color: #333;
+  margin-bottom: 1.5rem;
+  border: 1px solid #e0e0e0;
+  font-family: inherit;
+}
+
+thead th {
+  background-color: #f8f9fa !important;
+  border-bottom: 2px solid #0d6efd !important;
+  font-weight: 600;
+  color: #0d6efd;
+  padding: 0.5rem 1rem !important;
+  user-select: none;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+tbody tr {
+  transition: all 0.2s ease;
+}
+
+tbody tr:hover {
+  background-color: rgba(13, 110, 253, 0.05);
+}
+
+tbody td {
+  padding: 0.5rem 1rem !important;
+  vertical-align: middle;
+  border-right: none;
+}
+
+/* ===========================
+   Status Badge
+   =========================== */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.status-active {
+  background-color: rgba(25, 135, 84, 0.1);
+  color: #198754;
+  border: 1px solid rgba(25, 135, 84, 0.2);
+}
+
+.status-inactive {
+  background-color: rgba(108, 117, 125, 0.1);
+  color: #6c757d;
+  border: 1px solid rgba(108, 117, 125, 0.2);
+}
+
+/* ===========================
+   Tombol Aksi
+   =========================== */
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.btn-action {
+  padding: 0.3rem 0.6rem;
+  font-size: 1.2rem;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+}
+
+
+
+.btn-edit:hover {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+.btn-delete:hover {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.btn-pdf {
+  background-color: rgba(23, 162, 184, 0.1);
+  color: #17a2b8;
+  border-color: #17a2b8;
+}
+
+.btn-pdf:hover {
+  background-color: #17a2b8;
+  color: #fff;
+}
+
+/* ===========================
+   Ikon Unicode untuk Tombol
+   =========================== */
+.btn-action .icon-edit::before {
+  content: "\270E"; /* Pensil */
+  font-weight: bold;
+}
+
+.btn-action .icon-delete::before {
+  content: "\1F5D1"; /* Tempat sampah */
+  font-weight: bold;
+}
+
+.btn-pdf .icon-pdf::before {
+  content: "\1F4C4"; /* Dokumen */
+  font-weight: bold;
+}
+
+/* ===========================
+   Form Control
+   =========================== */
+.form-control {
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  box-shadow: none;
+}
+
+.form-control:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+  /* 1. Menyelaraskan tinggi form input dan dropdown */
+  /* Memberikan tinggi yang konsisten untuk semua elemen form 'small' */
+  .form-control-sm, .form-select-sm {
+    height: calc(1.5em + .5rem + 2px); /* Tinggi standar Bootstrap untuk input -sm */
+    padding-top: .25rem;
+    padding-bottom: .25rem;
+    vertical-align: middle;
+  }
+
+/* ===========================
+   Table Container dengan Shadow Halus
+   =========================== */
+.table-responsive {
+  border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background-color: #fff;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-height: calc(100vh - 280px);
+  min-height: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 800px; /* Contoh, sesuaikan dengan kebutuhan */
+  table-layout: auto;
+}
+
+/* ===========================
+   Pagination Styling
+   =========================== */
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  margin-top: 1rem;
+}
+
+.pagination-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.items-per-page {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pagination-container select {
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.9rem;
+  min-width: 70px;
+}
+
+/* ===========================
+   Modal Styling
+   =========================== */
+.modal-content {
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  background-color: #f8f9fa;
+  color: #333;
+  border-bottom: 1px solid #e0e0e0;
+  padding: 1rem 1.5rem;
+}
+
+.modal-title {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-footer {
+  border-top: 1px solid #e0e0e0;
+  padding: 1rem 1.5rem;
+}
+
+.modal-footer .btn {
+  font-weight: 500;
+  padding: 0.5rem 1.2rem;
+}
+
+/* ===========================
+   Overlay
+   =========================== */
+.overlay {
+  display: none; /* Hidden by default */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent overlay color */
+  z-index: 999; /* Below sidebar but above main content */
+}
+
+.overlay.active {
+  display: block; /* Show when active */
+}
+
+/* ===========================
+   Responsif (Mobile)
+   =========================== */
+@media (max-width: 768px) {
+  /* Sidebar hidden by default on mobile */
+  .sidebar-container {
+    transform: translateX(-100%); /* Shift sidebar off-screen */
+    width: 250px; /* Lebar penuh saat aktif */
+    padding: 1rem; /* Padding normal */
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1); /* Add shadow when shown */
+    overflow-y: auto; /* Izinkan scroll jika item menu banyak */
+    overflow-x: hidden; /* Cegah scroll horizontal */
+  }
+
+  /* Active sidebar (visible) */
+  .sidebar-container.active {
+    transform: translateX(0); /* Shift sidebar into view */
+  }
+
+  /* Main content has no left margin on mobile */
+  .main-content-wrapper {
+    margin-left: 0;
+    padding: 1rem; /* Reduce padding for small screens */
+  }
+
+  /* Tampilkan teks di sidebar saat aktif */
+  .sidebar-container.active .brand-text,
+  .sidebar-container.active .nav-menu .nav-link span,
+  .sidebar-container.active .user-name,
+  .sidebar-container.active .user-info .user-name,
+  .sidebar-container.active .user-info .user-role {
+    display: block !important; /* Tampilkan teks */
+  }
+
+  /* Sembunyikan teks di sidebar saat tidak aktif (default mobile) */
+  .sidebar-container:not(.active) .brand-text,
+  .sidebar-container:not(.active) .nav-menu .nav-link span,
+  .sidebar-container:not(.active) .user-name,
+  .sidebar-container:not(.active) .user-info .user-name,
+  .sidebar-container:not(.active) .user-info .user-role {
+    display: none !important;
+  }
+
+  /* Pusatkan logo/brand dan ikon navigasi */
+  .brand-container {
+    display: flex; /* Gunakan flex untuk centering */
+    justify-content: flex-start; /* Kembali ke awal saat teks terlihat */
+    align-items: center; /* Pusatkan vertikal */
+    padding: 1.5rem 1rem; /* Padding normal */
+    height: auto; /* Tinggi otomatis */
+    box-sizing: border-box;
+  }
+
+  /* Styling untuk logo jika berupa gambar atau ikon */
+  .brand-logo {
+    max-width: 35px;
+    max-height: 35px;
+    object-fit: contain;
+  }
+
+  .nav-menu .nav-link {
+    display: flex; /* Gunakan flex untuk centering ikon */
+    align-items: center; /* Pusatkan ikon vertikal */
+    justify-content: flex-start; /* Kembali ke awal saat teks terlihat */
+    padding: 0.8rem 1rem; /* Padding normal */
+    width: 100%; /* Ambil lebar penuh */
+    height: auto; /* Tinggi otomatis */
+    box-sizing: border-box;
+    overflow: hidden; /* Cegah konten meluber */
+    white-space: nowrap; /* Sudah ada, jaga */
+  }
+
+  .nav-menu .nav-link i {
+    margin-right: 12px; /* Kembalikan margin kanan ikon */
+    font-size: 1.1rem; /* Kembalikan ukuran ikon normal */
+    line-height: 1; /* Bantu alignment vertikal */
+  }
+
+  /* Penyesuaian ukuran font tabel untuk layar kecil */
+  table {
+    font-size: 0.75rem; /* Smaller table font size */
+  }
+
+  thead th {
+    padding: 0.6rem 0.7rem !important; /* Smaller header padding */
+    font-size: 0.7rem; /* Smaller header font size */
+  }
+
+  tbody td {
+    padding: 0.6rem 0.7rem !important; /* Smaller data cell padding */
+  }
+
+  /* Tombol aksi stacked vertically */
+  .action-buttons {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  /* Pagination re-arranged */
+  .pagination-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.8rem;
+  }
+
+  .pagination-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .items-per-page {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Sidebar Toggle Button (Hamburger Menu) */
+  .sidebar-toggle-btn {
+    display: block; /* Show button on mobile */
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1001; /* PERBAIKAN: Pastikan di atas sidebar jika sidebar aktif */
+    background-color: #0d6efd;
+    color: white; /* Warna teks/ikon tombol */
+    border: none;
+    border-radius: 4px;
+    padding: 0.5rem 0.75rem;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s ease;
+  }
+
+  .sidebar-toggle-btn:hover {
+    background-color: #0b5ed7;
+  }
+
+  /* Pastikan ikon di dalam tombol juga berwarna putih */
+  .sidebar-toggle-btn i {
+    color: white;
+  }
+}
+
+/* Pastikan tombol toggle TIDAK TAMPIL di desktop */
+@media (min-width: 769px) {
+    .sidebar-toggle-btn {
+        display: none;
+    }
+}
+
+  /* Sidebar Utama */
+  .sidebar-minimalis {
+    width: 250px;
+    height: 100vh;
+    /* Latar belakang diubah menjadi biru tua dengan sedikit gradasi */
+    background: linear-gradient(180deg, #0A2540 0%, #1A3A5A 100%);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Logo & Brand */
+  .brand-container {
+    padding: 1.5rem 1rem;
+    /* Warna border disesuaikan dengan latar belakang gelap */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-logo {
+    width: 35px;
+    height: 35px;
+    /* Gradasi warna biru-merah untuk logo */
+    background: linear-gradient(135deg, #3b82f6, #ef4444); /* Biru ke Merah */
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    /* Warna teks brand menjadi putih */
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 1.25rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Menu Navigasi */
+  .nav-container {
+    padding: 1rem 0.75rem;
+    flex-grow: 1;
+    overflow-y: auto;
+  }
+
+  .nav-menu .nav-item {
+    margin-bottom: 0.02rem;
+  }
+
+  .nav-menu .nav-link {
+    /* Warna teks untuk item yang tidak aktif */
+    color: #a0aec0;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s;
+    font-weight: 500;
+    text-decoration: none;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-left: 3px solid transparent; /* Tambahkan untuk transisi yang mulus */
+  }
+
+  .nav-menu .nav-link:hover {
+    /* Warna saat hover, sedikit lebih terang dari background utama */
+    background-color: rgba(255, 255, 255, 0.08); /* Sedikit lebih terang */
+    color: #ffffff;
+  }
+
+  .nav-menu .nav-link.active {
+    /* Warna untuk item aktif, gradasi biru-merah */
+    background: linear-gradient(90deg, #3b82f6, #ef4444); /* Biru ke Merah */
+    color: #ffffff;
+    border-left: 3px solid #ffffff; /* Border putih untuk kontras */
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); /* Sedikit bayangan untuk efek kedalaman */
+  }
+
+  .nav-menu .nav-link i {
+    /* Warna ikon disamakan dengan teks */
+    color: #a0aec0;
+    margin-right: 12px;
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    transition: color 0.2s;
+  }
+
+  /* Warna ikon saat item di-hover atau aktif */
+  .nav-menu .nav-link:hover i,
+  .nav-menu .nav-link.active i {
+      color: #ffffff;
+  }
+
+  /* Divider Menu */
+  .nav-header-divider {
+    margin-top: 0.7rem;
+    margin-bottom: 0.5rem;
+    padding: 0 1rem;
+  }
+
+  .nav-header-text {
+    font-size: 0.65rem;
+    font-weight: 600;
+    /* Warna teks divider disesuaikan */
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-header-line {
+    border: 0;
+    /* Warna garis divider disesuaikan */
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* User Profile */
+  .user-profile {
+    /* Pembungkus warna turunan pada profile */
+    background: #2D3748; /* Warna abu-abu gelap solid untuk pembungkus */
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.5rem;
+    margin: 0.75rem; /* Tambahkan margin untuk efek "terpisah" */
+    margin-top: auto;
+    flex-shrink: 0;
+    border-radius: 12px; /* Sudut membulat yang lebih besar */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); /* Bayangan yang lebih menonjol */
+  }
+
+  .user-profile .dropdown-toggle::after {
+    display: none;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%; /* Ubah menjadi lingkaran penuh */
+    /* Warna border avatar disesuaikan */
+    border: 2px solid #ef4444; /* Merah sebagai aksen */
+    overflow: hidden;
+    background-color: #f5f5f5;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .user-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 500;
+    /* Warna teks nama pengguna */
+    color: #ffffff; /* Putih agar lebih jelas di latar belakang gelap */
+  }
+
+  .user-profile .dropdown-menu {
+    background-color: #1A3A5A; /* Warna dropdown menu sesuai tema */
+    border: none;
+  }
+
+  .user-profile .dropdown-item {
+    color: #a0aec0;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .user-profile .dropdown-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+
+  .user-profile .dropdown-item.text-danger:hover {
+    background-color: #ef4444;
+    color: #ffffff !important;
+  }
+</style>

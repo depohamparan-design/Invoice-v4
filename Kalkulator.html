@@ -1,0 +1,820 @@
+<!-- Konten Utama Halaman Kalkulator -->
+<div class="header-container d-flex justify-content-between align-items-center mb-3">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Kalkulator</h1>
+    <p class="mb-0 text-muted">Kalkulator Rekap Harian</p>
+  </div>
+</div>
+<hr class="my-3" />
+
+<style>
+  /* Item ringkasan */
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    color: #333;
+  }
+
+  .summary-item:last-child {
+    border-bottom: none;
+  }
+
+  .item-value {
+    color: #007bff; /* warna biru yang elegan */
+  }
+
+  /* Gaya baru untuk detail Mel. Coker */
+  .summary-item.mel-coker-detail {
+    padding: 5px 0; /* Kurangi padding */
+    font-size: 0.85em; /* Ukuran font lebih kecil */
+    color: #555; /* Warna teks sedikit lebih gelap */
+    padding-left: 15px; /* Indentasi untuk menunjukkan detail */
+  }
+
+  .summary-item.mel-coker-detail .item-value {
+    font-size: 1em; /* Pastikan nilai tetap proporsional */
+    color: #007bff;
+  }
+
+  /* Gaya baru untuk detail Jenis Pasir */
+  .summary-item.jenis-pasir-detail {
+    padding: 5px 0; /* Kurangi padding */
+    font-size: 0.85em; /* Ukuran font lebih kecil */
+    color: #555; /* Warna teks sedikit lebih gelap */
+    padding-left: 15px; /* Indentasi untuk menunjukkan detail */
+  }
+
+  .summary-item.jenis-pasir-detail .item-value {
+    font-size: 1em; /* Pastikan nilai tetap proporsional */
+    color: #007bff;
+  }
+
+  /* Gaya baru untuk detail Volume Jenis Pasir */
+  .summary-item.jenis-pasir-volume-detail {
+    padding: 5px 0; /* Kurangi padding */
+    font-size: 0.85em; /* Ukuran font lebih kecil */
+    color: #555; /* Warna teks sedikit lebih gelap */
+    padding-left: 30px; /* Indentasi lebih dalam untuk menunjukkan sub-detail */
+  }
+
+  .summary-item.jenis-pasir-volume-detail .item-value {
+    font-size: 1em; /* Pastikan nilai tetap proporsional */
+    color: #007bff;
+  }
+
+
+  /* Total keseluruhan */
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 18px;
+    font-weight: 600;
+    border-top: 2px solid #4facfe;
+    margin-top: 15px;
+    color: #222;
+  }
+
+  .total-label {
+    font-weight: 600;
+  }
+
+  .total-value {
+    color: #1a73e8;
+  }
+
+</style>
+
+<div class="container-fluid">
+  <!-- Filter Global -->
+  <div class="card shadow mb-4 mt-3">
+    <div class="card-header py-3">
+      <h6 class="m-0 font-weight-bold text-primary">Filter Data Global</h6>
+    </div>
+    <div class="card-body">
+      <form id="globalFilterForm">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label for="globalDateRange" class="form-label">Tanggal:</label>
+            <input type="text" class="form-control" id="globalDateRange" placeholder="Pilih Rentang Tanggal" required>
+          </div>
+          <div class="col-md-4">
+            <label for="globalProjectFilter" class="form-label">Proyek:</label>
+            <select class="form-select" id="globalProjectFilter">
+              <option value="">Semua Proyek</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="globalMandorFilter" class="form-label">Nama Mandor:</label>
+            <select class="form-select" id="globalMandorFilter">
+              <option value="">Semua Mandor</option>
+            </select>
+          </div>
+          <div class="col-12 text-end">
+            <button type="submit" class="btn btn-primary">Tampilkan Data</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Navigasi Tab -->
+  <ul class="nav nav-tabs" id="kalkulatorTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales" type="button" role="tab" aria-controls="sales" aria-selected="true">Kalkulator Penjualan</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="purchase-tab" data-bs-toggle="tab" data-bs-target="#purchase" type="button" role="tab" aria-controls="purchase" aria-selected="false">Kalkulator Pembelian</button>
+    </li>
+  </ul>
+
+  <!-- Konten Tab -->
+  <div class="tab-content" id="kalkulatorTabContent">
+    <!-- Tab Penjualan -->
+    <div class="tab-pane fade show active" id="sales" role="tabpanel" aria-labelledby="sales-tab">
+      <div class="row mt-3">
+        <div class="col-md-8">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Hasil Penjualan</h6>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-bordered table-sm" id="salesResultTable">
+                  <thead>
+                    <tr>
+                      <th>Nota</th>
+                      <th>Mel Operator</th>
+                      <th>Mel Mandor</th>
+                      <th>Mel Coker</th>
+                    </tr>
+                  </thead>
+                  <tbody id="salesTableBody">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Ringkasan Penjualan</h6>
+            </div>
+            <div class="card-body">
+              <div class="summary-item">
+                <div class="item-label">Mel Operator</div>
+                <div class="item-value" id="totalMelopsSales">0</div>
+              </div>
+              <div class="summary-item">
+                <div class="item-label">Mel. Mandor</div>
+                <div class="item-value" id="totalMelmanSales">0</div>
+              </div>
+              <div class="summary-item">
+                <div class="item-label">Mel. Coker</div>
+                <div class="item-value" id="totalMelckrSales">0</div>
+              </div>
+              <!-- Tambahan untuk Mel. Coker berdasarkan volume dengan gaya baru -->
+              <div class="summary-item mel-coker-detail">
+                <div class="item-label">Mel. Coker &lt;15m³</div>
+                <div class="item-value" id="totalMelckrLess15Sales">0</div>
+              </div>
+              <div class="summary-item mel-coker-detail">
+                <div class="item-label">Mel. Coker &gt;15m³</div>
+                <div class="item-value" id="totalMelckrGreater15Sales">0</div>
+              </div>
+              <!-- Akhir tambahan -->
+              <div class="summary-total">
+                <div class="total-label">Total</div>
+                <div class="total-value" id="totalKeseluruhanSales">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Pembelian -->
+    <div class="tab-pane fade" id="purchase" role="tabpanel" aria-labelledby="purchase-tab">
+      <div class="row mt-3">
+        <div class="col-md-8">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Hasil Pembelian</h6>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-bordered table-sm" id="purchaseResultTable">
+                  <thead>
+                    <tr>
+                      <th>No.Nota</th>
+                      <th>Jumlah Kotor</th>
+                      <th>Mel Operator</th>
+                      <th>Mel Mandor</th>
+                      <th>Mel Coker</th>
+                      <th>Kantor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="purchaseTableBody">
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="card shadow mb-4">
+            <div class="card-header py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Ringkasan Pembelian</h6>
+            </div>
+            <div class="card-body">
+              <div class="summary-item">
+                <div class="item-label">Jumlah Kotor</div>
+                <div class="item-value" id="totalJumlahKotorPurchase">0</div>
+              </div>
+              <!-- Tambahan untuk Jumlah Kotor berdasarkan jenis pasir -->
+              <div class="summary-item jenis-pasir-detail">
+                <div class="item-label">Pasir Kering</div>
+                <div class="item-value" id="totalJumlahKotorPasirKeringPurchase">0</div>
+              </div>
+              <div class="summary-item jenis-pasir-volume-detail">
+                <div class="item-label">Volume</div>
+                <div class="item-value" id="totalVolumePasirKeringPurchase">0 m³</div>
+              </div>
+              <div class="summary-item jenis-pasir-detail">
+                <div class="item-label">Pasir Kombor</div>
+                <div class="item-value" id="totalJumlahKotorPasirKomborPurchase">0</div>
+              </div>
+              <div class="summary-item jenis-pasir-volume-detail">
+                <div class="item-label">Volume</div>
+                <div class="item-value" id="totalVolumePasirKomborPurchase">0 m³</div>
+              </div>
+              <!-- Akhir tambahan -->
+              <hr/>
+              <div class="summary-item">
+                <div class="item-label">Mel Operator</div>
+                <div class="item-value" id="totalMelopsPurchase">0</div>
+              </div>
+              <div class="summary-item">
+                <div class="item-label">Mel. Mandor</div>
+                <div class="item-value" id="totalMelmanPurchase">0</div>
+              </div>
+              <div class="summary-item">
+                <div class="item-label">Mel. Coker</div>
+                <div class="item-value" id="totalMelckrPurchase">0</div>
+              </div>
+              <!-- Tambahan untuk Mel. Coker Pembelian berdasarkan jenis truk -->
+              <div class="summary-item mel-coker-detail">
+                <div class="item-label">Mel. Coker Truk CDD</div>
+                <div class="item-value" id="totalMelckrCDDPurchase">0</div>
+              </div>
+              <div class="summary-item mel-coker-detail">
+                <div class="item-label">Mel. Coker Truk Dump</div>
+                <div class="item-value" id="totalMelckrDumpPurchase">0</div>
+              </div>
+              <!-- Akhir tambahan -->
+              <div class="summary-item">
+                <div class="item-label">Kantor</div>
+                <div class="item-value" id="totalKantorPurchase">0</div>
+              </div>
+              <div class="summary-total">
+                <div class="total-label">Total</div>
+                <div class="total-value" id="totalKeseluruhanPurchase">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Skrip spesifik halaman Kalkulator -->
+<script>
+  // Gunakan window object untuk menyimpan state agar tidak error saat dideklarasi ulang
+  window.calcState = window.calcState || {
+    globalFilters: {
+      dom: {},
+      dateRangePicker: null,
+    },
+    sales: {
+      dom: {},
+      cachedData: null,
+      lastFetchedFilters: null
+    },
+    purchase: {
+      dom: {},
+      cachedData: null, // Untuk menyimpan data pembelian yang terakhir diambil
+      lastFetchedFilters: null // Untuk menyimpan filter yang digunakan saat data terakhir diambil
+    }
+  };
+
+  // Fungsi untuk mengisi referensi DOM untuk filter global.
+  function setupGlobalFilterDomReferences() {
+    const g = window.calcState.globalFilters;
+    g.dom = {
+      filterForm: document.getElementById('globalFilterForm'),
+      dateRangeInput: document.getElementById('globalDateRange'), // Menggunakan satu input untuk rentang tanggal
+      projectFilter: document.getElementById('globalProjectFilter'),
+      mandorFilter: document.getElementById('globalMandorFilter'),
+    };
+  }
+
+  // Fungsi untuk mengisi referensi DOM untuk bagian Penjualan.
+  function setupSalesDomReferences() {
+    const s = window.calcState.sales;
+    s.dom = {
+      salesTableBody: document.getElementById('salesTableBody'),
+      totalMelopsSpan: document.getElementById('totalMelopsSales'),
+      totalMelmanSpan: document.getElementById('totalMelmanSales'),
+      totalMelckrSpan: document.getElementById('totalMelckrSales'),
+      totalMelckrLess15Span: document.getElementById('totalMelckrLess15Sales'), // Tambahkan ini
+      totalMelckrGreater15Span: document.getElementById('totalMelckrGreater15Sales'), // Tambahkan ini
+      totalKeseluruhanSpan: document.getElementById('totalKeseluruhanSales')
+    };
+  }
+
+  // Fungsi untuk mengisi referensi DOM untuk bagian Pembelian.
+  function setupPurchaseDomReferences() {
+    const p = window.calcState.purchase;
+    p.dom = {
+      purchaseTableBody: document.getElementById('purchaseTableBody'),
+      totalJumlahKotorSpan: document.getElementById('totalJumlahKotorPurchase'),
+      totalJumlahKotorPasirKeringSpan: document.getElementById('totalJumlahKotorPasirKeringPurchase'), // NEW: Tambahkan ini
+      totalVolumePasirKeringSpan: document.getElementById('totalVolumePasirKeringPurchase'), // NEW: Tambahkan ini
+      totalJumlahKotorPasirKomborSpan: document.getElementById('totalJumlahKotorPasirKomborPurchase'), // NEW: Tambahkan ini
+      totalVolumePasirKomborSpan: document.getElementById('totalVolumePasirKomborPurchase'), // NEW: Tambahkan ini
+      totalMelopsSpan: document.getElementById('totalMelopsPurchase'),
+      totalMelmanSpan: document.getElementById('totalMelmanPurchase'),
+      totalMelckrSpan: document.getElementById('totalMelckrPurchase'),
+      totalMelckrCDDSpan: document.getElementById('totalMelckrCDDPurchase'), // NEW: Tambahkan ini
+      totalMelckrDumpSpan: document.getElementById('totalMelckrDumpPurchase'), // NEW: Tambahkan ini
+      totalKantorSpan: document.getElementById('totalKantorPurchase'),
+      totalKeseluruhanSpan: document.getElementById('totalKeseluruhanPurchase')
+    };
+  }
+
+  /**
+   * Helper function to parse a Rupiah formatted string back to a number.
+   * @param {string} rupiahString - The string formatted as Rupiah.
+   * @returns {number} The numeric value.
+   */
+  function parseRupiahToNumber(rupiahString) {
+      if (!rupiahString) return 0;
+      const cleanedString = String(rupiahString).replace(/[^0-9,-]+/g, '').replace(/\./g, '').replace(/,/g, '.');
+      return parseFloat(cleanedString) || 0;
+  }
+
+  /**
+   * Helper function to format a number into Rupiah currency string.
+   * @param {number} number - The number to format.
+   * @returns {string} The formatted Rupiah string.
+   */
+  function formatNumberToRupiah(number) {
+      if (number == null || isNaN(number)) return 'Rp 0';
+      return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0
+      }).format(number);
+  }
+
+  /**
+   * Helper function to format a number into a volume string with 'm³'.
+   * @param {number} number - The number to format.
+   * @returns {string} The formatted volume string.
+   */
+  function formatNumberToVolume(number) {
+      if (number == null || isNaN(number)) return '0 m³';
+      return number.toFixed(2) + ' m³'; // Format to 2 decimal places and add 'm³'
+  }
+
+  /**
+   * Menginisialisasi Flatpickr untuk input rentang tanggal global.
+   */
+  function setupFlatpickr() {
+    const g = window.calcState.globalFilters;
+    g.dateRangePicker = flatpickr(g.dom.dateRangeInput, {
+      mode: "range", // Menggunakan mode rentang
+      dateFormat: "d-m-Y", // Mengubah format tanggal menjadi dd-mm-yyyy
+    });
+  }
+
+  /**
+   * Mengisi dropdown filter mandor global dengan nama-nama mandor dari server.
+   */
+  function populateGlobalMandorFilter(project) {
+    const g = window.calcState.globalFilters;
+    showLoading('Memuat Daftar Mandor...');
+    const runner = google.script.run
+      .withSuccessHandler(function(mandorNames) {
+        hideLoading();
+        g.dom.mandorFilter.innerHTML = '<option value="">Semua Mandor</option>';
+        (mandorNames || []).forEach(name => {
+          const option = document.createElement('option');
+          option.value = name;
+          option.textContent = name;
+          g.dom.mandorFilter.appendChild(option);
+        });
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('error', 'Gagal Memuat Daftar Mandor', 'Gagal memuat daftar mandor: ' + (error && error.message ? error.message : error));
+      });
+    if (project && project.trim() !== '') {
+      runner.getUniqueMandorNamesByProject(project);
+    } else {
+      runner.getUniqueMandorNames();
+    }
+  }
+
+  function populateGlobalProjectFilter(onDone) {
+    const g = window.calcState.globalFilters;
+    showLoading('Memuat Daftar Proyek...');
+    google.script.run
+      .withSuccessHandler(function(projects) {
+        hideLoading();
+        g.dom.projectFilter.innerHTML = '<option value="">Semua Proyek</option>';
+        const list = Array.isArray(projects) ? projects : [];
+        list.forEach(p => {
+          const label = String(p || '').replace(/_/g, ' ').trim();
+          const opt = document.createElement('option');
+          opt.value = label; // gunakan label ber-spasi sebagai value
+          opt.textContent = label;
+          g.dom.projectFilter.appendChild(opt);
+        });
+        // Default ke "PT ADP YOGYAKARTA" jika tersedia, jika tidak pilih item pertama
+        const defaultLabel = 'PT ADP YOGYAKARTA';
+        const hasDefault = Array.from(g.dom.projectFilter.options).some(o => o.value === defaultLabel);
+        if (hasDefault) {
+          g.dom.projectFilter.value = defaultLabel;
+        } else if (g.dom.projectFilter.options.length > 1) {
+          g.dom.projectFilter.selectedIndex = 1; // opsi pertama setelah "Semua Proyek"
+        }
+        if (typeof onDone === 'function') onDone();
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('error', 'Gagal Memuat Daftar Proyek', 'Gagal memuat daftar proyek: ' + (error && error.message ? error.message : error));
+        if (typeof onDone === 'function') onDone();
+      })
+      .sales_listProjects();
+  }
+
+  /**
+   * Memicu pengambilan data untuk tab yang sedang aktif berdasarkan filter global.
+   */
+  function applyGlobalFilters() {
+    const activeTab = document.querySelector('#kalkulatorTab .nav-link.active');
+    if (activeTab.id === 'sales-tab') {
+      fetchFilteredSalesData();
+    } else if (activeTab.id === 'purchase-tab') {
+      fetchFilteredPurchaseData();
+    }
+  }
+
+  /**
+   * Mengambil data penjualan yang difilter dari server dan memperbarui tabel serta ringkasan.
+   */
+  function fetchFilteredSalesData() {
+    const s = window.calcState.sales;
+    const g = window.calcState.globalFilters; // Ambil filter dari global
+
+    // Ambil rentang tanggal dari satu input Flatpickr
+    const dateRange = g.dom.dateRangeInput.value.split(' to ');
+    const startDate = dateRange[0] || '';
+    const endDate = dateRange[1] || startDate;
+    const mandor = g.dom.mandorFilter.value;
+    const project = g.dom.projectFilter.value;
+
+    const currentFilters = { startDate, endDate, mandor, project };
+
+    // Cek apakah data sudah ada di cache dengan filter yang sama
+    if (s.cachedData && JSON.stringify(s.lastFetchedFilters) === JSON.stringify(currentFilters)) {
+      displaySalesData(s.cachedData.salesData);
+      calculateAndDisplaySummarySales(s.cachedData.salesData, s.cachedData.summaryMelCoker);
+      return; // Langsung kembali jika dari cache
+    }
+
+    showLoading('Memuat Data Penjualan...');
+    google.script.run
+      .withSuccessHandler(function(response) { // Ubah 'data' menjadi 'response'
+        hideLoading();
+        s.cachedData = response; // Simpan seluruh objek response ke cache
+        s.lastFetchedFilters = currentFilters; // Simpan filter yang digunakan
+        displaySalesData(response.salesData); // Kirim hanya data tabel
+        calculateAndDisplaySummarySales(response.salesData, response.summaryMelCoker); // Kirim data tabel dan ringkasan Mel. Coker
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('error', 'Gagal Memuat Data Penjualan', 'Gagal memuat data penjualan: ' + error.message);
+      })
+      .getFilteredSalesData(startDate, endDate, mandor, project);
+  }
+
+  /**
+   * Menampilkan data penjualan di tabel.
+   * @param {Array<Object>} salesData - Sebuah array objek penjualan.
+   */
+  function displaySalesData(salesData) {
+    const d = window.calcState.sales.dom;
+    d.salesTableBody.innerHTML = '';
+
+    if (!salesData || salesData.length === 0) {
+      d.salesTableBody.innerHTML = '<tr><td colspan="4" class="text-center">Tidak ada data penjualan untuk kriteria yang dipilih.</td></tr>';
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    salesData.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.noNota || ''}</td>
+        <td>${row.melops || '0'}</td>
+        <td>${row.melman || '0'}</td>
+        <td>${row.melckr || '0'}</td>
+      `;
+      fragment.appendChild(tr);
+    });
+    d.salesTableBody.appendChild(fragment);
+  }
+
+  /**
+   * Menghitung dan menampilkan ringkasan total untuk penjualan.
+   * @param {Array<Object>} salesData - Sebuah array objek penjualan.
+   * @param {Object} summaryMelCoker - Objek berisi total melckr untuk volume <15 dan >15.
+   */
+  function calculateAndDisplaySummarySales(salesData, summaryMelCoker) {
+    const d = window.calcState.sales.dom;
+    let totalMelops = 0;
+    let totalMelman = 0;
+    let totalMelckr = 0;
+
+    if (salesData && salesData.length > 0) {
+      salesData.forEach(row => {
+        totalMelops += parseRupiahToNumber(row.melops || '0');
+        totalMelman += parseRupiahToNumber(row.melman || '0');
+        totalMelckr += parseRupiahToNumber(row.melckr || '0');
+      });
+    }
+
+    const totalKeseluruhan = totalMelops + totalMelman + totalMelckr;
+
+    d.totalMelopsSpan.textContent = formatNumberToRupiah(totalMelops);
+    d.totalMelmanSpan.textContent = formatNumberToRupiah(totalMelman);
+    d.totalMelckrSpan.textContent = formatNumberToRupiah(totalMelckr);
+
+    // Tampilkan ringkasan Mel. Coker berdasarkan volume
+    if (summaryMelCoker) {
+      d.totalMelckrLess15Span.textContent = summaryMelCoker.melCokerLess15;
+      d.totalMelckrGreater15Span.textContent = summaryMelCoker.melCokerGreater15;
+    } else {
+      d.totalMelckrLess15Span.textContent = formatNumberToRupiah(0);
+      d.totalMelckrGreater15Span.textContent = formatNumberToRupiah(0);
+    }
+
+    d.totalKeseluruhanSpan.textContent = formatNumberToRupiah(totalKeseluruhan);
+  }
+
+  /**
+   * Mengambil data pembelian yang difilter dari server dan memperbarui tabel serta ringkasan.
+   */
+  function fetchFilteredPurchaseData() {
+    const p = window.calcState.purchase;
+    const g = window.calcState.globalFilters; // Ambil filter dari global
+
+    const dateRange = g.dom.dateRangeInput.value.split(' to ');
+    const startDate = dateRange[0] || '';
+    const endDate = dateRange[1] || startDate;
+    const mandor = g.dom.mandorFilter.value;
+
+    const currentFilters = { startDate, endDate, mandor };
+
+    if (p.cachedData && JSON.stringify(p.lastFetchedFilters) === JSON.stringify(currentFilters)) {
+      displayPurchaseData(p.cachedData.purchaseData); // Mengirim hanya purchaseData
+      calculateAndDisplaySummaryPurchase(p.cachedData.purchaseData, p.cachedData.summaryMelCokerPurchase, p.cachedData.summaryJenisPasirPurchase, p.cachedData.summaryVolumePasirPurchase); // Mengirim data yang diperlukan dari cache
+      return;
+    }
+
+    showLoading('Memuat Data Pembelian...');
+    google.script.run
+      .withSuccessHandler(function(response) {
+        hideLoading();
+        // Server bisa mengembalikan array langsung atau objek { purchaseData, summaryByJenisPasir }
+        const data = Array.isArray(response) ? response : (response && response.purchaseData) ? response.purchaseData : [];
+        // Memodifikasi data untuk menyertakan ringkasan Mel. Coker berdasarkan jenis truk
+        const summaryMelCokerPurchase = {
+          melCokerCDD: formatNumberToRupiah(data.filter(item => item.jenisTruk && String(item.jenisTruk).toLowerCase() === 'truk cdd').reduce((sum, item) => sum + parseRupiahToNumber(item.melckr || '0'), 0)),
+          melCokerDump: formatNumberToRupiah(data.filter(item => item.jenisTruk && String(item.jenisTruk).toLowerCase() === 'truk dump').reduce((sum, item) => sum + parseRupiahToNumber(item.melckr || '0'), 0))
+        };
+        // Memodifikasi data untuk menyertakan ringkasan Jumlah Kotor berdasarkan jenis pasir
+        const summaryJenisPasirPurchase = {
+          pasirKering: formatNumberToRupiah(data.filter(item => item.jenisPasir && String(item.jenisPasir).toLowerCase() === 'pasir kering').reduce((sum, item) => sum + parseRupiahToNumber(item.jumlahKotor || '0'), 0)),
+          pasirKombor: formatNumberToRupiah(data.filter(item => item.jenisPasir && String(item.jenisPasir).toLowerCase() === 'pasir kombor').reduce((sum, item) => sum + parseRupiahToNumber(item.jumlahKotor || '0'), 0))
+        };
+        // NEW: Memodifikasi data untuk menyertakan ringkasan Volume berdasarkan jenis pasir
+        const summaryVolumePasirPurchase = {
+          pasirKering: formatNumberToVolume(data.filter(item => item.jenisPasir && String(item.jenisPasir).toLowerCase() === 'pasir kering').reduce((sum, item) => sum + (parseFloat(item.volA) || 0), 0)),
+          pasirKombor: formatNumberToVolume(data.filter(item => item.jenisPasir && String(item.jenisPasir).toLowerCase() === 'pasir kombor').reduce((sum, item) => sum + (parseFloat(item.volA) || 0), 0))
+        };
+
+
+        p.cachedData = {
+          purchaseData: data,
+          summaryMelCokerPurchase: summaryMelCokerPurchase,
+          summaryJenisPasirPurchase: summaryJenisPasirPurchase, // NEW: Simpan ringkasan jenis pasir
+          summaryVolumePasirPurchase: summaryVolumePasirPurchase // NEW: Simpan ringkasan volume jenis pasir
+        };
+        p.lastFetchedFilters = currentFilters;
+        displayPurchaseData(data);
+        calculateAndDisplaySummaryPurchase(data, summaryMelCokerPurchase, summaryJenisPasirPurchase, summaryVolumePasirPurchase); // Meneruskan semua ringkasan
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('error', 'Gagal Memuat Data Pembelian', 'Gagal memuat data pembelian: ' + error.message);
+      })
+      .getFilteredPurchaseData(startDate, endDate, mandor);
+  }
+
+  /**
+   * Menampilkan data pembelian di tabel.
+   * @param {Array<Object>} purchaseData - Sebuah array objek pembelian.
+   */
+  function displayPurchaseData(purchaseData) {
+    const d = window.calcState.purchase.dom;
+    d.purchaseTableBody.innerHTML = ''; // Hapus baris yang ada
+
+    if (!purchaseData || purchaseData.length === 0) {
+      d.purchaseTableBody.innerHTML = '<tr><td colspan="6" class="text-center">Tidak ada data pembelian untuk kriteria yang dipilih.</td></tr>';
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    purchaseData.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${row.noNota || ''}</td>
+        <td>${row.jumlahKotor || '0'}</td>
+        <td>${row.melops || '0'}</td>
+        <td>${row.melman || '0'}</td>
+        <td>${row.melckr || '0'}</td>
+        <td>${row.kantor || '0'}</td>
+      `;
+      fragment.appendChild(tr);
+    });
+    d.purchaseTableBody.appendChild(fragment); // Lampirkan fragmen sekali
+  }
+
+  /**
+   * Menghitung dan menampilkan ringkasan total untuk pembelian.
+   * @param {Array<Object>} purchaseData - Sebuah array objek pembelian.
+   * @param {Object} summaryMelCokerPurchase - Objek berisi total melckr untuk jenis truk CDD dan Dump.
+   * @param {Object} summaryJenisPasirPurchase - Objek berisi total jumlah kotor untuk jenis pasir.
+   * @param {Object} summaryVolumePasirPurchase - Objek berisi total volume untuk jenis pasir.
+   */
+  function calculateAndDisplaySummaryPurchase(purchaseData, summaryMelCokerPurchase, summaryJenisPasirPurchase, summaryVolumePasirPurchase) {
+    const d = window.calcState.purchase.dom;
+    let totalJumlahKotor = 0;
+    let totalMelops = 0;
+    let totalMelman = 0;
+    let totalMelckr = 0;
+    let totalKantor = 0;
+
+    if (purchaseData && purchaseData.length > 0) {
+      purchaseData.forEach(row => {
+        totalJumlahKotor += parseRupiahToNumber(row.jumlahKotor || '0');
+        totalMelops += parseRupiahToNumber(row.melops || '0');
+        totalMelman += parseRupiahToNumber(row.melman || '0');
+        totalMelckr += parseRupiahToNumber(row.melckr || '0');
+        totalKantor += parseRupiahToNumber(row.kantor || '0');
+      });
+    }
+
+    const totalKeseluruhan = (totalMelops + totalMelman + totalMelckr + totalKantor);
+    d.totalJumlahKotorSpan.textContent = formatNumberToRupiah(totalJumlahKotor);
+
+    // Tampilkan ringkasan Jumlah Kotor berdasarkan jenis pasir
+    if (summaryJenisPasirPurchase) {
+      d.totalJumlahKotorPasirKeringSpan.textContent = summaryJenisPasirPurchase.pasirKering;
+      d.totalJumlahKotorPasirKomborSpan.textContent = summaryJenisPasirPurchase.pasirKombor;
+    } else {
+      d.totalJumlahKotorPasirKeringSpan.textContent = formatNumberToRupiah(0);
+      d.totalJumlahKotorPasirKomborSpan.textContent = formatNumberToRupiah(0);
+    }
+
+    // NEW: Tampilkan ringkasan Volume berdasarkan jenis pasir
+    if (summaryVolumePasirPurchase) {
+      d.totalVolumePasirKeringSpan.textContent = summaryVolumePasirPurchase.pasirKering;
+      d.totalVolumePasirKomborSpan.textContent = summaryVolumePasirPurchase.pasirKombor;
+    } else {
+      d.totalVolumePasirKeringSpan.textContent = formatNumberToVolume(0);
+      d.totalVolumePasirKomborSpan.textContent = formatNumberToVolume(0);
+    }
+
+
+    d.totalMelopsSpan.textContent = formatNumberToRupiah(totalMelops);
+    d.totalMelmanSpan.textContent = formatNumberToRupiah(totalMelman);
+    d.totalMelckrSpan.textContent = formatNumberToRupiah(totalMelckr);
+
+    // Tampilkan ringkasan Mel. Coker berdasarkan jenis truk
+    if (summaryMelCokerPurchase) {
+      d.totalMelckrCDDSpan.textContent = summaryMelCokerPurchase.melCokerCDD;
+      d.totalMelckrDumpSpan.textContent = summaryMelCokerPurchase.melCokerDump;
+    } else {
+      d.totalMelckrCDDSpan.textContent = formatNumberToRupiah(0);
+      d.totalMelckrDumpSpan.textContent = formatNumberToRupiah(0);
+    }
+
+    d.totalKantorSpan.textContent = formatNumberToRupiah(totalKantor);
+    d.totalKeseluruhanSpan.textContent = formatNumberToRupiah(totalKeseluruhan);
+  }
+
+  // =====================================================================
+  // VI. INITIALIZATION
+  // =====================================================================
+
+  /**
+   * Mengatur semua event listener untuk halaman.
+   */
+  function setupEventListeners() {
+    const g = window.calcState.globalFilters;
+
+    // Event listener untuk form filter global
+    if (!g.dom.filterForm.dataset.listenerAttached) {
+        g.dom.filterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            // Invalidasi cache saat filter berubah
+            window.calcState.sales.cachedData = null;
+            window.calcState.sales.lastFetchedFilters = null;
+            window.calcState.purchase.cachedData = null;
+            window.calcState.purchase.lastFetchedFilters = null;
+            applyGlobalFilters();
+        });
+        g.dom.filterForm.dataset.listenerAttached = 'true';
+    }
+
+    // Event listener untuk perubahan tab
+    document.getElementById('kalkulatorTab').addEventListener('shown.bs.tab', function (event) {
+      applyGlobalFilters(); // Muat data sesuai filter global saat tab berubah
+    });
+
+    // Event listener perubahan proyek dan mandor agar data dinamis per proyek
+    if (g.dom && g.dom.projectFilter && !g.dom.projectFilter.dataset.listenerAttached) {
+      g.dom.projectFilter.addEventListener('change', function() {
+        // saat proyek berubah, refresh mandor untuk proyek tsb, lalu apply filter
+        populateGlobalMandorFilter(g.dom.projectFilter.value);
+        // invalidasi cache agar fetch ulang
+        window.calcState.sales.cachedData = null;
+        window.calcState.sales.lastFetchedFilters = null;
+        applyGlobalFilters();
+      });
+      g.dom.projectFilter.dataset.listenerAttached = 'true';
+    }
+    if (g.dom && g.dom.mandorFilter && !g.dom.mandorFilter.dataset.listenerAttached) {
+      g.dom.mandorFilter.addEventListener('change', function() {
+        window.calcState.sales.cachedData = null;
+        window.calcState.sales.lastFetchedFilters = null;
+        applyGlobalFilters();
+      });
+      g.dom.mandorFilter.dataset.listenerAttached = 'true';
+    }
+  }
+
+  /**
+   * Fungsi inisialisasi utama untuk halaman Kalkulator.
+   */
+  window.initKalkulatorPage = function() {
+    // 1. Setup DOM references
+    setupGlobalFilterDomReferences();
+    setupSalesDomReferences();
+    setupPurchaseDomReferences();
+
+    // 2. Setup event listeners
+    setupEventListeners();
+
+    // 3. Setup Flatpickr
+    setupFlatpickr();
+
+    // 4. Set default dates for global filters
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+
+    // Mengubah format defaultStartDate dan defaultEndDate menjadi dd-mm-yyyy
+    const defaultEndDate = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`;
+    const defaultStartDate = `${String(yesterday.getDate()).padStart(2, '0')}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${yesterday.getFullYear()}`;
+
+    window.calcState.globalFilters.dateRangePicker.setDate([defaultStartDate, defaultEndDate]);
+
+    // Muat proyek -> mandor (tergantung proyek) -> apply filter
+    populateGlobalProjectFilter(function(){
+      const g = window.calcState.globalFilters;
+      populateGlobalMandorFilter(g.dom.projectFilter.value);
+      applyGlobalFilters();
+    });
+  };
+</script>

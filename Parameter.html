@@ -1,0 +1,1160 @@
+﻿<!-- Styling untuk Halaman Parameter -->
+
+
+            .deleteParameterData(sheetIdentifier, rowIndex, (sheetIdentifier === 'HargaJual' || sheetIdentifier === 'TujuanPengiriman') ? (projectSelect && projectSelect.value ? projectSelect.value : 'PT_ADP_YOGYAKARTA') : undefined);
+<!-- Styling untuk Halaman Parameter -->
+
+    parameterForm.addEventListener('submit', handleFormSubmit);
+    // Re-load saat ganti proyek
+    if (typeof projectSelect !== 'undefined' && projectSelect) {
+      projectSelect.addEventListener('change', () => {
+        const activeTab = document.querySelector('#parameterTab button.nav-link.active');
+        if (activeTab) loadContentForTab(activeTab, true);
+      });
+    }
+    document.getElementById('parameterTabContent').addEventListener('click', handleContentClick);
+    font-weight: 600;
+    color: #333;
+    font-size: 1.1rem;
+  }
+  
+  .card-item-sub {
+    font-size: 0.9rem;
+    color: #6c757d;
+  }
+
+  .card-item-price {
+    font-size: 1rem;
+    color: #0d6efd;
+    font-weight: 500;
+  }
+  
+  .card-item-price-multi {
+    font-size: 0.9rem;
+    color: #6c757d;
+  }
+
+  .card-actions .btn-icon, .tag-actions .btn-icon {
+    background-color: transparent;
+    border: none;
+    color: #6c757d;
+    padding: 0.3rem 0.6rem;
+    font-size: 1.1rem;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    transition: all 0.2s ease;
+  }
+
+  .card-actions .btn-icon:hover, .tag-actions .btn-icon:hover {
+    background-color: #f1f1f1;
+  }
+
+  .btn-edit:hover {
+    color: #ffc107;
+  }
+
+  .btn-delete:hover, .btn-delete-tag:hover {
+    color: #dc3545;
+  }
+
+  /* Style untuk item yang bisa di-hover (tag dan list item) */
+  .tag-item, .list-group-item {
+    transition: all 0.2s ease;
+  }
+  
+  .tag-actions {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tag-item:hover .tag-actions, .list-group-item:hover .tag-actions {
+    opacity: 1;
+  }
+
+  /* Animasi untuk item baru */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    animation: fadeIn 0.4s ease-out forwards;
+  }
+</style>
+
+<!-- ======================= -->
+<!-- STRUKTUR HTML HALAMAN -->
+<!-- ======================= -->
+<div class="container-fluid px-0">
+  <!-- Header Halaman -->
+
+  <div class="header-container d-flex justify-content-between align-items-center mb-3">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Pengaturan Parameter</h1>
+    <p class="mb-0 text-muted">Kelola data master untuk harga, tujuan, dan parameter lainnya di aplikasi.</p>
+  </div>
+  <!-- Selector proyek untuk tab dinamis (Harga Jual & Tujuan Kirim) -->
+  <div class="ms-auto" id="parameterProjectWrapper" style="display:none; min-width: 260px;">
+    <label for="parameterProjectSelect" class="form-label mb-1">Proyek</label>
+    <select id="parameterProjectSelect" class="form-select form-select-sm"></select>
+  </div>
+</div>
+<hr class="my-3" />
+
+
+  <!-- Navigasi Tab -->
+  <ul class="nav nav-tabs mb-4" id="parameterTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="hargajual-tab" data-bs-toggle="tab" data-bs-target="#hargajual-content" type="button" role="tab" data-sheet="HargaJual">
+        <i class="bi bi-tag me-2"></i>Harga Jual
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="hargado-tab" data-bs-toggle="tab" data-bs-target="#hargado-content" type="button" role="tab" data-sheet="HargaDO">
+        <i class="bi bi-truck-front me-2"></i>Harga DO
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="hargabeli-tab" data-bs-toggle="tab" data-bs-target="#hargabeli-content" type="button" role="tab" data-sheet="HargaBeli">
+        <i class="bi bi-cart3 me-2"></i>Harga Beli
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="melpenjualan-tab" data-bs-toggle="tab" data-bs-target="#melpenjualan-content" type="button" role="tab" data-sheet="MelPenjualan">
+        <i class="bi bi-cash-coin me-2"></i>Mel Penjualan
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="melpembelian-tab" data-bs-toggle="tab" data-bs-target="#melpembelian-content" type="button" role="tab" data-sheet="MelPembelian">
+        <i class="bi bi-truck me-2"></i>Mel Pembelian
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="tujuan-tab" data-bs-toggle="tab" data-bs-target="#tujuan-content" type="button" role="tab" data-sheet="TujuanPengiriman">
+        <i class="bi bi-geo-alt me-2"></i>Tujuan Kirim
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="marginhistory-tab" data-bs-toggle="tab" data-bs-target="#marginhistory-content" type="button" role="tab" data-sheet="MarginHistory">
+        <i class="bi bi-clock-history me-2"></i>Margin History
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="kategorijurnal-tab" data-bs-toggle="tab" data-bs-target="#kategorijurnal-content" type="button" role="tab" data-sheet="KategoriBuku">
+        <i class="bi bi-journal-bookmark me-2"></i>Kategori Jurnal
+      </button>
+    </li>
+  </ul>
+
+  <!-- Konten Tab -->
+  <div class="tab-content" id="parameterTabContent">
+    <!-- Konten untuk setiap tab akan diisi oleh JavaScript -->
+    <div class="tab-pane fade show active" id="hargajual-content" role="tabpanel"></div>
+    <div class="tab-pane fade" id="hargabeli-content" role="tabpanel"></div>
+    <div class="tab-pane fade" id="melpenjualan-content" role="tabpanel"></div>
+    <div class="tab-pane fade" id="melpembelian-content" role="tabpanel"></div>
+    <div class="tab-pane fade" id="hargado-content" role="tabpanel"></div>
+    <div class="tab-pane fade" id="tujuan-content" role="tabpanel"></div>
+    <div class="tab-pane fade" id="marginhistory-content" role="tabpanel"></div>
+    <div class="tab-pane fade" id="kategorijurnal-content" role="tabpanel"></div>
+  </div>
+</div>
+
+<!-- Modal untuk Tambah/Edit Data -->
+<div class="modal fade" id="parameterModal" tabindex="-1" aria-labelledby="parameterModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="parameterModalLabel">Tambah Data Baru</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="parameterForm" novalidate>
+          <input type="hidden" id="editRowIndex">
+          <input type="hidden" id="activeSheetIdentifier">
+          <input type="hidden" id="originalAitemInput">
+          
+          <div class="mb-3" id="form-group-margin-project">
+            <label for="marginProjectInput" class="form-label">Project</label>
+            <input type="text" class="form-control" id="marginProjectInput">
+          </div>
+          <div class="mb-3" id="form-group-margin-jenis">
+            <label for="marginJenisInput" class="form-label">Jenis Pasir</label>
+            <input type="text" class="form-control" id="marginJenisInput">
+          </div>
+          <div class="mb-3" id="form-group-margin-date">
+            <label for="marginDateInput" class="form-label">Tanggal Efektif</label>
+            <input type="date" class="form-control" id="marginDateInput">
+          </div>
+          <div class="mb-3" id="form-group-aitem">
+            <label for="aitemInput" class="form-label">Nama Aitem</label>
+            <input type="text" class="form-control" id="aitemInput">
+          </div>
+          <div class="mb-3" id="form-group-harga">
+            <label for="hargaInput" class="form-label">Harga</label>
+            <input type="text" inputmode="numeric" class="form-control" id="hargaInput">
+          </div>
+          <div class="mb-3" id="form-group-restan">
+            <label for="restanInput" class="form-label">Restan (mÂ³)</label>
+            <input type="text" inputmode="decimal" class="form-control" id="restanInput" placeholder="Contoh: 0,1 atau 0.1">
+          </div>
+          <div class="mb-3" id="form-group-margin">
+            <label for="marginInput" class="form-label">Margin Profit (Rp)</label>
+            <input type="text" inputmode="numeric" class="form-control" id="marginInput" placeholder="Contoh: 25000">
+          </div>
+           <div class="mb-3" id="form-group-quester">
+            <label for="questerInput" class="form-label">Harga Quester</label>
+            <input type="text" inputmode="numeric" class="form-control" id="questerInput">
+          </div>
+          <div class="mb-3" id="form-group-tronton">
+            <label for="trontonInput" class="form-label">Harga Tronton</label>
+            <input type="text" inputmode="numeric" class="form-control" id="trontonInput">
+          </div>
+          <div class="mb-3" id="form-group-hargacdd">
+            <label for="hargaCddInput" class="form-label">Harga CDD</label>
+            <input type="text" inputmode="numeric" class="form-control" id="hargaCddInput">
+          </div>
+          <div class="mb-3" id="form-group-hargadump">
+            <label for="hargaDumpInput" class="form-label">Harga Dump</label>
+            <input type="text" inputmode="numeric" class="form-control" id="hargaDumpInput">
+          </div>
+          <div class="mb-3" id="form-group-tujuan">
+            <label for="tujuanInput" class="form-label">Tujuan Pengiriman</label>
+            <input type="text" class="form-control" id="tujuanInput">
+          </div>
+          <div class="mb-3" id="form-group-jenispengeluaran">
+            <label for="jenisPengeluaranInput" class="form-label">Jenis Pengeluaran</label>
+            <input type="text" class="form-control" id="jenisPengeluaranInput">
+          </div>
+          <div class="mb-3" id="form-group-jenispemasukan">
+            <label for="jenisPemasukanInput" class="form-label">Jenis Pemasukan</label>
+            <input type="text" class="form-control" id="jenisPemasukanInput">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" form="parameterForm" class="btn btn-primary">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ======================= -->
+<!-- SCRIPT UNTUK HALAMAN -->
+<!-- ======================= -->
+<script>
+  // State Management untuk halaman Parameter
+  window.parameterState = window.parameterState || {
+    permissions: {},
+    cache: {} // OPTIMASI: Inisialisasi cache
+  };
+
+  function formatCurrency(value) {
+    const num = Number(value);
+    if (!isFinite(num) || isNaN(num)) return '0';
+    return new Intl.NumberFormat('id-ID').format(num);
+  }
+
+  function formatProjectName(name) {
+    if (!name) return '-';
+    return String(name).replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  // Fungsi ini akan dipanggil oleh Index.html saat halaman ini dimuat
+  window.initParameterPage = function() {
+    if (typeof showLoading === 'undefined' || typeof hideLoading === 'undefined') {
+        console.error("Fungsi loading global tidak ditemukan. Inisialisasi dibatalkan.");
+        return;
+    }
+      
+    const parameterModal = new bootstrap.Modal(document.getElementById('parameterModal'));
+    const parameterForm = document.getElementById('parameterForm');
+    // Dropdown proyek untuk HargaJual/TujuanPengiriman
+    const projectWrapper = document.getElementById('parameterProjectWrapper');
+    const projectSelect = document.getElementById('parameterProjectSelect');
+
+    function toggleProjectSelectorFor(sheetIdentifier) {
+      const needProject = (sheetIdentifier === 'HargaJual' || sheetIdentifier === 'TujuanPengiriman');
+      if (projectWrapper) projectWrapper.style.display = needProject ? 'block' : 'none';
+    }
+
+    function loadProjectsIfNeeded(sheetIdentifier, currentValue) {
+      if (!(sheetIdentifier === 'HargaJual' || sheetIdentifier === 'TujuanPengiriman')) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        google.script.run
+          .withSuccessHandler(function(projects){
+            if (!projectSelect) { resolve(null); return; }
+            projectSelect.innerHTML = '';
+            const list = Array.isArray(projects) && projects.length ? projects : ['PT_ADP_YOGYAKARTA'];
+            list.forEach(p => {
+              const opt = document.createElement('option');
+              opt.value = p; opt.textContent = p;
+              projectSelect.appendChild(opt);
+            });
+            if (currentValue && list.includes(currentValue)) projectSelect.value = currentValue;
+            resolve(projectSelect.value || list[0]);
+          })
+          .withFailureHandler(function(){ resolve(null); })
+          .sales_listProjects();
+      });
+    }
+    
+    // Fungsi untuk memuat data untuk tab yang aktif
+    function loadContentForTab(tabElement, forceRefresh = false) {
+      if (!tabElement) {
+        console.error("loadContentForTab dipanggil dengan elemen null. Eksekusi dihentikan.");
+        return;
+      }
+
+      const sheetIdentifier = tabElement.dataset.sheet;
+      try { toggleProjectSelectorFor(sheetIdentifier); } catch (e) {}
+      if (typeof sheetIdentifier === 'undefined') {
+          console.error("Sheet identifier tidak terdefinisi pada elemen tab.", tabElement);
+          showAlert('error', 'Kesalahan Internal', 'Gagal memuat data tab: identifier tidak ditemukan.');
+          return;
+      }
+
+      const targetPaneId = tabElement.dataset.bsTarget;
+      const targetPane = document.querySelector(targetPaneId);
+
+      // OPTIMASI: Cek cache terlebih dahulu
+      if (window.parameterState.cache[sheetIdentifier] && !forceRefresh) {
+          console.log(`Memuat data untuk '${sheetIdentifier}' dari cache.`);
+          const response = window.parameterState.cache[sheetIdentifier];
+          window.parameterState.permissions = response.permissions;
+          renderContent(targetPane, sheetIdentifier, response.data);
+          hideLoading(); // Pastikan loader global disembunyikan
+          return;
+      }
+
+      // Jika tidak ada di cache atau dipaksa refresh, ambil dari server
+      console.log(`Mengambil data untuk '${sheetIdentifier}' dari server.`);
+      targetPane.innerHTML = `<div class="d-flex justify-content-center p-5"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>`;
+
+      loadProjectsIfNeeded(sheetIdentifier, (typeof projectSelect !== 'undefined' && projectSelect) ? projectSelect.value : null)
+        .then(function(activeProject){
+          const useProject = (sheetIdentifier === 'HargaJual' || sheetIdentifier === 'TujuanPengiriman')
+            ? (activeProject || ((typeof projectSelect !== 'undefined' && projectSelect) ? projectSelect.value : null))
+            : null;
+
+          if (sheetIdentifier === 'MarginHistory') {
+            google.script.run
+              .withSuccessHandler(function(response) {
+                hideLoading();
+                const normalized = {
+                  data: response && Array.isArray(response.rows) ? response.rows : [],
+                  permissions: response && response.permissions ? response.permissions : { canCreate: false, canEdit: false, canDelete: false }
+                };
+                window.parameterState.cache[sheetIdentifier] = normalized;
+                window.parameterState.permissions = normalized.permissions;
+                renderContent(targetPane, sheetIdentifier, normalized.data);
+              })
+              .withFailureHandler(function(error) {
+                hideLoading();
+                targetPane.innerHTML = `<div class="alert alert-danger">Gagal memuat data: ${error.message}</div>`;
+              })
+              .parameter_getMarginHistory(useProject);
+            return;
+          }
+
+          google.script.run
+            .withSuccessHandler(function(response) {
+              hideLoading();
+              // OPTIMASI: Simpan data ke cache
+              window.parameterState.cache[sheetIdentifier] = response;
+              window.parameterState.permissions = response.permissions;
+              renderContent(targetPane, sheetIdentifier, response.data);
+            })
+            .withFailureHandler(function(error) {
+              hideLoading();
+              targetPane.innerHTML = `<div class="alert alert-danger">Gagal memuat data: ${error.message}</div>`;
+            })
+            .getParameterData(sheetIdentifier, useProject);
+        });
+    }
+
+    // â–¼â–¼â–¼ FUNGSI RENDER KONTEN YANG DIPERBARUI â–¼â–¼â–¼
+    function renderContent(pane, sheetIdentifier, data) {
+      const { canCreate } = window.parameterState.permissions;
+      
+      pane.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="h5 mb-0 text-secondary">Daftar Data</h4>
+          ${canCreate ? `
+          <button class="btn btn-primary btn-sm btn-add-new" data-sheet="${sheetIdentifier}">
+            <i class="bi bi-plus-lg me-2"></i>Tambah Baru
+          </button>` : ''}
+        </div>
+        <div class="row g-4 content-area"></div>
+      `;
+      
+      const contentArea = pane.querySelector('.content-area');
+
+      // --- PERUBAHAN LOGIKA UNTUK KATEGORI BUKU ---
+      if (sheetIdentifier === 'KategoriBuku') {
+          contentArea.innerHTML = `
+              <div class="col-md-6">
+                  <h5 class="mb-3 fw-normal text-dark border-bottom pb-2">Jenis Pengeluaran</h5>
+                  <div class="list-group" id="pengeluaran-list"></div>
+              </div>
+              <div class="col-md-6">
+                  <h5 class="mb-3 fw-normal text-dark border-bottom pb-2">Jenis Pemasukan</h5>
+                  <div class="list-group" id="pemasukan-list"></div>
+              </div>
+          `;
+
+          const pengeluaranList = contentArea.querySelector('#pengeluaran-list');
+          const pemasukanList = contentArea.querySelector('#pemasukan-list');
+          let hasPengeluaran = false;
+          let hasPemasukan = false;
+
+          data.forEach(item => {
+              if (item.Jenis_Pengeluaran) {
+                  const itemElement = createKategoriElement(item, 'pengeluaran');
+                  pengeluaranList.appendChild(itemElement);
+                  hasPengeluaran = true;
+              }
+              if (item.Jenis_Pemasukan) {
+                  const itemElement = createKategoriElement(item, 'pemasukan');
+                  pemasukanList.appendChild(itemElement);
+                  hasPemasukan = true;
+              }
+          });
+
+          if (!hasPengeluaran) {
+              pengeluaranList.innerHTML = '<p class="text-muted fst-italic small mt-2">Belum ada data.</p>';
+          }
+          if (!hasPemasukan) {
+              pemasukanList.innerHTML = '<p class="text-muted fst-italic small mt-2">Belum ada data.</p>';
+          }
+      } else if (sheetIdentifier === 'MarginHistory') {
+        const hasActions = (window.parameterState.permissions.canEdit || window.parameterState.permissions.canDelete);
+        contentArea.innerHTML = '';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'col-12';
+        wrapper.innerHTML = `
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Jenis</th>
+                  <th>Tanggal Efektif</th>
+                  <th class="text-end">Margin (Rp)</th>
+                  ${hasActions ? '<th class="text-end">Aksi</th>' : ''}
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>`;
+        contentArea.appendChild(wrapper);
+        const tbody = wrapper.querySelector('tbody');
+        if (!data.length) {
+          const emptyRow = document.createElement('tr');
+          const emptyCell = document.createElement('td');
+          emptyCell.colSpan = hasActions ? 5 : 4;
+          emptyCell.className = 'text-center text-muted py-4';
+          emptyCell.textContent = 'Belum ada data.';
+          emptyRow.appendChild(emptyCell);
+          tbody.appendChild(emptyRow);
+          return;
+        }
+        data.forEach(item => {
+          const tr = document.createElement('tr');
+          tr.dataset.rowIndex = item.rowIndex || '';
+          tr.dataset.project = item.project || '';
+          tr.dataset.jenis = item.jenis || '';
+          tr.dataset.tanggalEfektif = item.tanggalEfektif || '';
+          tr.dataset.margin = (item.margin != null ? item.margin : '');
+
+          const projectCell = document.createElement('td');
+          projectCell.textContent = formatProjectName(item.project);
+
+          const jenisCell = document.createElement('td');
+          jenisCell.textContent = item.jenis || '-';
+
+          const tanggalCell = document.createElement('td');
+          tanggalCell.textContent = item.tanggalEfektif || '-';
+
+          const marginCell = document.createElement('td');
+          marginCell.className = 'text-end fw-semibold';
+          const marginValue = (typeof item.margin === 'number') ? item.margin : parseFloat(item.margin);
+          marginCell.textContent = isNaN(marginValue) ? '-' : 'Rp ' + formatCurrency(Math.round(marginValue));
+
+          tr.append(projectCell, jenisCell, tanggalCell, marginCell);
+
+          if (hasActions) {
+            const actionCell = document.createElement('td');
+            actionCell.className = 'text-end';
+            let actions = '';
+            if (window.parameterState.permissions.canEdit) {
+              actions += '<button type="button" class="btn btn-sm btn-link text-primary btn-edit"><i class="bi bi-pencil-square"></i></button>';
+            }
+            if (window.parameterState.permissions.canDelete) {
+              actions += '<button type="button" class="btn btn-sm btn-link text-danger btn-delete"><i class="bi bi-trash"></i></button>';
+            }
+            actionCell.innerHTML = actions || '-';
+            tr.appendChild(actionCell);
+          }
+
+          tbody.appendChild(tr);
+        });
+        return;
+      } else {
+        // --- LOGIKA LAMA UNTUK TAB LAINNYA ---
+        if (data.length === 0) {
+          contentArea.innerHTML = `<div class="col-12"><p class="text-center text-muted mt-4">Belum ada data.</p></div>`;
+          return;
+        }
+        data.forEach(item => {
+          const itemElement = createItemElement(sheetIdentifier, item);
+          contentArea.appendChild(itemElement);
+        });
+      }
+    }
+
+    // â–¼â–¼â–¼ FUNGSI BARU UNTUK MEMBUAT ITEM LIST KATEGORI â–¼â–¼â–¼
+    function createKategoriElement(item, type) {
+        const { canEdit, canDelete } = window.parameterState.permissions;
+        const listGroupItem = document.createElement('div');
+        // Gunakan kelas yang sudah ada untuk hover effect
+        listGroupItem.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+        
+        // Simpan data lengkap per baris di dataset untuk kemudahan saat edit
+        listGroupItem.dataset.rowIndex = item.rowIndex;
+        listGroupItem.dataset.pengeluaran = item.Jenis_Pengeluaran || '';
+        listGroupItem.dataset.pemasukan = item.Jenis_Pemasukan || '';
+
+        const value = (type === 'pengeluaran') ? item.Jenis_Pengeluaran : item.Jenis_Pemasukan;
+        
+        const actionButtons = `
+            <div class="tag-actions">
+                ${canEdit ? `<button class="btn btn-sm btn-warning btn-edit" title="Edit"><i class="bi bi-pencil-square"></i></button>` : ''}
+                ${canDelete ? `<button class="btn btn-sm btn-danger btn-delete-tag ms-2" title="Hapus"><i class="bi bi-trash"></i></button>` : ''}
+            </div>
+        `;
+
+        listGroupItem.innerHTML = `
+            <span>${value}</span>
+            ${actionButtons}
+        `;
+        
+        listGroupItem.classList.add('fade-in');
+        return listGroupItem;
+    }
+    
+    // Fungsi untuk membuat elemen HTML (kartu atau tag)
+    function createItemElement(sheetIdentifier, item) {
+        const { canEdit, canDelete } = window.parameterState.permissions;
+        const col = document.createElement('div');
+        col.dataset.rowIndex = item.rowIndex;
+
+        const actionButtons = `
+            <div class="card-actions">
+              ${canEdit ? `<button class="btn btn-sm btn-warning btn-edit" title="Edit"><i class="bi bi-pencil-square"></i></button>` : ''}
+              ${canDelete ? `<button class="btn btn-sm btn-danger btn-delete ms-2" title="Hapus"><i class="bi bi-trash"></i></button>` : ''}
+            </div>
+        `;
+
+        if (sheetIdentifier === 'TujuanPengiriman') {
+            col.className = 'col-auto';
+            const tagActionButtons = `
+              <div class="tag-actions ms-2">
+                ${canEdit ? `<button class="btn btn-sm btn-warning btn-edit" title="Edit"><i class="bi bi-pencil-square"></i></button>` : ''}
+                ${canDelete ? `<button class="btn btn-sm btn-danger btn-delete-tag ms-2" title="Hapus"><i class="bi bi-trash"></i></button>` : ''}
+              </div>
+            `;
+            col.innerHTML = `
+                <div class="tag-item bg-light border rounded-pill px-3 py-2 d-flex align-items-center">
+                    <span>${item.TUJUANPENGIRIMAN}</span>
+                    ${tagActionButtons}
+                </div>
+            `;
+        } else if (sheetIdentifier === 'MelPembelian') {
+            col.className = 'col-12 col-md-6 col-lg-4';
+            col.innerHTML = `
+                <div class="card parameter-card shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="card-item-name">${item.Aitem}</div>
+                            <div class="card-item-price-multi" data-harga-cdd="${item.HargaCDD}">CDD: Rp ${formatCurrency(item.HargaCDD)}</div>
+                            <div class="card-item-price-multi" data-harga-dump="${item.HargaDump}">Dump: Rp ${formatCurrency(item.HargaDump)}</div>
+                        </div>
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+        } else if (sheetIdentifier === 'MelPenjualan') { 
+            col.className = 'col-12 col-md-6 col-lg-4';
+            col.innerHTML = `
+                <div class="card parameter-card shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="card-item-name">${item.Aitem}</div>
+                            <div class="card-item-price-multi" data-quester="${item.Quester}">Quester: Rp ${formatCurrency(item.Quester)}</div>
+                            <div class="card-item-price-multi" data-tronton="${item.Tronton}">Tronton: Rp ${formatCurrency(item.Tronton)}</div>
+                        </div>
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+        } else if (sheetIdentifier === 'HargaDO') {
+            col.className = 'col-12 col-md-6 col-lg-4';
+            const hargaDoRaw = parseFloat(item.HargaDO) || parseFloat(item.Harga) || 0;
+            const ongkosRaw = parseFloat(item.HargaOngkosGendong) || 0;
+            const restanRaw = (item.Restan != null && item.Restan !== '') ? item.Restan : '-';
+            col.innerHTML = `
+                <div class="card parameter-card shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="card-item-name">${item.Jenis_Pasir || item.JenisPasir || item.Aitem}</div>
+                            <div class="card-item-price-multi" data-supplier="${item.Supplier || ''}">Supplier: ${item.Supplier || '-'}</div>
+                            <div class="card-item-price-multi" data-harga-do="${hargaDoRaw}">Harga DO: Rp ${formatCurrency(hargaDoRaw)}</div>
+                            <div class="card-item-price-multi" data-ongkos="${ongkosRaw}">Ongkos: Rp ${formatCurrency(ongkosRaw)}</div>
+                            <div class="card-item-price-multi" data-restan="${restanRaw}">Restan: ${restanRaw}</div>
+                        </div>
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+        } else { // Ini hanya akan berjalan untuk Harga Jual & Harga Beli
+            col.className = 'col-12 col-md-6 col-lg-4';
+            const restanLine = (sheetIdentifier === 'HargaBeli' || sheetIdentifier === 'HargaJual') ? `<div class="card-item-price-multi text-muted">Restan: ${(item.Restan ?? 0)}</div>` : '';
+            const hasMargin = (sheetIdentifier === 'HargaJual') && item.Margin !== undefined && item.Margin !== null && item.Margin !== '';
+            const marginValue = hasMargin ? Math.round(Number(item.Margin)) || 0 : 0;
+            const marginLine = (sheetIdentifier === 'HargaJual') ? `<div class="card-item-price-multi text-muted">Margin: ${hasMargin ? 'Rp ' + formatCurrency(marginValue) : '-'}</div>` : '';
+            col.innerHTML = `
+                <div class="card parameter-card shadow-sm h-100">
+                    <div class="card-body d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="card-item-name">${item.Aitem}</div>
+                            <div class="card-item-price">Rp ${formatCurrency(item.Harga)}</div>
+                            ${restanLine}
+                            ${marginLine}
+                        </div>
+                        ${actionButtons}
+                    </div>
+                </div>
+            `;
+            if (sheetIdentifier === 'HargaBeli' || sheetIdentifier === 'HargaJual') {
+                try { col.dataset.restan = (item.Restan != null && item.Restan !== '') ? item.Restan : ''; } catch (e) {}
+            }
+            if (sheetIdentifier === 'HargaJual') {
+                try { col.dataset.margin = hasMargin ? marginValue.toString() : ''; col.dataset.originalAitem = item.Aitem || ''; } catch (e) {}
+            }
+        }
+        col.classList.add('fade-in');
+        return col;
+    }
+
+    // Fungsi untuk menyiapkan dan membuka modal
+    function openModal(mode, sheetIdentifier, data = {}) {
+        const modalLabel = document.getElementById('parameterModalLabel');
+        const aitemInput = document.getElementById('aitemInput');
+        const hargaInput = document.getElementById('hargaInput');
+        const restanInput = document.getElementById('restanInput');
+        const marginInput = document.getElementById('marginInput');
+        const questerInput = document.getElementById('questerInput');
+        const trontonInput = document.getElementById('trontonInput');
+        const hargaCddInput = document.getElementById('hargaCddInput');
+        const hargaDumpInput = document.getElementById('hargaDumpInput');
+        const tujuanInput = document.getElementById('tujuanInput');
+        const jenisPengeluaranInput = document.getElementById('jenisPengeluaranInput');
+        const jenisPemasukanInput = document.getElementById('jenisPemasukanInput');
+        const originalAitemInput = document.getElementById('originalAitemInput');
+        const marginProjectInput = document.getElementById('marginProjectInput');
+        const marginJenisInput = document.getElementById('marginJenisInput');
+        const marginDateInput = document.getElementById('marginDateInput');
+
+        // Label elements for dynamic renaming
+        const lblAitem = document.querySelector('label[for="aitemInput"]');
+        const lblHarga = document.querySelector('label[for="hargaInput"]');
+        const lblTujuan = document.querySelector('label[for="tujuanInput"]');
+        const lblHargaDump = document.querySelector('label[for="hargaDumpInput"]');
+        const lblMargin = document.querySelector('label[for="marginInput"]');
+
+        document.getElementById('editRowIndex').value = (mode === 'edit') ? data.rowIndex : '';
+        document.getElementById('activeSheetIdentifier').value = sheetIdentifier;
+        originalAitemInput.value = (mode === 'edit') ? (data.AitemOriginal || data.Aitem || '') : '';
+        
+        modalLabel.textContent = (mode === 'edit') ? 'Edit Data' : 'Tambah Data Baru';
+
+        // Sembunyikan semua grup form dan hapus atribut 'required'
+        [aitemInput, hargaInput, restanInput, marginInput, questerInput, trontonInput, hargaCddInput, hargaDumpInput, tujuanInput, jenisPengeluaranInput, jenisPemasukanInput, marginProjectInput, marginJenisInput, marginDateInput].forEach(el => {
+            el.parentElement.style.display = 'none';
+            el.required = false;
+        });
+        marginInput.value = '';
+        marginProjectInput.value = '';
+        marginJenisInput.value = '';
+        marginDateInput.value = '';
+
+        // Set default labels first
+        if (lblAitem) lblAitem.textContent = 'Nama Aitem';
+        if (lblHarga) lblHarga.textContent = 'Harga';
+        if (lblTujuan) lblTujuan.textContent = 'Tujuan Pengiriman';
+        if (lblHargaDump) lblHargaDump.textContent = 'Harga Dump';
+        if (lblMargin) lblMargin.textContent = 'Margin Profit (Rp)';
+
+        // Tampilkan grup form yang sesuai dan tambahkan 'required'
+        if (sheetIdentifier === 'TujuanPengiriman') {
+            tujuanInput.parentElement.style.display = 'block';
+            tujuanInput.required = true;
+        } else if (sheetIdentifier === 'HargaDO') {
+            // Map field untuk Harga DO: Aitem=Jenis Pasir, Tujuan=Supplier, Harga=Harga DO, HargaDump=Ongkos Gendong, Restan
+            aitemInput.parentElement.style.display = 'block';
+            tujuanInput.parentElement.style.display = 'block';
+            hargaInput.parentElement.style.display = 'block';
+            hargaDumpInput.parentElement.style.display = 'block';
+            restanInput.parentElement.style.display = 'block';
+            aitemInput.required = true;
+            tujuanInput.required = true;
+            hargaInput.required = true;
+            hargaDumpInput.required = true;
+            // Rename labels for Harga DO context
+            if (lblAitem) lblAitem.textContent = 'Jenis Pasir';
+            if (lblHarga) lblHarga.textContent = 'Harga DO';
+            if (lblTujuan) lblTujuan.textContent = 'Supplier';
+            if (lblHargaDump) lblHargaDump.textContent = 'Ongkos Gendong';
+        } else if (sheetIdentifier === 'MelPembelian') {
+            aitemInput.parentElement.style.display = 'block';
+            hargaCddInput.parentElement.style.display = 'block';
+            hargaDumpInput.parentElement.style.display = 'block';
+            aitemInput.required = true;
+            hargaCddInput.required = true;
+            hargaDumpInput.required = true;
+        } else if (sheetIdentifier === 'MelPenjualan') {
+            aitemInput.parentElement.style.display = 'block';
+            questerInput.parentElement.style.display = 'block';
+            trontonInput.parentElement.style.display = 'block';
+            aitemInput.required = true;
+            questerInput.required = true;
+            trontonInput.required = true;
+        } else if (sheetIdentifier === 'MarginHistory') {
+            marginProjectInput.parentElement.style.display = 'block';
+            marginJenisInput.parentElement.style.display = 'block';
+            marginDateInput.parentElement.style.display = 'block';
+            marginInput.parentElement.style.display = 'block';
+            marginProjectInput.required = true;
+            marginJenisInput.required = true;
+            marginDateInput.required = true;
+            marginInput.required = true;
+            if (lblMargin) lblMargin.textContent = 'Margin (Rp)';
+        } else if (sheetIdentifier === 'KategoriBuku') {
+            jenisPengeluaranInput.parentElement.style.display = 'block';
+            jenisPemasukanInput.parentElement.style.display = 'block';
+        } else {
+            aitemInput.parentElement.style.display = 'block';
+            hargaInput.parentElement.style.display = 'block';
+            if (sheetIdentifier === 'HargaBeli' || sheetIdentifier === 'HargaJual') {
+                restanInput.parentElement.style.display = 'block';
+                if (sheetIdentifier === 'HargaJual') {
+                    marginInput.parentElement.style.display = 'block';
+                }
+            }
+            aitemInput.required = true;
+            hargaInput.required = true;
+            if (sheetIdentifier === 'HargaBeli' || sheetIdentifier === 'HargaJual') {
+                restanInput.required = false; // optional, bisa dikosongkan = 0
+            }
+        }
+
+        if (mode === 'edit') {
+            if (sheetIdentifier === 'TujuanPengiriman') {
+                tujuanInput.value = data.TUJUANPENGIRIMAN || '';
+            } else if (sheetIdentifier === 'MelPembelian') {
+                aitemInput.value = data.Aitem || '';
+                hargaCddInput.value = data.HargaCDD || '';
+                hargaDumpInput.value = data.HargaDump || '';
+                formatNumberInput(hargaCddInput);
+                formatNumberInput(hargaDumpInput);
+            } else if (sheetIdentifier === 'MelPenjualan') { 
+                aitemInput.value = data.Aitem || '';
+                questerInput.value = data.Quester || '';
+                trontonInput.value = data.Tronton || '';
+                formatNumberInput(questerInput);
+                formatNumberInput(trontonInput);
+            } else if (sheetIdentifier === 'MarginHistory') {
+                marginProjectInput.value = data.project || '';
+                marginJenisInput.value = data.jenis || '';
+                marginDateInput.value = data.tanggalEfektif || '';
+                marginInput.value = data.margin != null ? data.margin : '';
+                formatNumberInput(marginInput);
+            } else if (sheetIdentifier === 'KategoriBuku') {
+                jenisPengeluaranInput.value = data.Jenis_Pengeluaran || '';
+                jenisPemasukanInput.value = data.Jenis_Pemasukan || '';
+            } else {
+                aitemInput.value = data.Aitem || '';
+                hargaInput.value = data.Harga || '';
+                formatNumberInput(hargaInput);
+                if (sheetIdentifier === 'HargaJual') {
+                    marginInput.value = data.Margin || '';
+                    formatNumberInput(marginInput);
+                } else {
+                    marginInput.value = '';
+                }
+                if (sheetIdentifier === 'HargaBeli' || sheetIdentifier === 'HargaJual') {
+                    restanInput.value = (data.Restan != null && data.Restan !== '') ? String(data.Restan).replace('.', ',') : '';
+                } else if (sheetIdentifier === 'HargaDO') {
+                    // data fields prepared by createItemElement for HargaDO
+                    tujuanInput.value = data.Supplier || '';
+                    hargaDumpInput.value = data.HargaOngkosGendong || '';
+                    formatNumberInput(hargaDumpInput);
+                    restanInput.value = (data.Restan != null && data.Restan !== '') ? String(data.Restan).replace('.', ',') : '';
+                }
+            }
+        } else {
+            parameterForm.reset();
+            restanInput.value = '';
+        }
+        if (sheetIdentifier === 'MarginHistory' && mode !== 'edit') {
+            marginProjectInput.value = (data && data.project) ? data.project : '';
+        }
+
+        parameterModal.show();
+    }
+
+    // Event handler untuk form submission
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        
+        if (!parameterForm.checkValidity()) {
+            parameterForm.classList.add('was-validated');
+            return;
+        }
+        parameterForm.classList.remove('was-validated');
+
+        showLoading();
+
+        const rowIndex = document.getElementById('editRowIndex').value;
+        const sheetIdentifier = document.getElementById('activeSheetIdentifier').value;
+        const isEdit = rowIndex !== '';
+        
+        let dataObject = {};
+        const aitemValue = document.getElementById('aitemInput').value;
+        const hargaValue = document.getElementById('hargaInput').value.replace(/\./g, '');
+        const restanValueRaw = (document.getElementById('restanInput').value || '').trim();
+        const marginValueRaw = (document.getElementById('marginInput').value || '').replace(/[^0-9]/g, '');
+        const originalAitemValue = (document.getElementById('originalAitemInput').value || '').trim();
+        const questerValue = document.getElementById('questerInput').value.replace(/\./g, '');
+        const trontonValue = document.getElementById('trontonInput').value.replace(/\./g, '');
+        const hargaCddValue = document.getElementById('hargaCddInput').value.replace(/\./g, '');
+        const hargaDumpValue = document.getElementById('hargaDumpInput').value.replace(/\./g, '');
+        const tujuanValue = document.getElementById('tujuanInput').value;
+        const jenisPengeluaranValue = document.getElementById('jenisPengeluaranInput').value;
+        const jenisPemasukanValue = document.getElementById('jenisPemasukanInput').value;
+        const marginProjectValue = document.getElementById('marginProjectInput').value;
+        const marginJenisValue = document.getElementById('marginJenisInput').value;
+        const marginDateValue = document.getElementById('marginDateInput').value;
+
+        if (sheetIdentifier === 'MarginHistory') {
+            const projectValue = marginProjectValue.trim();
+            const jenisValue = marginJenisValue.trim();
+            const tanggalValue = marginDateValue;
+            const marginDigits = marginValueRaw.trim();
+            const payload = {
+                project: projectValue,
+                jenis: jenisValue,
+                tanggalEfektif: tanggalValue,
+                margin: marginDigits ? parseInt(marginDigits, 10) : null
+            };
+            const serverFunction = isEdit ? 'parameter_updateMarginHistory' : 'parameter_addMarginHistory';
+            const params = isEdit ? [rowIndex, payload] : [payload];
+            google.script.run
+                .withSuccessHandler(function(response) {
+                    parameterModal.hide();
+                    const activeTab = document.querySelector('#parameterTab button.nav-link.active');
+                    if (activeTab) {
+                        loadContentForTab(activeTab, true);
+                    } else {
+                        hideLoading();
+                    }
+                })
+                .withFailureHandler(function(err) {
+                    hideLoading();
+                    showAlert('error', 'Gagal', err.message);
+                })
+                [serverFunction](...params);
+            return;
+        }
+
+        if (sheetIdentifier === 'TujuanPengiriman') {
+            dataObject = { TUJUANPENGIRIMAN: tujuanValue.toUpperCase() };
+        } else if (sheetIdentifier === 'HargaDO') {
+            const restanNum = parseFloat(restanValueRaw.replace(',', '.'));
+            dataObject = {
+                // Dukungan dua variasi header: 'Jenis_Pasir' (underscore) dan 'JenisPasir' (spasi)
+                Jenis_Pasir: aitemValue.toUpperCase(),
+                JenisPasir: aitemValue.toUpperCase(),
+                Supplier: tujuanValue,
+                HargaDO: hargaValue,
+                HargaOngkosGendong: hargaDumpValue,
+            };
+            if (!isNaN(restanNum)) dataObject.Restan = restanNum;
+        } else if (sheetIdentifier === 'MelPembelian') {
+            dataObject = { 
+                Aitem: aitemValue,
+                HargaCDD: hargaCddValue,
+                HargaDump: hargaDumpValue
+            };
+        } else if (sheetIdentifier === 'MelPenjualan') {
+            dataObject = { 
+                Aitem: aitemValue,
+                Quester: questerValue,
+                Tronton: trontonValue
+            };
+        } else if (sheetIdentifier === 'KategoriBuku') {
+            dataObject = { 
+                Jenis_Pengeluaran: jenisPengeluaranValue,
+                Jenis_Pemasukan: jenisPemasukanValue
+            };
+        } else { 
+            dataObject = { 
+                Aitem: aitemValue.toUpperCase(),
+                Harga: hargaValue 
+            };
+            if (sheetIdentifier === 'HargaBeli' || sheetIdentifier === 'HargaJual') {
+                // Simpan Restan sebagai angka desimal (ganti koma jadi titik)
+                const restanNum = parseFloat(restanValueRaw.replace(',', '.'));
+                if (!isNaN(restanNum)) {
+                    dataObject.Restan = restanNum;
+                } else if (restanValueRaw) {
+                    dataObject.Restan = restanValueRaw; // fallback: simpan apa adanya
+                }
+                if (sheetIdentifier === 'HargaJual') {
+                    if (marginValueRaw.trim() !== '') {
+                        const marginNum = parseInt(marginValueRaw, 10);
+                        if (!isNaN(marginNum)) {
+                            dataObject.Margin = marginNum;
+                        }
+                    } else {
+                        dataObject.Margin = '';
+                    }
+                    if (isEdit && originalAitemValue) {
+                        dataObject._originalAitem = originalAitemValue.toUpperCase();
+                    }
+                }
+            }
+        }
+
+        const serverFunction = isEdit ? 'updateParameterData' : 'addParameterData';
+
+        const activeProject = (sheetIdentifier === 'HargaJual' || sheetIdentifier === 'TujuanPengiriman')
+          ? (projectSelect && projectSelect.value ? projectSelect.value : 'PT_ADP_YOGYAKARTA')
+          : undefined;
+        const params = isEdit ? [sheetIdentifier, rowIndex, dataObject, activeProject] : [sheetIdentifier, dataObject, activeProject];
+        google.script.run
+            .withSuccessHandler(function(response) {
+                parameterModal.hide();
+                
+                const activeTab = document.querySelector('#parameterTab button.nav-link.active');
+                if (activeTab) {
+                    loadContentForTab(activeTab, true); // true = forceRefresh
+                } else {
+                    hideLoading();
+                }
+            })
+            .withFailureHandler(function(err) {
+                hideLoading();
+                showAlert('error', 'Gagal', err.message);
+            })
+            [serverFunction](...params);
+    }
+
+    // â–¼â–¼â–¼ FUNGSI KLIK KONTEN YANG DIPERBARUI â–¼â–¼â–¼
+    function handleContentClick(e) {
+      const btnAddNew = e.target.closest('.btn-add-new');
+      const btnEdit = e.target.closest('.btn-edit');
+      const btnDelete = e.target.closest('.btn-delete, .btn-delete-tag');
+      const activeTab = document.querySelector('#parameterTab button.nav-link.active');
+      if (!activeTab) return;
+      const sheetIdentifier = activeTab.dataset.sheet;
+
+      if (btnAddNew) {
+        if (sheetIdentifier === 'MarginHistory') {
+          const defaultProject = projectSelect && projectSelect.value ? projectSelect.value : '';
+          openModal('add', sheetIdentifier, { project: defaultProject });
+        } else {
+          openModal('add', sheetIdentifier);
+        }
+      }
+      
+      if (btnEdit) {
+        const itemElement = e.target.closest('[data-row-index]');
+        const rowIndex = itemElement.dataset.rowIndex;
+        let data;
+
+        if (sheetIdentifier === 'MarginHistory') {
+            data = {
+                rowIndex: rowIndex,
+                project: itemElement.dataset.project || '',
+                jenis: itemElement.dataset.jenis || '',
+                tanggalEfektif: itemElement.dataset.tanggalEfektif || '',
+                margin: itemElement.dataset.margin || ''
+            };
+            openModal('edit', sheetIdentifier, data);
+            return;
+        }
+
+        // --- PERUBAHAN LOGIKA UNTUK MENGAMBIL DATA EDIT ---
+        if (sheetIdentifier === 'KategoriBuku') {
+            data = {
+                rowIndex: rowIndex,
+                Jenis_Pengeluaran: itemElement.dataset.pengeluaran,
+                Jenis_Pemasukan: itemElement.dataset.pemasukan
+            };
+        } else if (sheetIdentifier === 'TujuanPengiriman') {
+            data = {
+                rowIndex: rowIndex,
+                TUJUANPENGIRIMAN: itemElement.querySelector('.tag-item span').textContent.trim()
+            };
+        } else if (sheetIdentifier === 'MelPembelian') {
+            data = {
+                rowIndex: rowIndex,
+                Aitem: itemElement.querySelector('.card-item-name').textContent,
+                HargaCDD: itemElement.querySelector('[data-harga-cdd]').dataset.hargaCdd,
+                HargaDump: itemElement.querySelector('[data-harga-dump]').dataset.hargaDump
+            };
+        } else if (sheetIdentifier === 'MelPenjualan') {
+            data = {
+                rowIndex: rowIndex,
+                Aitem: itemElement.querySelector('.card-item-name').textContent,
+                Quester: itemElement.querySelector('[data-quester]').dataset.quester,
+                Tronton: itemElement.querySelector('[data-tronton]').dataset.tronton
+            };
+        } else if (sheetIdentifier === 'HargaDO') {
+            const itemName = itemElement.querySelector('.card-item-name').textContent;
+            const supplier = itemElement.querySelector('[data-supplier]')?.dataset?.supplier || '';
+            const hargaDO = itemElement.querySelector('[data-harga-do]')?.dataset?.hargaDo || '';
+            const ongkos = itemElement.querySelector('[data-ongkos]')?.dataset?.ongkos || '';
+            const restan = itemElement.querySelector('[data-restan]')?.dataset?.restan || '';
+            data = {
+                rowIndex: rowIndex,
+                Aitem: itemName,
+                Supplier: supplier,
+                Harga: hargaDO,
+                HargaOngkosGendong: ongkos,
+                Restan: restan
+            };
+        } else {
+            const itemName = itemElement.querySelector('.card-item-name').textContent;
+            data = {
+                rowIndex: rowIndex,
+                Aitem: itemName,
+                Harga: itemElement.querySelector('.card-item-price').textContent.replace(/[^0-9.]/g, '')
+            };
+            if (sheetIdentifier === 'HargaBeli' || sheetIdentifier === 'HargaJual') {
+                data.Restan = itemElement.dataset.restan || '';
+            }
+            if (sheetIdentifier === 'HargaJual') {
+                data.Margin = itemElement.dataset.margin || '';
+                data.AitemOriginal = itemElement.dataset.originalAitem || itemName;
+            }
+        }
+        openModal('edit', sheetIdentifier, data);
+      }
+
+      if (btnDelete) {
+        const itemElement = e.target.closest('[data-row-index]');
+        const rowIndex = itemElement.dataset.rowIndex;
+
+        if (sheetIdentifier === 'MarginHistory') {
+          showConfirm('Hapus Data', 'Apakah Anda yakin ingin menghapus entri margin history ini?', 'Ya, Hapus', function() {
+            showLoading();
+            google.script.run
+              .withSuccessHandler(function() {
+                loadContentForTab(activeTab, true);
+              })
+              .withFailureHandler(function(err) {
+                hideLoading();
+                showAlert('error', 'Gagal', err.message);
+              })
+              .parameter_deleteMarginHistory(rowIndex);
+          });
+          return;
+        }
+
+        showConfirm('Hapus Data', 'Apakah Anda yakin ingin menghapus baris data ini? Menghapus satu jenis akan menghapus keduanya (pemasukan & pengeluaran) pada baris yang sama.', 'Ya, Hapus', function() {
+          showLoading();
+          google.script.run
+            .withSuccessHandler(function() {
+              loadContentForTab(activeTab, true); // true = forceRefresh
+            })
+            .withFailureHandler(function(err) {
+              hideLoading();
+              showAlert('error', 'Gagal', err.message);
+            })
+            .deleteParameterData(sheetIdentifier, rowIndex, (sheetIdentifier === 'HargaJual' || sheetIdentifier === 'TujuanPengiriman') ? (projectSelect && projectSelect.value ? projectSelect.value : 'PT_ADP_YOGYAKARTA') : undefined);
+        });
+      }
+    }
+
+    // --- Inisialisasi dan Event Listeners ---
+    
+    function formatNumberInput(inputElement) {
+        if (!inputElement || !inputElement.value) return;
+        let value = inputElement.value.replace(/[^0-9]/g, '');
+        if (value) {
+            inputElement.value = parseInt(value, 10).toLocaleString('id-ID');
+        } else {
+            inputElement.value = '';
+        }
+    }
+
+    const priceInputs = [
+        document.getElementById('hargaInput'),
+        document.getElementById('marginInput'),
+        document.getElementById('questerInput'),
+        document.getElementById('trontonInput'),
+        document.getElementById('hargaCddInput'),
+        document.getElementById('hargaDumpInput')
+    ];
+    priceInputs.forEach(input => {
+        if(input) {
+            input.addEventListener('input', () => {
+                input.value = input.value.replace(/[^0-9]/g, '');
+            });
+            input.addEventListener('blur', () => formatNumberInput(input));
+        }
+    });
+
+    document.getElementById('aitemInput').addEventListener('input', function() {
+        const sheetIdentifier = document.getElementById('activeSheetIdentifier').value;
+        if (sheetIdentifier !== 'MelPenjualan' && sheetIdentifier !== 'MelPembelian' && sheetIdentifier !== 'KategoriBuku') {
+            this.value = this.value.toUpperCase();
+        }
+    });
+    const marginJenisInputEl = document.getElementById('marginJenisInput');
+    if (marginJenisInputEl) {
+        marginJenisInputEl.addEventListener('input', function() {
+            const sheetIdentifier = document.getElementById('activeSheetIdentifier').value;
+            if (sheetIdentifier === 'MarginHistory') {
+                this.value = this.value.toUpperCase();
+            }
+        });
+    }
+
+    parameterForm.addEventListener('submit', handleFormSubmit);
+    // Re-load saat ganti proyek
+    if (typeof projectSelect !== 'undefined' && projectSelect) {
+      projectSelect.addEventListener('change', () => {
+        const activeTab = document.querySelector('#parameterTab button.nav-link.active');
+        if (activeTab) loadContentForTab(activeTab, true);
+      });
+    }
+    document.getElementById('parameterTabContent').addEventListener('click', handleContentClick);
+    const tabs = document.querySelectorAll('#parameterTab button[data-bs-toggle="tab"]');
+    tabs.forEach(tab => {
+      tab.addEventListener('shown.bs.tab', function(event) {
+        loadContentForTab(event.target);
+      });
+    });
+
+    loadContentForTab(document.querySelector('#parameterTab button.nav-link.active'));
+  }
+</script>

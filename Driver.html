@@ -1,0 +1,1080 @@
+<!-- Konten Utama Halaman Driver -->
+<div class="header-container d-flex justify-content-between align-items-center mb-3">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Manajemen Data Truk & Driver</h1>
+    <p class="mb-0 text-muted">Monitor dan kelola data untuk driver ADP dan driver bongkar.</p>
+  </div>
+</div>
+<hr class="my-3" />
+
+<style>
+    /* Menjadikan input teks selalu kapital secara visual */
+  #adpNamaDriver, #adpNoPolisi, #bongkarNamaDriver, #bongkarNoPolisi, #projNamaDriver, #projNoPolisi {
+    text-transform: uppercase;
+  }
+
+</style>
+
+<!-- Navigasi Tab -->
+<ul class="nav nav-tabs" id="driverTab" role="tablist">
+  <li class="nav-item d-none" role="presentation">
+    <button class="nav-link" id="adp-tab" data-bs-toggle="tab" data-bs-target="#adp-content" type="button" role="tab" aria-controls="adp-content" aria-selected="false">Driver ADP</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="bongkar-tab" data-bs-toggle="tab" data-bs-target="#bongkar-content" type="button" role="tab" aria-controls="bongkar-content" aria-selected="false">Driver Bongkar</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="project-tab" data-bs-toggle="tab" data-bs-target="#project-content" type="button" role="tab" aria-controls="project-content" aria-selected="true">Driver Proyek</button>
+  </li>
+</ul>
+
+<!-- Konten Tab -->
+<div class="tab-content mt-3" id="driverTabContent">
+  <!-- Tab Driver ADP -->
+  <div class="tab-pane fade d-none" id="adp-content" role="tabpanel" aria-labelledby="adp-tab">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-end mb-3">
+          <!-- Tombol Tambah Driver ADP - Visibilitas dikontrol oleh izin -->
+          <button type="button" class="btn btn-primary btn-sm" id="addAdpBtn">
+            <i class="bi bi-plus-circle me-2"></i>Tambah Driver ADP
+          </button>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-5">
+            <input type="text" class="form-control form-control-sm" id="searchAdp" placeholder="Cari berdasarkan nama atau nopol...">
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" id="sortAdpColumn">
+              <option value="">Urutkan Berdasarkan...</option>
+              <option value="0">Nama Driver</option>
+              <option value="1">No Polisi</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select class="form-select form-select-sm" id="sortAdpOrder">
+              <option value="asc">A-Z</option>
+              <option value="desc">Z-A</option>
+            </select>
+          </div>
+           <div class="col-md-2">
+            <button class="btn btn-outline-secondary btn-sm w-100" type="button" id="clearAdpSearch">Clear</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-striped" id="adpTable">
+            <thead>
+              <tr><th>No</th><th>Nama Driver</th><th>No Polisi</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="adpTableBody"></tbody>
+          </table>
+        </div>
+        <!-- Pagination untuk Driver ADP -->
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div>
+            <label for="adpRowsPerPageSelect" class="form-label me-2">Baris :</label>
+            <select id="adpRowsPerPageSelect" class="form-select form-select-sm d-inline-block w-auto pe-4">
+              <option value="25">25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </div>
+          <div id="adpPageInfo"></div>
+          <div>
+            <button class="btn btn-secondary btn-sm" id="adpPrevPageBtn">Prev</button>
+            <button class="btn btn-secondary btn-sm ms-1" id="adpNextPageBtn">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Driver Bongkar -->
+  <div class="tab-pane fade" id="bongkar-content" role="tabpanel" aria-labelledby="bongkar-tab">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-end mb-3">
+          <!-- Tombol Tambah Driver Bongkar - Visibilitas dikontrol oleh izin -->
+          <button type="button" class="btn btn-primary btn-sm" id="addBongkarBtn">
+            <i class="bi bi-plus-circle me-2"></i>Tambah Driver Bongkar
+          </button>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-5">
+            <input type="text" class="form-control form-control-sm" id="searchBongkar" placeholder="Cari berdasarkan nama, nopol, atau jenis truk...">
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" id="sortBongkarColumn">
+              <option value="">Urutkan Berdasarkan...</option>
+              <option value="0">Nama Driver</option>
+              <option value="1">No Polisi</option>
+              <option value="2">Jenis Truck</option>
+              <option value="6">Volume</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select class="form-select form-select-sm" id="sortBongkarOrder">
+              <option value="asc">A-Z / Kecil-Besar</option>
+              <option value="desc">Z-A / Besar-Kecil</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-outline-secondary btn-sm w-100" type="button" id="clearBongkarSearch">Clear</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-striped" id="bongkarTable">
+            <thead>
+              <tr><th>No</th><th>Nama</th><th>No Polisi</th><th>Jenis Truk</th><th>P</th><th>L</th><th>T</th><th>Volume</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="bongkarTableBody"></tbody>
+          </table>
+        </div>
+        <!-- Pagination untuk Driver Bongkar -->
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div>
+            <label for="bongkarRowsPerPageSelect" class="form-label me-2">Baris :</label>
+            <select id="bongkarRowsPerPageSelect" class="form-select form-select-sm d-inline-block w-auto pe-4">
+              <option value="25">25</option><option value="50">50</option><option value="100">100</option>
+            </select>
+          </div>
+          <div id="bongkarPageInfo"></div>
+          <div>
+            <button class="btn btn-secondary btn-sm" id="bongkarPrevPageBtn">Prev</button>
+            <button class="btn btn-secondary btn-sm ms-1" id="bongkarNextPageBtn">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Tab Driver Proyek (Dinamis per Proyek) -->
+  <div class="tab-pane fade show active" id="project-content" role="tabpanel" aria-labelledby="project-tab">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="row mb-3 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label" for="projSelect">Pilih Proyek</label>
+            <select id="projSelect" class="form-select form-select-sm"></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="projSearch">Cari</label>
+            <input type="text" id="projSearch" class="form-control form-control-sm" placeholder="Cari berdasarkan nama atau nopol...">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label" for="projRows">Baris</label>
+            <select id="projRows" class="form-select form-select-sm"><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
+          </div>
+          <div class="col-md-2 text-end">
+            <button type="button" class="btn btn-primary btn-sm w-100" id="addProjBtn">
+              <i class="bi bi-plus-circle me-2"></i>Tambah
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-striped" id="projTable">
+            <thead>
+              <tr><th>No</th><th>Nama Driver</th><th>No Polisi</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="projTableBody"></tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <div id="projPageInfo"></div>
+          <div>
+            <button class="btn btn-secondary btn-sm" id="projPrev">Prev</button>
+            <button class="btn btn-secondary btn-sm ms-1" id="projNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Driver ADP -->
+<div class="modal fade" id="adpModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="adpModalLabel">Data Driver ADP</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="adpForm">
+          <input type="hidden" id="adpRowIndex">
+          <div class="mb-3"><label for="adpNamaDriver" class="form-label">Nama Driver</label><input type="text" class="form-control" id="adpNamaDriver" required></div>
+          <div class="mb-3"><label for="adpNoPolisi" class="form-label">No Polisi</label><input type="text" class="form-control" id="adpNoPolisi" required></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary" id="saveAdpBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Driver Bongkar -->
+<div class="modal fade" id="bongkarModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="bongkarModalLabel">Data Driver Bongkar</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="bongkarForm">
+          <input type="hidden" id="bongkarRowIndex">
+          <div class="mb-3"><label for="bongkarNamaDriver" class="form-label">Nama Driver</label><input type="text" class="form-control" id="bongkarNamaDriver" required></div>
+          <div class="mb-3"><label for="bongkarNoPolisi" class="form-label">No Polisi</label><input type="text" class="form-control" id="bongkarNoPolisi" required></div>
+          <div class="mb-3"><label for="bongkarJenisTruck" class="form-label">Jenis Truk</label><select class="form-select" id="bongkarJenisTruck" required><option value="">Pilih Jenis...</option><option value="TRUK DUMP">TRUK DUMP</option><option value="TRUK CDD">TRUK CDD</option></select></div>
+          <div class="row">
+            <div class="col-md-4 mb-3"><label for="bongkarP" class="form-label">P (cm)</label><input type="text" class="form-control dimension-input" id="bongkarP" required></div>
+            <div class="col-md-4 mb-3"><label for="bongkarL" class="form-label">L (cm)</label><input type="text" class="form-control dimension-input" id="bongkarL" required></div>
+            <div class="col-md-4 mb-3"><label for="bongkarT" class="form-label">T (cm)</label><input type="text" class="form-control dimension-input" id="bongkarT" required></div>
+          </div>
+          <div class="mb-3"><label for="bongkarVolume" class="form-label">Volume (m³)</label><input type="text" class="form-control bg-light" id="bongkarVolume" readonly></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary" id="saveBongkarBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Driver Proyek -->
+<div class="modal fade" id="projModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="projModalLabel">Data Driver Proyek</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="projForm">
+          <input type="hidden" id="projRowIndex">
+          <div class="mb-3"><label for="projNamaDriver" class="form-label">Nama Driver</label><input type="text" class="form-control" id="projNamaDriver" required></div>
+          <div class="mb-3"><label for="projNoPolisi" class="form-label">No Polisi</label><input type="text" class="form-control" id="projNoPolisi" required></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary" id="saveProjBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<!-- Skrip spesifik halaman Driver -->
+<script>
+  // =================================================================
+  // MANAJEMEN DATA DRIVER - CLIENT-SIDE SCRIPT (REFACTORED)
+  // =================================================================
+
+  // -----------------------------------------------------------------
+  // 1. STATE MANAGEMENT
+  // -----------------------------------------------------------------
+  window.driverState = window.driverState || {
+    adp: { all: [], filtered: [], currentPage: 1, rowsPerPage: 25, sortColumn: '0', sortOrder: 'asc', modalInstance: null }, // Default sort by Nama Driver (index 0), A-Z
+    bongkar: { all: [], filtered: [], currentPage: 1, rowsPerPage: 25, sortColumn: '0', sortOrder: 'asc', modalInstance: null }, // Default sort by Nama Driver (index 0), A-Z
+    project: { all: [], filtered: [], currentPage: 1, rowsPerPage: 25, projects: [], activeProject: 'PT_ADP_YOGYAKARTA' },
+    dom: { adp: {}, bongkar: {}, project: {} },
+    // Tambahkan objek permissions untuk menyimpan izin
+    permissions: {
+      canAdd: false,
+      canEdit: false,
+      canDelete: false
+    }
+  };
+
+  // -----------------------------------------------------------------
+  // 2. DOM ELEMENT REFERENCES
+  // -----------------------------------------------------------------
+  function driver_setupDomReferences() {
+    const s = window.driverState;
+    s.dom.adp = {
+      tableBody: document.getElementById('adpTableBody'),
+      search: document.getElementById('searchAdp'),
+      clearSearch: document.getElementById('clearAdpSearch'),
+      sortColumn: document.getElementById('sortAdpColumn'),
+      sortOrder: document.getElementById('sortAdpOrder'),
+      // Updated pagination element IDs for ADP
+      rowsPerPageSelect: document.getElementById('adpRowsPerPageSelect'),
+      prevPageBtn: document.getElementById('adpPrevPageBtn'),
+      nextPageBtn: document.getElementById('adpNextPageBtn'),
+      pageInfo: document.getElementById('adpPageInfo'),
+      addBtn: document.getElementById('addAdpBtn'),
+      modalEl: document.getElementById('adpModal'),
+      modalLabel: document.getElementById('adpModalLabel'),
+      form: document.getElementById('adpForm'),
+      rowIndex: document.getElementById('adpRowIndex'),
+      nama: document.getElementById('adpNamaDriver'),
+      nopol: document.getElementById('adpNoPolisi'),
+      saveBtn: document.getElementById('saveAdpBtn'),
+    };
+    s.dom.bongkar = {
+      tableBody: document.getElementById('bongkarTableBody'),
+      search: document.getElementById('searchBongkar'),
+      clearSearch: document.getElementById('clearBongkarSearch'),
+      sortColumn: document.getElementById('sortBongkarColumn'),
+      sortOrder: document.getElementById('sortBongkarOrder'),
+      // Updated pagination element IDs for Bongkar
+      rowsPerPageSelect: document.getElementById('bongkarRowsPerPageSelect'),
+      prevPageBtn: document.getElementById('bongkarPrevPageBtn'),
+      nextPageBtn: document.getElementById('bongkarNextPageBtn'),
+      pageInfo: document.getElementById('bongkarPageInfo'),
+      addBtn: document.getElementById('addBongkarBtn'),
+      modalEl: document.getElementById('bongkarModal'),
+      modalLabel: document.getElementById('bongkarModalLabel'),
+      form: document.getElementById('bongkarForm'),
+      rowIndex: document.getElementById('bongkarRowIndex'),
+      nama: document.getElementById('bongkarNamaDriver'),
+      nopol: document.getElementById('bongkarNoPolisi'),
+      jenis: document.getElementById('bongkarJenisTruck'),
+      p: document.getElementById('bongkarP'),
+      l: document.getElementById('bongkarL'),
+      t: document.getElementById('bongkarT'),
+      volume: document.getElementById('bongkarVolume'),
+      saveBtn: document.getElementById('saveBongkarBtn'),
+    };
+    s.dom.project = {
+      select: document.getElementById('projSelect'),
+      search: document.getElementById('projSearch'),
+      rows: document.getElementById('projRows'),
+      tableBody: document.getElementById('projTableBody'),
+      pageInfo: document.getElementById('projPageInfo'),
+      prev: document.getElementById('projPrev'),
+      next: document.getElementById('projNext'),
+      addBtn: document.getElementById('addProjBtn'),
+      modalEl: document.getElementById('projModal'),
+      modalLabel: document.getElementById('projModalLabel'),
+      form: document.getElementById('projForm'),
+      rowIndex: document.getElementById('projRowIndex'),
+      nama: document.getElementById('projNamaDriver'),
+      nopol: document.getElementById('projNoPolisi'),
+      saveBtn: document.getElementById('saveProjBtn')
+    };
+
+    // Set default selected options for sorting dropdowns
+    s.dom.adp.sortColumn.value = s.adp.sortColumn;
+    s.dom.adp.sortOrder.value = s.adp.sortOrder;
+    s.dom.bongkar.sortColumn.value = s.bongkar.sortColumn;
+    s.dom.bongkar.sortOrder.value = s.bongkar.sortOrder;
+  }
+
+  // -----------------------------------------------------------------
+  // 3. EVENT LISTENERS
+  // -----------------------------------------------------------------
+  function driver_setupEventListeners() {
+    const s = window.driverState;
+    const dAdp = s.dom.adp;
+    const dBongkar = s.dom.bongkar;
+
+    // Prevent re-binding listeners
+    if (dAdp.search.dataset.listener) return;
+
+    // Debounce function
+    const debounce = (func, delay) => {
+        let timeout;
+        return function(...args) {
+            const context = this;
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(context, args), delay);
+        };
+    };
+
+    // ADP Listeners
+    dAdp.search.addEventListener('input', debounce(() => driver_handleFilterAndSort('adp'), 300));
+    dAdp.clearSearch.addEventListener('click', () => { dAdp.search.value = ''; driver_handleFilterAndSort('adp'); });
+    dAdp.sortColumn.addEventListener('change', () => driver_handleFilterAndSort('adp'));
+    dAdp.sortOrder.addEventListener('change', () => driver_handleFilterAndSort('adp'));
+    // Updated event listener for rowsPerPageSelect
+    dAdp.rowsPerPageSelect.addEventListener('change', (e) => { s.adp.rowsPerPage = parseInt(e.target.value, 10); driver_handleFilterAndSort('adp'); });
+    // Updated event listeners for pagination buttons
+    dAdp.prevPageBtn.addEventListener('click', () => { if (s.adp.currentPage > 1) { s.adp.currentPage--; driver_renderTable('adp'); } });
+    dAdp.nextPageBtn.addEventListener('click', () => { const totalPages = Math.ceil(s.adp.filtered.length / s.adp.rowsPerPage); if (s.adp.currentPage < totalPages) { s.adp.currentPage++; driver_renderTable('adp'); } });
+    dAdp.addBtn.addEventListener('click', () => driver_openModal('adp'));
+    dAdp.saveBtn.addEventListener('click', () => driver_handleSave('adp'));
+    dAdp.tableBody.addEventListener('click', (e) => driver_handleTableClick(e, 'adp'));
+
+    // Bongkar Listeners
+    dBongkar.search.addEventListener('input', debounce(() => driver_handleFilterAndSort('bongkar'), 300));
+    dBongkar.clearSearch.addEventListener('click', () => { dBongkar.search.value = ''; driver_handleFilterAndSort('bongkar'); });
+    dBongkar.sortColumn.addEventListener('change', () => driver_handleFilterAndSort('bongkar'));
+    dBongkar.sortOrder.addEventListener('change', () => driver_handleFilterAndSort('bongkar'));
+    // Updated event listener for rowsPerPageSelect
+    dBongkar.rowsPerPageSelect.addEventListener('change', (e) => { s.bongkar.rowsPerPage = parseInt(e.target.value, 10); driver_handleFilterAndSort('bongkar'); });
+    // Updated event listeners for pagination buttons
+    dBongkar.prevPageBtn.addEventListener('click', () => { if (s.bongkar.currentPage > 1) { s.bongkar.currentPage--; driver_renderTable('bongkar'); } });
+    dBongkar.nextPageBtn.addEventListener('click', () => { const totalPages = Math.ceil(s.bongkar.filtered.length / s.bongkar.rowsPerPage); if (s.bongkar.currentPage < totalPages) { s.bongkar.currentPage++; driver_renderTable('bongkar'); } });
+    dBongkar.addBtn.addEventListener('click', () => driver_openModal('bongkar'));
+    dBongkar.saveBtn.addEventListener('click', () => driver_handleSave('bongkar'));
+    // Perhatikan perubahan di sini: event listener untuk input dimensi
+    [dBongkar.p, dBongkar.l, dBongkar.t].forEach(input => input.addEventListener('input', driver_calculateVolume));
+    dBongkar.tableBody.addEventListener('click', (e) => driver_handleTableClick(e, 'bongkar'));
+
+    // Project-based driver listeners
+    const dProj = s.dom.project;
+    if (dProj.select) dProj.select.addEventListener('change', () => { if (window.driver_loadProjectDrivers) window.driver_loadProjectDrivers(); });
+    if (dProj.search) dProj.search.addEventListener('input', debounce(() => { if (window.driver_filterProject) window.driver_filterProject(); }, 300));
+    if (dProj.rows) dProj.rows.addEventListener('change', (e) => { s.project.rowsPerPage = parseInt(e.target.value, 10) || 25; if (window.driver_renderProjectTable) window.driver_renderProjectTable(); });
+    if (dProj.prev) dProj.prev.addEventListener('click', () => { const total = Math.ceil((s.project.filtered || []).length / s.project.rowsPerPage) || 1; if (s.project.currentPage > 1) { s.project.currentPage--; if (window.driver_renderProjectTable) window.driver_renderProjectTable(); } });
+    if (dProj.next) dProj.next.addEventListener('click', () => { const total = Math.ceil((s.project.filtered || []).length / s.project.rowsPerPage) || 1; if (s.project.currentPage < total) { s.project.currentPage++; if (window.driver_renderProjectTable) window.driver_renderProjectTable(); } });
+    if (dProj.addBtn) dProj.addBtn.addEventListener('click', () => { if (window.driver_openProjectModal) window.driver_openProjectModal(); });
+    if (dProj.tableBody) dProj.tableBody.addEventListener('click', (e) => { if (window.driver_handleProjectTableClick) window.driver_handleProjectTableClick(e); });
+    if (dProj.saveBtn) dProj.saveBtn.addEventListener('click', () => { if (window.driver_saveProjectForm) window.driver_saveProjectForm(); });
+
+    // Tab change listener for initial load of the active tab's data
+    document.getElementById('driverTab').addEventListener('shown.bs.tab', function (event) {
+        const tabType = event.target.id === 'adp-tab' ? 'adp' : 'bongkar';
+        driver_loadInitialData(tabType, false); // No force refresh on tab switch
+    });
+
+    // Set listener flag
+    dAdp.search.dataset.listener = 'true';
+  }
+
+  // -----------------------------------------------------------------
+  // 4. DATA PROCESSING & UI
+  // -----------------------------------------------------------------
+  function driver_loadInitialData(tabType = null, forceRefresh = false) {
+    const s = window.driverState;
+    const activeTabId = document.querySelector('#driverTab .nav-link.active')?.id;
+    const currentTab = tabType || (activeTabId ? activeTabId.replace('-tab', '') : null);
+
+    if (!currentTab) {
+        console.warn("No active tab determined for driver_loadInitialData.");
+        hideLoading();
+        return;
+    }
+
+    // Jika tidak memaksa refresh dan data sudah ada di cache, cukup render ulang
+    if (!forceRefresh && s[currentTab] && s[currentTab].all.length > 0 && Object.keys(s.permissions).length > 0) {
+        driver_handleFilterAndSort(currentTab);
+        driver_updateButtonVisibility(); // Perbarui visibilitas tombol
+        hideLoading(); // Pastikan indikator loading disembunyikan jika ditampilkan oleh pemanggil
+        return;
+    }
+
+    showLoading(`Memuat data driver ${currentTab.toUpperCase()}...`);
+
+    const storageKey = `driver:init:v1:${currentTab}`;
+    if (!forceRefresh) {
+      try {
+        const cachedStr = sessionStorage.getItem(storageKey);
+        if (cachedStr) {
+          const response = JSON.parse(cachedStr);
+          s[currentTab].all = Array.isArray(response.data) ? response.data : [];
+          s.permissions = response.permissions || { canAdd: false, canEdit: false, canDelete: false };
+          driver_handleFilterAndSort(currentTab);
+          driver_updateButtonVisibility();
+          hideLoading();
+          // Revalidate di background
+          google.script.run
+            .withSuccessHandler(fresh => {
+              try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {}
+              s[currentTab].all = Array.isArray(fresh.data) ? fresh.data : [];
+              s.permissions = fresh.permissions || { canAdd: false, canEdit: false, canDelete: false };
+              driver_handleFilterAndSort(currentTab);
+              driver_updateButtonVisibility();
+            })
+            .withFailureHandler(err => { /* tetap gunakan cache */ })
+            .getDriverDataWithPermissions(currentTab);
+          return;
+        }
+      } catch (e) { /* abaikan */ }
+    }
+
+    // Tanpa cache atau force refresh
+    google.script.run
+        .withSuccessHandler(response => {
+            try { sessionStorage.setItem(storageKey, JSON.stringify(response)); } catch (e) {}
+            s[currentTab].all = Array.isArray(response.data) ? response.data : [];
+            s.permissions = response.permissions || { canAdd: false, canEdit: false, canDelete: false }; // Simpan izin
+            driver_handleFilterAndSort(currentTab);
+            driver_updateButtonVisibility(); // Perbarui visibilitas tombol setelah izin dimuat
+            hideLoading();
+        })
+        .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', `Gagal Memuat Data ${currentTab.toUpperCase()}`, error.message || 'Terjadi kesalahan server.');
+        })
+        .getDriverDataWithPermissions(currentTab);
+  }
+
+  function driver_handleFilterAndSort(type) {
+    const s = window.driverState[type];
+    const elements = window.driverState.dom[type];
+    
+    const searchTerm = elements.search.value.toLowerCase();
+    let filteredData = s.all.filter(row => row.join(' ').toLowerCase().includes(searchTerm));
+
+    // Gunakan sortColumn dan sortOrder dari state
+    const sortColIndex = parseInt(elements.sortColumn.value, 10); // Ambil dari DOM
+    s.sortColumn = elements.sortColumn.value; // Simpan ke state
+    s.sortOrder = elements.sortOrder.value;   // Simpan ke state
+
+    if (!isNaN(sortColIndex)) {
+      const order = s.sortOrder;
+      filteredData.sort((a, b) => {
+        let valA = a[sortColIndex];
+        let valB = b[sortColIndex];
+        // Perbaikan untuk sorting numerik (volume)
+        if (type === 'bongkar' && sortColIndex === 6) { // Kolom Volume untuk Bongkar
+            // Ganti koma dengan titik untuk parsing yang benar
+            const numA = parseFloat(String(valA).replace(',', '.')) || 0;
+            const numB = parseFloat(String(valB).replace(',', '.')) || 0;
+            return order === 'asc' ? numA - numB : numB - numA;
+        } else {
+            // Sorting untuk tipe data lain
+            const numA = parseFloat(String(valA).replace(',', '.'));
+            const numB = parseFloat(String(valB).replace(',', '.'));
+            if (!isNaN(numA) && !isNaN(numB)) {
+                return order === 'asc' ? numA - numB : numB - numA;
+            } else {
+                return order === 'asc' ? String(valA).localeCompare(String(valB)) : String(valB).localeCompare(String(valA));
+            }
+        }
+      });
+    }
+
+    s.filtered = filteredData;
+    s.currentPage = 1;
+    driver_renderTable(type);
+  }
+
+  function driver_renderTable(type) {
+    const s = window.driverState[type];
+    const elements = window.driverState.dom[type];
+    const permissions = window.driverState.permissions; // Ambil izin dari state global
+    elements.tableBody.innerHTML = '';
+    
+    if (s.filtered.length === 0) {
+      const colCount = (type === 'adp') ? 4 : 9;
+      elements.tableBody.innerHTML = `<tr><td colspan="${colCount}" class="text-center">Tidak ada data ditemukan.</td></tr>`;
+      driver_updatePaginationControls(type);
+      return;
+    }
+    
+    const start = (s.currentPage - 1) * s.rowsPerPage;
+    const end = start + s.rowsPerPage;
+    const pageData = s.filtered.slice(start, end);
+
+    const fragment = document.createDocumentFragment(); // Gunakan DocumentFragment untuk efisiensi
+
+    pageData.forEach((row, index) => {
+      const tr = document.createElement('tr');
+      const originalIndex = window.driverState[type].all.indexOf(row);
+      
+      let rowHtml = `<td>${start + index + 1}</td>`;
+      // Perbaikan untuk menampilkan volume dengan koma di tabel
+      row.forEach((cell, cellIndex) => {
+          if (type === 'bongkar' && cellIndex === 6) { // Kolom Volume untuk Bongkar
+              rowHtml += `<td>${String(cell || '').replace('.', ',')}</td>`; // Pastikan ditampilkan dengan koma
+          } else {
+              rowHtml += `<td>${cell || ''}</td>`;
+          }
+      });
+      
+      // Bangun tombol aksi berdasarkan izin
+      let actionButtonsHtml = '';
+      if (permissions.canEdit) {
+          actionButtonsHtml += `<button class="btn btn-sm btn-warning btn-edit me-1" data-index="${originalIndex}"><i class="bi bi-pencil-square"></i></button>`;
+      }
+      if (permissions.canDelete) {
+          actionButtonsHtml += `<button class="btn btn-sm btn-danger btn-delete" data-index="${originalIndex}"><i class="bi bi-trash"></i></button>`;
+      }
+
+      rowHtml += `<td>${actionButtonsHtml}</td>`;
+      
+      tr.innerHTML = rowHtml;
+      fragment.appendChild(tr); // Tambahkan ke fragment
+    });
+    elements.tableBody.appendChild(fragment); // Tambahkan fragment sekaligus
+    
+    driver_updatePaginationControls(type);
+  }
+
+  function driver_updatePaginationControls(type) {
+    const s = window.driverState[type];
+    const elements = window.driverState.dom[type];
+    const totalPages = Math.ceil(s.filtered.length / s.rowsPerPage) || 1;
+
+    // Update text content for page info
+    elements.pageInfo.textContent = `${s.currentPage} dari ${totalPages}`;
+    // Disable/enable Prev/Next buttons
+    elements.prevPageBtn.disabled = s.currentPage === 1;
+    elements.nextPageBtn.disabled = s.currentPage === totalPages;
+  }
+
+  // Fungsi baru untuk memperbarui visibilitas tombol "Tambah"
+  function driver_updateButtonVisibility() {
+      const s = window.driverState;
+      if (s.dom.adp.addBtn) {
+          s.dom.adp.addBtn.style.display = s.permissions.canAdd ? 'inline-block' : 'none';
+      }
+      if (s.dom.bongkar.addBtn) {
+          s.dom.bongkar.addBtn.style.display = s.permissions.canAdd ? 'inline-block' : 'none';
+      }
+      if (s.dom.project.addBtn) {
+          s.dom.project.addBtn.style.display = s.permissions.canAdd ? 'inline-block' : 'none';
+      }
+  }
+
+  // -----------------------------------------------------------------
+  // 5. MODAL & FORM HANDLING
+  // -----------------------------------------------------------------
+  function driver_handleTableClick(event, type) {
+      const target = event.target.closest('button');
+      if (!target) return;
+
+      const rowIndex = target.dataset.index;
+      const permissions = window.driverState.permissions;
+
+      if (target.classList.contains('btn-edit')) {
+          if (permissions.canEdit) {
+              driver_openModal(type, rowIndex);
+          } else {
+              showAlert('error', 'Akses Ditolak', 'Anda tidak memiliki izin untuk mengedit data driver.');
+          }
+      } else if (target.classList.contains('btn-delete')) {
+          if (permissions.canDelete) {
+              driver_confirmDelete(type, rowIndex);
+          } else {
+              showAlert('error', 'Akses Ditolak', 'Anda tidak memiliki izin untuk menghapus data driver.');
+          }
+      }
+  }
+
+  function driver_openModal(type, rowIndex = null) {
+    const s = window.driverState[type];
+    const elements = window.driverState.dom[type];
+    
+    elements.form.reset();
+    elements.rowIndex.value = rowIndex !== null ? rowIndex : '';
+
+    if (rowIndex !== null) {
+      elements.modalLabel.textContent = `EDIT DRIVER ${type.toUpperCase()}`;
+      const dataToEdit = s.all[rowIndex];
+      if (type === 'adp') {
+        elements.nama.value = dataToEdit[0] || '';
+        elements.nopol.value = dataToEdit[1] || '';
+      } else {
+        elements.nama.value = dataToEdit[0] || '';
+        elements.nopol.value = dataToEdit[1] || '';
+        elements.jenis.value = dataToEdit[2] || '';
+        elements.p.value = dataToEdit[3] || '';
+        elements.l.value = dataToEdit[4] || '';
+        elements.t.value = dataToEdit[5] || '';
+        // Perbaikan di sini: Pastikan volume ditampilkan dengan titik untuk parseFloat
+        // atau jika data dari sheet sudah dalam format titik, tidak perlu replace.
+        // Jika data dari sheet bisa dalam format koma, maka perlu diganti ke titik
+        // sebelum dimasukkan ke input yang akan diparsing sebagai float.
+        // Asumsi data dari backend adalah string, dan mungkin ada koma sebagai desimal.
+        elements.volume.value = String(dataToEdit[6] || '').replace(',', '.'); 
+      }
+    } else {
+      elements.modalLabel.textContent = `TAMBAH DRIVER ${type.toUpperCase()} BARU`;
+    }
+    
+    s.modalInstance.show();
+  }
+
+  function driver_handleSave(type) {
+    const elements = window.driverState.dom[type];
+    if (!elements.form.checkValidity()) {
+      elements.form.reportValidity();
+      return;
+    }
+    
+    const rowIndex = elements.rowIndex.value;
+    // Perbaikan di sini: Pastikan nilai p, l, t, dan volume dikirim sebagai string dengan titik desimal
+    // agar backend dapat memparsingnya dengan benar.
+    const data = (type === 'adp') 
+      ? { rowIndex, namaDriver: elements.nama.value, noPolisi: elements.nopol.value }
+      : { 
+          rowIndex, 
+          namaDriver: elements.nama.value, 
+          noPolisi: elements.nopol.value, 
+          jenisTruck: elements.jenis.value, 
+          p: String(elements.p.value).replace(',', '.'), // Kirim dengan titik
+          l: String(elements.l.value).replace(',', '.'), // Kirim dengan titik
+          t: String(elements.t.value).replace(',', '.'), // Kirim dengan titik
+          volume: String(elements.volume.value).replace(',', '.') // Kirim dengan titik
+        };
+    
+    const serverCheckFunction = 'checkDuplicateDriver';
+    const serverSaveFunction = (type === 'adp') ? 'saveAdpDriverData' : 'saveBongkarDriverData';
+
+    showLoading('Memeriksa duplikasi...');
+        google.script.run
+          .withSuccessHandler(isDuplicate => {
+            if (isDuplicate) {
+              hideLoading();
+              showAlert('warning', 'Data Duplikat', 'Driver dengan Nama dan No. Polisi yang sama sudah ada.');
+              return;
+            }
+            
+            showLoading('Menyimpan data...');
+        google.script.run
+          .withSuccessHandler(response => {
+            hideLoading();
+            if (response.success) {
+              window.driverState[type].modalInstance.hide();
+              try { sessionStorage.removeItem(`driver:init:v1:${type}`); } catch (e) {}
+              driver_loadInitialData(type, true); // Force refresh after save
+            } else {
+              showAlert('error', 'Gagal Menyimpan', response.message);
+            }
+          })
+          .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', 'Error Server', error.message);
+          })
+          [serverSaveFunction](data);
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('error', 'Error Pengecekan', error.message);
+      })
+      [serverCheckFunction](data.namaDriver, data.noPolisi, type, rowIndex);
+  }
+
+  function driver_confirmDelete(type, rowIndex) {
+    showConfirm(
+      'Anda Yakin?',
+      "Data driver ini akan dihapus secara permanen!",
+      'Ya, hapus!',
+      () => {
+        showLoading('Menghapus data...');
+        const serverFunction = (type === 'adp') ? 'deleteAdpDriverData' : 'deleteBongkarDriverData';
+        google.script.run
+          .withSuccessHandler(response => {
+            hideLoading();
+            if (response.success) {
+              try { sessionStorage.removeItem(`driver:init:v1:${type}`); } catch (e) {}
+              driver_loadInitialData(type, true); // Force refresh after delete
+            } else {
+              showAlert('error', 'Gagal', response.message);
+            }
+          })
+          .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', 'Error Server', error.message);
+          })
+          [serverFunction](rowIndex);
+      }
+    );
+  }
+
+  // -----------------------------------------------------------------
+  // 6. UTILITY FUNCTIONS
+  // -----------------------------------------------------------------
+  function driver_calculateVolume() {
+    const dBongkar = window.driverState.dom.bongkar;
+    // Pastikan parsing menggunakan titik sebagai desimal
+    const p = parseFloat(String(dBongkar.p.value).replace(',', '.')) || 0;
+    const l = parseFloat(String(dBongkar.l.value).replace(',', '.')) || 0;
+    const t = parseFloat(String(dBongkar.t.value).replace(',', '.')) || 0;
+    const volume = (p * l * t) / 1000000;
+    // Tampilkan dengan koma, tapi secara internal nilai 'volume' adalah angka dengan titik
+    dBongkar.volume.value = volume.toFixed(1).replace('.', ',');
+  }
+
+  // -----------------------------------------------------------------
+  // 7. INITIALIZATION
+  // -----------------------------------------------------------------
+  window.initDriverPage = function() {
+    // 1. Setup DOM references
+    driver_setupDomReferences();
+    const s = window.driverState;
+    const dAdp = s.dom.adp;
+    const dBongkar = s.dom.bongkar;
+
+    // 2. Dispose old modals and create new ones
+    if (s.adp.modalInstance) s.adp.modalInstance.dispose();
+    s.adp.modalInstance = new bootstrap.Modal(dAdp.modalEl);
+
+    if (s.bongkar.modalInstance) s.bongkar.modalInstance.dispose();
+    s.bongkar.modalInstance = new bootstrap.Modal(dBongkar.modalEl);
+    // Project modal
+    const dProj = s.dom.project;
+    if (dProj && dProj.modalEl) {
+      if (s.project.modalInstance) s.project.modalInstance.dispose?.();
+      s.project.modalInstance = new bootstrap.Modal(dProj.modalEl);
+    }
+
+    // 3. Setup listeners
+    driver_setupEventListeners();
+
+    // 4. Load initial data for the currently active tab
+    const activeTab = document.querySelector('#driverTab .nav-link.active');
+    if (activeTab) {
+        const tabId = activeTab.id;
+        if (tabId === 'adp-tab') {
+            driver_loadInitialData('adp', false);
+        } else if (tabId === 'bongkar-tab') {
+            driver_loadInitialData('bongkar', false);
+        } else if (tabId === 'project-tab') {
+            if (window.driver_loadProjectList) {
+                window.driver_loadProjectList();
+            } else {
+                // Tunda pemanggilan hingga helper terdefinisi
+                setTimeout(function(){ if (window.driver_loadProjectList) window.driver_loadProjectList(); }, 100);
+            }
+        }
+    } else {
+        // Fallback: default to project-based driver management
+        if (window.driver_loadProjectList) {
+          window.driver_loadProjectList();
+        } else {
+          setTimeout(function(){ if (window.driver_loadProjectList) window.driver_loadProjectList(); }, 100);
+        }
+    }
+  };
+  </script>
+<script>
+  // -------------------------
+  // Project-based helpers
+  // -------------------------
+  window.driver_loadProjectList = function() {
+    const s = window.driverState;
+    const d = s.dom.project;
+    if (!d || !d.select) return;
+    const storageKey = 'driver:projects:v1';
+    if (typeof showLoading === 'function') showLoading('Memuat daftar proyek...');
+
+    // Fallback dari cache
+    try {
+      const cached = sessionStorage.getItem(storageKey);
+      if (cached) {
+        const projects = JSON.parse(cached);
+        s.project.projects = Array.isArray(projects) ? projects : ['PT_ADP_YOGYAKARTA'];
+        while (d.select.firstChild) d.select.removeChild(d.select.firstChild);
+        const toKey = (name) => String(name||'').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g,'');
+        const toDisplay = (key) => String(key||'').replace(/_/g,' ');
+        s.project.projects.forEach(p => { 
+          const opt = document.createElement('option'); 
+          const key = toKey(p);
+          opt.value = key; 
+          opt.textContent = toDisplay(key); 
+          d.select.appendChild(opt); 
+        });
+        d.select.value = toKey(s.project.activeProject || s.project.projects[0]);
+        s.project.activeProject = d.select.value;
+        if (typeof hideLoading === 'function') hideLoading();
+        if (window.driver_loadProjectDrivers) window.driver_loadProjectDrivers();
+        // Revalidate di background
+        google.script.run
+          .withSuccessHandler((fresh) => { try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {} })
+          .withFailureHandler(err => {})
+          .driver_listProjects();
+        return;
+      }
+    } catch (e) {}
+
+    google.script.run
+      .withSuccessHandler((projects) => {
+        s.project.projects = Array.isArray(projects) ? projects : ['PT_ADP_YOGYAKARTA'];
+        try { sessionStorage.setItem(storageKey, JSON.stringify(s.project.projects)); } catch (e) {}
+        while (d.select.firstChild) d.select.removeChild(d.select.firstChild);
+        const toKey = (name) => String(name||'').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g,'');
+        const toDisplay = (key) => String(key||'').replace(/_/g,' ');
+        s.project.projects.forEach(p => { 
+          const opt = document.createElement('option'); 
+          const key = toKey(p);
+          opt.value = key; 
+          opt.textContent = toDisplay(key); 
+          d.select.appendChild(opt); 
+        });
+        d.select.value = toKey(s.project.activeProject || s.project.projects[0]);
+        s.project.activeProject = d.select.value;
+        if (typeof hideLoading === 'function') hideLoading();
+        if (window.driver_loadProjectDrivers) window.driver_loadProjectDrivers();
+      })
+      .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); console.error(err); })
+      .driver_listProjects();
+  }
+
+  </script>
+<script>
+  window.driver_loadProjectDrivers = function() {
+    const s = window.driverState;
+    const d = s.dom.project;
+    if (!d || !d.select) return;
+    const project = d.select.value || 'PT_ADP_YOGYAKARTA';
+    s.project.activeProject = project;
+    if (typeof showLoading === 'function') showLoading('Memuat driver proyek...');
+    const projectKey = String(project).replace(/\W+/g, '_');
+    const storageKey = `driver:project:v1:${projectKey}`;
+    try {
+      const cached = sessionStorage.getItem(storageKey);
+      if (cached) {
+        const rows = JSON.parse(cached);
+        s.project.all = Array.isArray(rows) ? rows : [];
+        if (typeof hideLoading === 'function') hideLoading();
+        if (window.driver_filterProject) window.driver_filterProject();
+        google.script.run
+          .withSuccessHandler((fresh) => { try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {} if (Array.isArray(fresh)) { s.project.all = fresh; if (window.driver_filterProject) window.driver_filterProject(); } })
+          .withFailureHandler(err => {})
+          .driver_getByProject(project);
+        return;
+      }
+    } catch (e) {}
+    google.script.run
+      .withSuccessHandler((rows) => {
+        s.project.all = Array.isArray(rows) ? rows : [];
+        try { sessionStorage.setItem(storageKey, JSON.stringify(s.project.all)); } catch (e) {}
+        if (typeof hideLoading === 'function') hideLoading();
+        if (window.driver_filterProject) window.driver_filterProject();
+      })
+      .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); console.error(err); })
+      .driver_getByProject(project);
+  }
+
+  window.driver_filterProject = function() {
+    const s = window.driverState;
+    const d = s.dom.project;
+    if (!d) return;
+    const q = (d.search && d.search.value || '').toLowerCase();
+    const rows = s.project.all || [];
+    s.project.filtered = q ? rows.filter(r => (r.nama||'').toLowerCase().includes(q) || (r.noPol||'').toLowerCase().includes(q)) : rows.slice();
+    s.project.currentPage = 1;
+    if (window.driver_renderProjectTable) window.driver_renderProjectTable();
+  }
+
+  window.driver_renderProjectTable = function() {
+    const s = window.driverState;
+    const d = s.dom.project;
+    if (!d || !d.tableBody) return;
+    d.tableBody.innerHTML = '';
+    const start = (s.project.currentPage - 1) * s.project.rowsPerPage;
+    const end = start + s.project.rowsPerPage;
+    const page = (s.project.filtered || []).slice(start, end);
+    const frag = document.createDocumentFragment();
+    page.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      const tdNo = document.createElement('td'); tdNo.textContent = String(start + i + 1); tr.appendChild(tdNo);
+      const tdNama = document.createElement('td'); tdNama.textContent = row.nama || ''; tr.appendChild(tdNama);
+      const tdNoPol = document.createElement('td'); tdNoPol.textContent = row.noPol || ''; tr.appendChild(tdNoPol);
+      const tdAksi = document.createElement('td');
+      // Edit button (match Bongkar style)
+      const btnE = document.createElement('button');
+      btnE.className = 'btn btn-sm btn-warning btn-edit me-1';
+      btnE.dataset.action='edit';
+      btnE.dataset.index=String(row.rowIndex);
+      const iconE = document.createElement('i');
+      iconE.className = 'bi bi-pencil-square';
+      btnE.appendChild(iconE);
+      tdAksi.appendChild(btnE);
+      // Delete button (match Bongkar style)
+      const btnD = document.createElement('button');
+      btnD.className = 'btn btn-sm btn-danger btn-delete';
+      btnD.dataset.action='delete';
+      btnD.dataset.index=String(row.rowIndex);
+      const iconD = document.createElement('i');
+      iconD.className = 'bi bi-trash';
+      btnD.appendChild(iconD);
+      tdAksi.appendChild(btnD);
+      tr.appendChild(tdAksi);
+      frag.appendChild(tr);
+    });
+    d.tableBody.appendChild(frag);
+    const totalPages = Math.max(1, Math.ceil((s.project.filtered || []).length / s.project.rowsPerPage));
+    if (d.pageInfo) d.pageInfo.textContent = `${s.project.currentPage} dari ${totalPages}`;
+  }
+
+  window.driver_handleProjectTableClick = function(e) {
+    const btn = e.target.closest('button'); if (!btn) return;
+    const idx = btn.dataset.index; const action = btn.dataset.action;
+    if (action === 'edit') { if (window.driver_openProjectModal) window.driver_openProjectModal(idx); }
+    if (action === 'delete') { driver_confirmProjectDelete(idx); }
+  }
+
+  window.driver_promptProjectSave = function(rowIndex) {
+    const s = window.driverState; const d = s.dom.project;
+    const current = (typeof rowIndex !== 'undefined' && rowIndex !== null) ? (s.project.all.find(r => String(r.rowIndex) === String(rowIndex)) || null) : null;
+    Swal.fire({
+      title: current ? 'Edit Driver' : 'Tambah Driver',
+      html: `
+        <div class="text-start">
+          <label class="form-label">Nama Driver</label>
+          <input type="text" id="swalProjNama" class="swal2-input" placeholder="Nama driver" style="width:100%" value="${current ? (current.nama || '') : ''}">
+          <label class="form-label mt-2">No. Polisi</label>
+          <input type="text" id="swalProjNoPol" class="swal2-input" placeholder="No. Polisi" style="width:100%" value="${current ? (current.noPol || '') : ''}">
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Simpan',
+      cancelButtonText: 'Batal',
+      focusConfirm: false,
+      preConfirm: () => {
+        const nama = (document.getElementById('swalProjNama').value || '').trim();
+        const noPol = (document.getElementById('swalProjNoPol').value || '').trim();
+        if (!nama || !noPol) { Swal.showValidationMessage('Nama dan No. Polisi wajib diisi.'); return false; }
+        return { namaDriver: nama, noPolisi: noPol };
+      }
+    }).then((res) => {
+      if (!res.isConfirmed) return;
+      const payload = res.value || {};
+      if (current) payload.rowIndex = current.rowIndex; else payload.rowIndex = '';
+      const project = d.select && d.select.value ? d.select.value : 'PT_ADP_YOGYAKARTA';
+      google.script.run
+        .withSuccessHandler(() => { try { const key = String(project).replace(/\W+/g,'_'); sessionStorage.removeItem(`driver:project:v1:${key}`); } catch (e) {} if (window.driver_loadProjectDrivers) window.driver_loadProjectDrivers(); Swal.fire('Berhasil','Data tersimpan.','success'); })
+        .withFailureHandler(err => { Swal.fire('Gagal', err.message || 'Gagal menyimpan.', 'error'); })
+        .driver_saveByProject(project, payload);
+    });
+  }
+
+  window.driver_confirmProjectDelete = function(rowIndex) {
+    const s = window.driverState; const d = s.dom.project;
+    const current = s.project.all.find(r => String(r.rowIndex) === String(rowIndex));
+    if (!current) return;
+    Swal.fire({
+      title: 'Hapus Driver?',
+      text: `Yakin hapus ${current.nama} (${current.noPol})?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Hapus',
+      cancelButtonText: 'Batal'
+    }).then((res) => {
+      if (!res.isConfirmed) return;
+      const project = d.select && d.select.value ? d.select.value : 'PT_ADP_YOGYAKARTA';
+    google.script.run
+      .withSuccessHandler(() => { try { const key = String(project).replace(/\W+/g,'_'); sessionStorage.removeItem(`driver:project:v1:${key}`); } catch (e) {} if (window.driver_loadProjectDrivers) window.driver_loadProjectDrivers(); Swal.fire('Berhasil','Data dihapus.','success'); })
+      .withFailureHandler(err => { Swal.fire('Gagal', err.message || 'Gagal menghapus.', 'error'); })
+      .driver_deleteByProject(project, current.rowIndex);
+    });
+  }
+
+  // Modal helpers for Driver Proyek
+  window.driver_openProjectModal = function(rowIndex) {
+    const s = window.driverState; const d = s.dom.project;
+    if (!d || !d.modalEl) return;
+    if (!s.project.modalInstance) s.project.modalInstance = new bootstrap.Modal(d.modalEl);
+    d.form.reset();
+    d.rowIndex.value = (rowIndex != null) ? String(rowIndex) : '';
+    d.modalLabel.textContent = (rowIndex != null) ? 'Edit Driver Proyek' : 'Tambah Driver Proyek';
+    if (rowIndex != null) {
+      const cur = (s.project.all || []).find(r => String(r.rowIndex) === String(rowIndex));
+      if (cur) { d.nama.value = cur.nama || ''; d.nopol.value = cur.noPol || ''; }
+    }
+    s.project.modalInstance.show();
+  };
+
+  window.driver_saveProjectForm = function() {
+    const s = window.driverState; const d = s.dom.project;
+    if (!d || !d.form || !d.select) return;
+    if (!d.form.checkValidity()) { d.form.reportValidity(); return; }
+    const payload = {
+      rowIndex: d.rowIndex.value || '',
+      namaDriver: (d.nama.value || '').trim(),
+      noPolisi: (d.nopol.value || '').trim()
+    };
+    if (!payload.namaDriver || !payload.noPolisi) return;
+    // local duplicate check
+    const list = (s.project.all || []).map(r => ({ idx: String(r.rowIndex), nama: String(r.nama||'').trim().toLowerCase(), nopol: String(r.noPol||'').trim().toLowerCase() }));
+    const targetNama = payload.namaDriver.toLowerCase();
+    const targetNoPol = payload.noPolisi.toLowerCase();
+    const isEdit = payload.rowIndex !== '';
+    const dup = list.some(r => r.nama === targetNama && r.nopol === targetNoPol && (!isEdit || r.idx !== String(payload.rowIndex)));
+    if (dup) { if (typeof hideLoading === 'function') hideLoading(); if (typeof showAlert === 'function') showAlert('warning','Data Duplikat','Driver dengan Nama dan No. Polisi yang sama sudah ada.'); return; }
+    const project = d.select.value || 'PT_ADP_YOGYAKARTA';
+    if (typeof showLoading === 'function') showLoading('Menyimpan data...');
+    google.script.run
+      .withSuccessHandler(() => { if (typeof hideLoading === 'function') hideLoading(); if (s.project.modalInstance) s.project.modalInstance.hide(); if (window.driver_loadProjectDrivers) window.driver_loadProjectDrivers(); })
+      .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); Swal && Swal.fire('Gagal', err.message || 'Gagal menyimpan.', 'error'); })
+      .driver_saveByProject(project, payload);
+  };</script>
+

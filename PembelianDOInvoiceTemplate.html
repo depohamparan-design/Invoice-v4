@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faktur Pembelian DO</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* --- Gaya Dasar Body --- */
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #000;
+      background-color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      font-size: 9px;
+    }
+
+    /* --- Kontainer Utama Faktur --- */
+    .invoice-container {
+      width: 148mm;
+      height: 105mm;
+      padding: 5mm;
+      background-color: #fff;
+      border: 1px solid #000;
+      box-shadow: none;
+      box-sizing: border-box;
+      margin-bottom: 5mm;
+      page-break-after: always;
+    }
+
+    .invoice-container:last-child {
+        page-break-after: auto;
+        margin-bottom: 0;
+    }
+
+    /* --- Tata Letak Bagian Atas (Logo dan Info Kanan) --- */
+    .top-section-layout {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 5px;
+    }
+
+    /* --- Kontainer Logo --- */
+    .header-logo-container {
+        text-align: left;
+        margin-bottom: 0;
+        flex-shrink: 0;
+        padding-right: 5px;
+    }
+    .logo-frame {
+        width: 250px;
+        height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        overflow: hidden;
+        font-size: 8px;
+        text-align: center;
+    }
+    .logo-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+
+    /* --- Info Faktur di Sisi Kanan --- */
+    .invoice-info-right {
+      max-width: 320px;
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      line-height: 1.3;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .detail-item label {
+      min-width: 70px;
+      text-align: left;
+      font-weight: normal;
+      flex-shrink: 0;
+    }
+
+    .detail-item .colon {
+      width: 5px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .detail-item .value {
+      flex-grow: 1;
+      text-align: left;
+      white-space: nowrap;
+      border-bottom: 0.2px dashed #000;
+      padding-right: 40px; 
+    }
+
+    /* --- Judul Faktur (PEMBELIAN) --- */
+    .invoice-title {
+      text-align: center;
+      font-size: 1.2em;
+      font-weight: bold;
+      margin: 1px 0;
+      padding: 3px 0;
+    }
+
+    /* --- Tabel Item --- */
+    .item-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1px;
+      font-size: 0.9em;
+    }
+    .item-table th, .item-table td {
+      border: 1px solid #000;
+      padding: 1px;
+      text-align: center;
+      vertical-align: top;
+    }
+    .item-table th {
+      background-color: #008000;
+      color: #fff;
+      font-weight: bold;
+      padding: 3px 2px;
+    }
+    /* --- Lebar Kolom Tabel --- */
+    .item-table .col-no { width: 5%; }
+    .item-table .col-nama-barang { width: 30%; }
+    .item-table .col-vol { width: 15%; }
+    .item-table .col-vol-akhir { width: 15%; }
+    .item-table .col-harga-satuan { width: 15%; }
+    .item-table .col-jumlah { width: 20%;}
+
+    /* --- Footer Tabel (Grand Total) --- */
+    .item-table tfoot td {
+      font-weight: bold;
+      background-color: #f1f3f5;
+      color: #000;
+    }
+    .item-table tfoot td:last-child {
+        background-color: #008000;
+        color: #fff;
+    }
+
+    .item-table tbody tr td:nth-child(2) {
+        text-align: left;
+    }
+    .item-table thead th:nth-child(2) {
+        text-align: left;
+    }
+
+    /* --- Blok Tanda Tangan --- */
+    .signature-block {
+        margin-top: 4px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .signature-block div {
+      width: 48%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .signature-block p {
+        margin-bottom: 4px;
+        width: 100%;
+    }
+    .signature-line {
+        margin-top: 40px;
+        padding-bottom: 2px;
+        display: block;
+        width: 100%;
+    }
+    .signature-name {
+        margin-top: 4px;
+        text-align: center;
+        font-weight: bold;
+        width: 100%;
+    }
+
+    /* --- Gaya Spesifik untuk Cetak --- */
+    @page {
+      size: A6 landscape;
+      margin: 5mm;
+    }
+    @media print {
+      html, body {
+        width: 148mm;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+        font-size: 9pt;
+        background-color: #fff;
+      }
+      .invoice-container {
+        width: 100%;
+        height: calc(105mm - 10mm);
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        box-sizing: border-box;
+        page-break-inside: avoid;
+        margin: 0 auto;
+        page-break-after: always;
+      }
+       .invoice-container:last-child {
+        page-break-after: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        page-break-inside: avoid;
+      }
+
+      tr, td, th {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+
+      .signature-block {
+        page-break-inside: avoid;
+        margin-top: 5px;
+        text-align: center;
+      }
+      .no-print {
+          display: none;
+      }
+    }
+
+    /* --- Gaya Header Berbeda --- */
+    .item-table.blue-header th { background-color: #021e9c; }
+    .item-table.blue-header tfoot td:last-child { background-color: #021e9c; }
+
+    .item-table.yellow-header th { background-color: #FFD700; color: #000; }
+    .item-table.yellow-header tfoot td:last-child { background-color: #FFD700; color: #000; }
+
+    .item-table.orange-header th { background-color: #FFA500; }
+    .item-table.orange-header tfoot td:last-child { background-color: #FFA500; }
+  </style>
+</head>
+<body>
+
+  <!-- Helper Functions for Calculation -->
+  <?
+    var parseRupiahInternal = function(rupiahStr) {
+        if (typeof rupiahStr === 'number') return rupiahStr;
+        if (!rupiahStr || typeof rupiahStr !== 'string') return 0;
+        return parseFloat(rupiahStr.replace(/[^0-9,]/g, '').replace(',', '.')) || 0;
+    };
+    var formatRupiahInternal = function(number) {
+        if (number == null || isNaN(number)) return 'Rp 0';
+        return new Intl.NumberFormat('id-ID', {
+            style: 'currency',
+            currency: 'IDR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(number);
+    };
+
+    // Pre-calculate all values needed for the templates
+    var vol_driver_val = Number(data.vol) || 0;
+    var volTambahan_val = Number(data.volTambahan) || 0; 
+    var volSementara_calc = vol_driver_val + volTambahan_val;
+
+    var jumlahKotorNum = parseRupiahInternal(data.jumlahKotor);
+    var ongkosGendongNum = parseRupiahInternal(data.ongkosGendong);
+    var totalJasaNum = parseRupiahInternal(data.totalJasa);
+
+    // Values for FAKTUR PEMBELIAN DO
+    var grandTotalFakturPembelian = jumlahKotorNum - totalJasaNum;
+
+    // Values for NOTA DO
+    var jumlahNotaDO = jumlahKotorNum - ongkosGendongNum;
+    var grandTotalNotaDO = jumlahNotaDO - totalJasaNum;
+
+    // Values for NOTA ONGKOS GENDONG
+    var grandTotalOngkosGendong = ongkosGendongNum; // Jasa tidak lagi dikurangkan di sini
+  ?>
+
+  <!-- Invoice Copy 1: Faktur Pembelian DO (Biru) -->
+  <div class="invoice-container" id="invoice-pembelian-do">
+    <div class="top-section-layout">
+        <div class="header-logo-container">
+            <div class="logo-frame">
+                <img src="https://drive.google.com/thumbnail?id=1w7dzZsYnSsBrSZTDVfsmr5S0Yqc2HKnJ" alt="Logo Perusahaan">
+            </div>
+        </div>
+        <div class="invoice-info-right">
+            <div class="detail-item"><label style="font-weight: bold;">No. Nota</label><span class="colon" style="font-weight: bold;">:</span><span class="value" style="font-weight: bold;"><?= data.noNota ?></span></div>
+            <div class="detail-item"><label>Tanggal</label><span class="colon">:</span><span class="value"><?= data.tanggal ?></span></div>
+            <div class="detail-item"><label>Jam Muat</label><span class="colon">:</span><span class="value"><?= data.jamMuat ?></span></div>
+            <div class="detail-item"><label>Nama Driver</label><span class="colon">:</span><span class="value"><?= data.namaDriver ?></span></div>
+            <div class="detail-item"><label>No. Polisi</label><span class="colon">:</span><span class="value"><?= data.noPol ?></span></div>
+        </div>
+    </div>
+    <div class="invoice-title">FAKTUR PEMBELIAN DO</div>
+    <table class="item-table blue-header">
+      <thead>
+        <tr><th>No</th><th>Nama Barang</th><th>Vol.</th><th>Vol.Akhir</th><th>Harga</th><th>Jumlah</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="5">1</td>
+          <td>Material <?= data.jenisPasir ?></td>
+          <td class="text-center" style="border-bottom: 0;" rowspan="4" ><?= vol_driver_val.toFixed(1) ?></td>
+          <td class="text-center" style="border-top: 0; border-bottom: 0;" rowspan="1"><?= volSementara_calc.toFixed(1) ?></td>
+          <td rowspan="5"><?= data.harga ?></td>
+          <td class="text-end" rowspan="5"><?= data.jumlahKotor ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="font-weight: bold; border-top: 0; border-bottom: 0;">Index :</td>
+            <td class="text-center" style="color: red; font-weight: bold; border-top: 0; border-bottom: 0;"><?= data.indexValue ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="border-top: 0; border-bottom: 0;"><?= data.p ?> x <?= data.l ?> x <?= data.t ?></td>
+            <td class="text-center" rowspan= "3" style="font-weight: bold; background-color: #f0f0f0;"><?= (Number(data.volA) || 0).toFixed(1) ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="font-weight: bold; border-bottom: 0;">Volume Tambahan:</td>
+        </tr>
+        <tr>
+            <td class="text-start" style="border-top: 0; border-bottom: 0;"><?= data.p1 ?> x <?= data.l1 ?> x <?= data.t1 ?></td>
+            <td class="text-center" rowspan = "1" style="border-top: 0;"><?= volTambahan_val.toFixed(1) ?></td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>Jasa Bongkar Material Pasir</td>
+            <td></td><td></td><td></td>
+            <td class="text-end" style="color: red;"><?= data.totalJasa ?></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5" class="text-center">Grand Total:</td>
+          <td class="text-end"><?= formatRupiahInternal(grandTotalFakturPembelian) ?></td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="signature-block">
+        <div><p>Penerima,</p><div class="signature-line"></div><div class="signature-name">( <?= data.namaDriver ?> )</div></div>
+        <div><p>Hormat Kami,</p><div class="signature-line"></div><div class="signature-name">( <?= data.mandor ?> )</div></div>
+    </div>
+  </div>
+
+  <!-- UBAH: Invoice Copy 2: Nota DO (Kuning) -->
+  <div class="invoice-container" id="invoice-nota-do">
+    <div class="top-section-layout">
+        <div class="header-logo-container">
+            <div class="logo-frame">
+                <img src="https://drive.google.com/thumbnail?id=1w7dzZsYnSsBrSZTDVfsmr5S0Yqc2HKnJ" alt="Logo Perusahaan">
+            </div>
+        </div>
+        <div class="invoice-info-right">
+            <div class="detail-item"><label style="font-weight: bold;">No. Nota</label><span class="colon" style="font-weight: bold;">:</span><span class="value" style="font-weight: bold;"><?= data.noNota ?></span></div>
+            <div class="detail-item"><label>Tanggal</label><span class="colon">:</span><span class="value"><?= data.tanggal ?></span></div>
+            <div class="detail-item"><label>Jam Muat</label><span class="colon">:</span><span class="value"><?= data.jamMuat ?></span></div>
+            <div class="detail-item"><label>Nama Driver</label><span class="colon">:</span><span class="value"><?= data.namaDriver ?></span></div>
+            <div class="detail-item"><label>No. Polisi</label><span class="colon">:</span><span class="value"><?= data.noPol ?></span></div>
+        </div>
+    </div>
+    <div class="invoice-title">NOTA DO</div>
+    <table class="item-table yellow-header">
+      <thead>
+        <tr><th>No</th><th>Nama Barang</th><th>Vol.</th><th>Vol.Akhir</th><th>Harga</th><th>Jumlah</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="5">1</td>
+          <td>Material <?= data.jenisPasir ?></td>
+          <td class="text-center" style="border-bottom: 0;" rowspan="4" ><?= vol_driver_val.toFixed(1) ?></td>
+          <td class="text-center" style="border-top: 0; border-bottom: 0;" rowspan="1"><?= volSementara_calc.toFixed(1) ?></td>
+          <td rowspan="5"><?= data.harga ?></td>
+          <td class="text-end" rowspan="5"><?= formatRupiahInternal(jumlahNotaDO) ?></td> <!-- UBAH: Jumlah Kotor - Ongkos Gendong -->
+        </tr>
+        <tr>
+            <td class="text-start" style="font-weight: bold; border-top: 0; border-bottom: 0;">Index :</td>
+            <td class="text-center" style="color: red; font-weight: bold; border-top: 0; border-bottom: 0;"><?= data.indexValue ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="border-top: 0; border-bottom: 0;"><?= data.p ?> x <?= data.l ?> x <?= data.t ?></td>
+            <td class="text-center" rowspan= "3" style="font-weight: bold; background-color: #f0f0f0;"><?= (Number(data.volA) || 0).toFixed(1) ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="font-weight: bold; border-bottom: 0;">Volume Tambahan:</td>
+        </tr>
+        <tr>
+            <td class="text-start" style="border-top: 0; border-bottom: 0;"><?= data.p1 ?> x <?= data.l1 ?> x <?= data.t1 ?></td>
+            <td class="text-center" rowspan = "1" style="border-top: 0;"><?= volTambahan_val.toFixed(1) ?></td>
+        </tr>
+        <!-- UBAH: Jasa Bongkar ditambahkan di sini -->
+        <tr>
+            <td>2</td>
+            <td>Jasa Bongkar Material Pasir</td>
+            <td></td><td></td><td></td>
+            <td class="text-end" style="color: red;"><?= data.totalJasa ?></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5" class="text-center">Grand Total:</td>
+          <td class="text-end"><?= formatRupiahInternal(grandTotalNotaDO) ?></td> <!-- UBAH: Grand Total disesuaikan -->
+        </tr>
+      </tfoot>
+    </table>
+    <div class="signature-block">
+        <div><p>Penerima,</p><div class="signature-line"></div><div class="signature-name">( <?= data.namaDriver ?> )</div></div>
+        <div><p>Hormat Kami,</p><div class="signature-line"></div><div class="signature-name">( <?= data.mandor ?> )</div></div>
+    </div>
+  </div>
+
+  <!-- UBAH: Invoice Copy 3: Ongkos Gendong (Oranye) -->
+  <div class="invoice-container" id="invoice-ongkos-gendong">
+    <div class="top-section-layout">
+        <div class="header-logo-container">
+            <div class="logo-frame">
+                <img src="https://drive.google.com/thumbnail?id=1w7dzZsYnSsBrSZTDVfsmr5S0Yqc2HKnJ" alt="Logo Perusahaan">
+            </div>
+        </div>
+        <div class="invoice-info-right">
+            <div class="detail-item"><label style="font-weight: bold;">No. Nota</label><span class="colon" style="font-weight: bold;">:</span><span class="value" style="font-weight: bold;"><?= data.noNota ?></span></div>
+            <div class="detail-item"><label>Tanggal</label><span class="colon">:</span><span class="value"><?= data.tanggal ?></span></div>
+            <div class="detail-item"><label>Jam Muat</label><span class="colon">:</span><span class="value"><?= data.jamMuat ?></span></div>
+            <div class="detail-item"><label>Nama Driver</label><span class="colon">:</span><span class="value"><?= data.namaDriver ?></span></div>
+            <div class="detail-item"><label>No. Polisi</label><span class="colon">:</span><span class="value"><?= data.noPol ?></span></div>
+        </div>
+    </div>
+    <div class="invoice-title">NOTA ONGKOS GENDONG</div>
+    <table class="item-table orange-header">
+      <thead>
+        <tr><th>No</th><th>Nama Barang</th><th>Vol.</th><th>Vol.Akhir</th><th>Harga</th><th>Jumlah</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td rowspan="5">1</td>
+          <td>Ongkos Gendong Material <?= data.jenisPasir ?></td>
+          <td class="text-center" style="border-bottom: 0;" rowspan="4" ><?= vol_driver_val.toFixed(1) ?></td>
+          <td class="text-center" style="border-top: 0; border-bottom: 0;" rowspan="1"><?= volSementara_calc.toFixed(1) ?></td>
+          <td rowspan="5"><?= data.hargaOngkosGendongPerM3 ?></td>
+          <td class="text-end" rowspan="5"><?= data.ongkosGendong ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="font-weight: bold; border-top: 0; border-bottom: 0;">Index :</td>
+            <td class="text-center" style="color: red; font-weight: bold; border-top: 0; border-bottom: 0;"><?= data.indexValue ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="border-top: 0; border-bottom: 0;"><?= data.p ?> x <?= data.l ?> x <?= data.t ?></td>
+            <td class="text-center" rowspan= "3" style="font-weight: bold; background-color: #f0f0f0;"><?= (Number(data.volA) || 0).toFixed(1) ?></td>
+        </tr>
+        <tr>
+            <td class="text-start" style="font-weight: bold; border-bottom: 0;">Volume Tambahan:</td>
+        </tr>
+        <tr>
+            <td class="text-start" style="border-top: 0; border-bottom: 0;"><?= data.p1 ?> x <?= data.l1 ?> x <?= data.t1 ?></td>
+            <td class="text-center" rowspan = "1" style="border-top: 0;"><?= volTambahan_val.toFixed(1) ?></td>
+        </tr>
+        <!-- UBAH: Jasa Bongkar dikosongkan di sini -->
+        <tr>
+            <td>2</td>
+            <td>Jasa Bongkar Material Pasir</td>
+            <td></td><td></td><td></td>
+            <td class="text-end" style="color: red;"></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="5" class="text-center">Grand Total:</td>
+          <td class="text-end"><?= formatRupiahInternal(grandTotalOngkosGendong) ?></td> <!-- UBAH: Grand Total hanya ongkos gendong -->
+        </tr>
+      </tfoot>
+    </table>
+    <div class="signature-block">
+        <div><p>Penerima,</p><div class="signature-line"></div><div class="signature-name">( <?= data.namaDriver ?> )</div></div>
+        <div><p>Hormat Kami,</p><div class="signature-line"></div><div class="signature-name">( <?= data.mandor ?> )</div></div>
+    </div>
+  </div>
+
+</body>
+</html>

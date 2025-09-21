@@ -1,0 +1,884 @@
+﻿<style>
+  .kpi-card { background:#fff; border-radius:12px; padding:16px; box-shadow:0 4px 12px rgba(0,0,0,.06); border-left:4px solid var(--kpi-color,#0d6efd); }
+  .kpi-title { color:#6c757d; font-weight:600; font-size:.9rem; margin-bottom:6px; }
+  .kpi-value { font-size:1.6rem; font-weight:700; }
+  .filter-badge { background:#e9ecef; border-radius:8px; padding:6px 10px; }
+  .table-sticky thead th { position: sticky; top: 0; background:#f8f9fa; z-index:1; }
+  .flatpickr-input { background-color: white !important; }
+</style>
+
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-0 text-primary">Laporan Laba Rugi Depo</h3>
+      <small class="text-muted">Layer Harian (Cashflow) dan Ringkasan Periode</small>
+    </div>
+    <div style="min-width:280px">
+      <input type="text" id="labaRugiTimeFilter" class="form-control" placeholder="Pilih rentang tanggal..." />
+    </div>
+  </div>
+
+  <div class="card mb-3" id="lrGlobalFiltersCard">
+    <div class="card-header py-2">
+      <h6 class="mb-0 text-primary">Filter Global</h6>
+    </div>
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4 col-lg-3">
+          <label class="form-label mb-1">Proyek</label>
+          <select id="lrFilterProject" class="form-select form-select-sm">
+            <option value="">Semua</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4 col-lg-3">
+          <label class="form-label mb-1">Jenis Pasir</label>
+          <select id="lrFilterJenis" class="form-select form-select-sm">
+            <option value="">Semua</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-4 col-lg-3 col-xl-2">
+          <label class="form-label mb-1 d-block">Aksi</label>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary btn-sm" id="lrApplyGlobalFilter"><i class="bi bi-funnel"></i> Terapkan</button>
+            <button class="btn btn-success btn-sm" id="lrExportSpreadsheet"><i class="bi bi-file-earmark-spreadsheet"></i> Ekspor Spreadsheet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs" id="lrTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="lr-harian-tab" data-bs-toggle="tab" data-bs-target="#lrHarian" type="button" role="tab">Operasional Harian</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="lr-periode-tab" data-bs-toggle="tab" data-bs-target="#lrPeriode" type="button" role="tab">Laba Rugi Periode</button>
+    </li>
+  </ul>
+
+  <div class="tab-content mt-3">
+    <!-- HARIAN -->
+    <div class="tab-pane fade show active" id="lrHarian" role="tabpanel">
+      <div class="card mb-3">
+        <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="lrDailyMode" id="lrDailySimple" value="simple" checked>
+            <label class="form-check-label" for="lrDailySimple">Ringkas</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" name="lrDailyMode" id="lrDailyDetail" value="detail">
+            <label class="form-check-label" for="lrDailyDetail">Detail</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="lrDailySimpleWrap">
+        <div class="table-responsive table-sticky" style="max-height:60vh">
+          <table class="table table-bordered table-striped table-sm" id="tbl-lr-daily-simple">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th class="text-end">Vol Penjualan (m³)</th>
+                <th class="text-end">Total Penjualan</th>
+                <th class="text-end">Vol Pembelian (m³)</th>
+                <th class="text-end">Total Pembelian</th>
+                <th class="text-end">Biaya Operasional</th>
+                <th class="text-end">Total Pengeluaran</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-lr-daily-simple"></tbody>
+            <tfoot>
+              <tr class="fw-bold">
+                <td>JUMLAH</td>
+                <td class="text-end" id="sum-lr-vol-jual">-</td>
+                <td class="text-end" id="sum-lr-jual">-</td>
+                <td class="text-end" id="sum-lr-vol-beli">-</td>
+                <td class="text-end" id="sum-lr-beli">-</td>
+                <td class="text-end" id="sum-lr-beban">-</td>
+                <td class="text-end" id="sum-lr-out">-</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div id="lrDailyDetailWrap" style="display:none">
+        <div class="table-responsive table-sticky" style="max-height:60vh">
+          <table class="table table-bordered table-striped table-sm" id="tbl-lr-daily-detail">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Proyek</th>
+                <th class="text-end">Pasir Kering</th>
+                <th class="text-end">Pasir Cuci</th>
+                <th class="text-end">Pasir Kombor</th>
+                <th class="text-end">Total Penjualan</th>
+                <th class="text-end">Pembelian</th>
+                <th class="text-end">BBM</th>
+                <th class="text-end">Konsumsi</th>
+                <th class="text-end">Uang Makan</th>
+                <th class="text-end">Perawatan</th>
+                <th class="text-end">Lain-lain</th>
+                <th class="text-end">Total Pengeluaran</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-lr-daily-detail"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERIODE -->
+    <div class="tab-pane fade" id="lrPeriode" role="tabpanel">
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <div class="kpi-card" style="--kpi-color:#0d6efd">
+            <div class="kpi-title">Pendapatan (Revenue)</div>
+            <div class="kpi-value" id="kpi-lr-revenue">-</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card" style="--kpi-color:#dc3545">
+            <div class="kpi-title">Margin Profit</div>
+            <div class="kpi-value" id="kpi-lr-margin">-</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card" style="--kpi-color:#20c997">
+            <div class="kpi-title">Margin Rata-rata (%)</div>
+            <div class="kpi-value" id="kpi-lr-gross">-</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card" style="--kpi-color:#6c757d">
+            <div class="kpi-title">Beban Operasional</div>
+            <div class="kpi-value" id="kpi-lr-opex">-</div>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="kpi-card" style="--kpi-color:#198754">
+            <div class="kpi-title">Laba Bersih</div>
+            <div class="kpi-value" id="kpi-lr-net">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-header">Share Profit</div>
+        <div class="card-body">
+          <div class="row g-2 align-items-end mb-2">
+            <div class="col-md-3">
+              <label class="form-label mb-1">Pemilik 1</label>
+              <input type="text" id="shareName1" class="form-control form-control-sm" value="Anto">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label mb-1">Persen</label>
+              <input type="number" id="sharePct1" class="form-control form-control-sm" value="70">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label mb-1">Pemilik 2</label>
+              <input type="text" id="shareName2" class="form-control form-control-sm" value="Heri & Yuli">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label mb-1">Persen</label>
+              <input type="number" id="sharePct2" class="form-control form-control-sm" value="30">
+            </div>
+            <div class="col-md-2">
+              <button class="btn btn-primary btn-sm w-100" id="btnRecalcShare">Hitung Share</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+              <thead><tr><th>Pemilik</th><th class="text-end">Persentase</th><th class="text-end">Nominal</th></tr></thead>
+              <tbody id="tbody-share-profit"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Laba Rugi per Proyek</div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm" id="tbl-lr-perproject">
+              <thead>
+                <tr>
+                  <th>Proyek</th>
+                  <th class="text-end">Pendapatan</th>
+                  <th class="text-end">Margin</th>
+                  <th class="text-end">Laba Kotor</th>
+                  <th class="text-end">Beban Operasional</th>
+                  <th class="text-end">Laba Bersih</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-lr-perproject"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3" id="lr-margin-notes-card" style="display:none;">
+        <div class="card-header">Margin Profit per Jenis Pasir</div>
+        <div class="card-body">
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-4 g-3" id="lr-margin-notes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.labaRugiState = {
+    dateRange: null,
+    detailRowsCache: [],
+    projectOptions: [],
+    sandTypes: [],
+    expenseCategories: [],
+    periodSandTypes: [],
+    netProfit: 0,
+    datePicker: null
+  };
+
+  window.initLabaRugiPage = function() {
+    const input = document.getElementById('labaRugiTimeFilter');
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth() - 1, 23);
+    const end = new Date(now.getFullYear(), now.getMonth(), 22);
+    const fp = flatpickr(input, {
+      mode: 'range',
+      dateFormat: 'd-M-Y',
+      defaultDate: [start, end],
+      onChange: function(sel){
+        if (sel.length === 2) {
+          window.labaRugiState.dateRange = sel;
+          refreshAllLR();
+        }
+      }
+    });
+    window.labaRugiState.datePicker = fp;
+    window.labaRugiState.dateRange = [start, end];
+
+    document.getElementById('lrDailySimple').addEventListener('change', toggleDailyMode);
+    document.getElementById('lrDailyDetail').addEventListener('change', toggleDailyMode);
+    document.getElementById('lrApplyGlobalFilter').addEventListener('click', applyGlobalFilter);
+    document.getElementById('btnRecalcShare').addEventListener('click', recalcShare);
+    const exportBtn = document.getElementById('lrExportSpreadsheet');
+    if (exportBtn) exportBtn.addEventListener('click', exportLabaRugiSpreadsheet);
+
+    refreshAllLR();
+  };
+
+  function toggleDailyMode(){
+    const detail = document.getElementById('lrDailyDetail').checked;
+    document.getElementById('lrDailySimpleWrap').style.display = detail ? 'none' : '';
+    document.getElementById('lrDailyDetailWrap').style.display = detail ? '' : 'none';
+    if (detail) {
+      fetchDailyDetail(getGlobalFilters());
+    } else {
+      fetchDailySummary();
+    }
+  }
+
+  function refreshAllLR(){
+    const detailChecked = document.getElementById('lrDailyDetail').checked;
+    const bodySimple = document.getElementById('tbody-lr-daily-simple');
+    if (typeof showLoading === 'function') showLoading();
+    if (bodySimple) bodySimple.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Memuat...</td></tr>';
+
+    google.script.run
+      .withSuccessHandler(resp => {
+        if (!resp || !resp.success) {
+          fetchDailySummary();
+          fetchPeriodSummary();
+          if (detailChecked) fetchDailyDetail();
+          return;
+        }
+
+        const daily = resp.daily || {};
+        renderDailySummary(daily.rows || [], daily.summary || {});
+
+        const period = resp.period || {};
+        if (period.summary) {
+          const s = period.summary;
+          const grossEl = document.getElementById('kpi-lr-gross');
+          if (grossEl) grossEl.textContent = formatPercent(s.marginAverage || 0);
+          const revEl = document.getElementById('kpi-lr-revenue');
+          if (revEl) revEl.textContent = formatRupiah(s.revenue || 0);
+          const marginEl = document.getElementById('kpi-lr-margin');
+          if (marginEl) marginEl.textContent = formatRupiah(s.marginNominal || 0);
+          const opexEl = document.getElementById('kpi-lr-opex');
+          if (opexEl) opexEl.textContent = formatRupiah(s.operasional || 0);
+          const netEl = document.getElementById('kpi-lr-net');
+          if (netEl) netEl.textContent = formatRupiah(s.netProfit || 0);
+        }
+        window.labaRugiState.netProfit = (period.summary && period.summary.netProfit) || 0;
+        const periodRows = period.perProject || [];
+        const sandTypes = period.sandTypes || [];
+        renderPeriodTable(periodRows, sandTypes);
+        setGlobalProjectOptionsFromRows(periodRows);
+        if (Array.isArray(sandTypes)) {
+          setGlobalSandTypes(sandTypes);
+        }
+
+        recalcShare();
+        if (detailChecked) {
+          fetchDailyDetail(getGlobalFilters());
+        } else if (typeof hideLoading === 'function') {
+          hideLoading();
+        }
+      })
+      .withFailureHandler(() => {
+        if (typeof hideLoading === 'function') hideLoading();
+        fetchDailySummary();
+        fetchPeriodSummary();
+        if (detailChecked) fetchDailyDetail();
+      })
+      .labaRugi_getInitData(getDateRangeISO());
+  }
+
+  function renderDailySummary(rows, summary){
+    const body = document.getElementById('tbody-lr-daily-simple');
+    if (!body) return;
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Tidak ada data</td></tr>';
+    } else {
+      body.innerHTML = rows.map(r => {
+        const volJual = (typeof r.penjualanVolume === 'number') ? r.penjualanVolume : parseFloat(r.penjualanVolume) || 0;
+        const volBeli = (typeof r.pembelianVolume === 'number') ? r.pembelianVolume : parseFloat(r.pembelianVolume) || 0;
+        return `<tr><td>${r.tanggal}</td><td class="text-end">${formatVolume(volJual)}</td><td class="text-end">${formatRupiah(r.penjualan || 0)}</td><td class="text-end">${formatVolume(volBeli)}</td><td class="text-end">${formatRupiah(r.pembelian || 0)}</td><td class="text-end">${formatRupiah(r.bebanOperasional || 0)}</td><td class="text-end">${formatRupiah(r.totalPengeluaran || 0)}</td></tr>`;
+      }).join('');
+    }
+    const s = summary || {};
+    const elVolJual = document.getElementById('sum-lr-vol-jual');
+    const elJual = document.getElementById('sum-lr-jual');
+    const elVolBeli = document.getElementById('sum-lr-vol-beli');
+    const elBeli = document.getElementById('sum-lr-beli');
+    const elBeban = document.getElementById('sum-lr-beban');
+    const elOut = document.getElementById('sum-lr-out');
+    if (elVolJual) elVolJual.textContent = formatVolume(s.totalVolumePenjualan || 0);
+    if (elJual) elJual.textContent = formatRupiah(s.totalPenjualan || 0);
+    if (elVolBeli) elVolBeli.textContent = formatVolume(s.totalVolumePembelian || 0);
+    if (elBeli) elBeli.textContent = formatRupiah(s.totalPembelian || 0);
+    if (elBeban) elBeban.textContent = formatRupiah(s.totalBeban || 0);
+    if (elOut) elOut.textContent = formatRupiah(s.totalPengeluaran || 0);
+  }
+
+  function fetchDailySummary(){
+    const body = document.getElementById('tbody-lr-daily-simple');
+    if (body) body.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Memuat...</td></tr>';
+    google.script.run
+      .withSuccessHandler(resp => {
+        if (!resp || !resp.success) {
+          if (body) body.innerHTML = '<tr><td colspan="7" class="text-danger text-center">Gagal memuat</td></tr>';
+          return;
+        }
+        renderDailySummary(resp.rows || [], resp.summary || {});
+      })
+      .withFailureHandler(err => {
+        if (body) body.innerHTML = `<tr><td colspan="7" class="text-danger text-center">${err && (err.message || err.toString && err.toString()) || 'Gagal memuat'}</td></tr>`;
+      })
+      .labaRugi_getDailySummary(getDateRangeISO());
+  }
+
+  function getDetailColumnCount(){
+    const sand = window.labaRugiState.sandTypes || [];
+    const exps = window.labaRugiState.expenseCategories || [];
+    return 2 + (sand.length * 2) + 2 + (sand.length * 2) + 2 + exps.length + 1;
+  }
+
+  function buildDetailHeader(){
+    const table = document.getElementById('tbl-lr-daily-detail');
+    if (!table) return;
+    const sand = window.labaRugiState.sandTypes || [];
+    const exps = window.labaRugiState.expenseCategories || [];
+    const thead = table.querySelector('thead');
+    if (!thead) return;
+
+    const jualCols = sand.length * 2 + 2;
+    const beliCols = sand.length * 2 + 2;
+    const bebanCols = exps.length;
+
+    const row1 = document.createElement('tr');
+    const headerParts = [
+      '<th rowspan="2">Tanggal</th>',
+      '<th rowspan="2">Proyek</th>',
+      `<th class="text-center" colspan="${jualCols}">Penjualan</th>`,
+      `<th class="text-center" colspan="${beliCols}">Pembelian</th>`
+    ];
+    if (bebanCols > 0) {
+      headerParts.push(`<th class="text-center" colspan="${bebanCols}">Pengeluaran</th>`);
+    }
+    headerParts.push('<th rowspan="2" class="text-end">Total Pengeluaran</th>');
+    row1.innerHTML = headerParts.join('');
+
+    const row2 = document.createElement('tr');
+    sand.forEach(j => {
+      const volTh = document.createElement('th');
+      volTh.className = 'text-end';
+      volTh.textContent = `Vol ${j} (m³)`;
+      row2.appendChild(volTh);
+      const rpTh = document.createElement('th');
+      rpTh.className = 'text-end';
+      rpTh.textContent = `Nilai ${j}`;
+      row2.appendChild(rpTh);
+    });
+    const totalVolPenjualan = document.createElement('th');
+    totalVolPenjualan.className = 'text-end';
+    totalVolPenjualan.textContent = 'Total Vol (m³)';
+    row2.appendChild(totalVolPenjualan);
+    const totalPenjualan = document.createElement('th');
+    totalPenjualan.className = 'text-end';
+    totalPenjualan.textContent = 'Total Penjualan';
+    row2.appendChild(totalPenjualan);
+
+    sand.forEach(j => {
+      const volTh = document.createElement('th');
+      volTh.className = 'text-end';
+      volTh.textContent = `Vol ${j} (m³)`;
+      row2.appendChild(volTh);
+      const rpTh = document.createElement('th');
+      rpTh.className = 'text-end';
+      rpTh.textContent = `Nilai ${j}`;
+      row2.appendChild(rpTh);
+    });
+    const totalVolPembelian = document.createElement('th');
+    totalVolPembelian.className = 'text-end';
+    totalVolPembelian.textContent = 'Total Vol (m³)';
+    row2.appendChild(totalVolPembelian);
+    const totalPembelian = document.createElement('th');
+    totalPembelian.className = 'text-end';
+    totalPembelian.textContent = 'Total Pembelian';
+    row2.appendChild(totalPembelian);
+
+    if (bebanCols > 0) {
+      exps.forEach(k => {
+        const th = document.createElement('th');
+        th.className = 'text-end';
+        th.textContent = k;
+        row2.appendChild(th);
+      });
+    }
+
+    thead.innerHTML = '';
+    thead.appendChild(row1);
+    thead.appendChild(row2);
+
+    let tfoot = table.querySelector('tfoot');
+    if (!tfoot) {
+      tfoot = document.createElement('tfoot');
+      table.appendChild(tfoot);
+    }
+    tfoot.innerHTML = '<tr id="tfoot-lr-daily-detail"></tr>';
+  }
+  function renderDetailTable(rows){
+    const body = document.getElementById('tbody-lr-daily-detail');
+    if (!body) return;
+    const sand = window.labaRugiState.sandTypes || [];
+    const exps = window.labaRugiState.expenseCategories || [];
+    const colCount = getDetailColumnCount();
+
+    if (!rows.length) {
+      body.innerHTML = `<tr><td colspan="${colCount}" class="text-center text-muted">Tidak ada data</td></tr>`;
+    } else {
+      body.innerHTML = rows.map(r => {
+        let cells = `<td>${r.tanggal}</td><td>${getProjectLabel(r.project, r.projectDisplay)}</td>`;
+        sand.forEach(j => {
+          const vol = (r.volumeByJenis && r.volumeByJenis[j]) || 0;
+          const val = (r.revenueByJenis && r.revenueByJenis[j]) || 0;
+          cells += `<td class="text-end">${formatVolume(vol)}</td>`;
+          cells += `<td class="text-end">${formatRupiah(val)}</td>`;
+        });
+        cells += `<td class="text-end">${formatVolume(r.totalVolumePenjualan || 0)}</td>`;
+        cells += `<td class="text-end">${formatRupiah(r.totalPenjualan || 0)}</td>`;
+        sand.forEach(j => {
+          const vol = (r.purchaseVolumeByJenis && r.purchaseVolumeByJenis[j]) || 0;
+          const val = (r.purchaseByJenis && r.purchaseByJenis[j]) || 0;
+          cells += `<td class="text-end">${formatVolume(vol)}</td>`;
+          cells += `<td class="text-end">${formatRupiah(val)}</td>`;
+        });
+        cells += `<td class="text-end">${formatVolume(r.pembelianVolumeTotal || 0)}</td>`;
+        cells += `<td class="text-end">${formatRupiah(r.pembelianTotal || 0)}</td>`;
+        exps.forEach(k => {
+          const val = (r.expenseByCategory && r.expenseByCategory[k]) || 0;
+          cells += `<td class="text-end">${formatRupiah(val)}</td>`;
+        });
+        cells += `<td class="text-end">${formatRupiah(r.totalPengeluaran || 0)}</td>`;
+        return `<tr>${cells}</tr>`;
+      }).join('');
+    }
+
+    const totals = { jualVolJenis: {}, jualRpJenis: {}, jualVolTotal: 0, jualRpTotal: 0, beliVolJenis: {}, beliRpJenis: {}, beliVolTotal: 0, beliRpTotal: 0, beban: {}, out: 0 };
+    rows.forEach(r => {
+      sand.forEach(j => {
+        totals.jualVolJenis[j] = (totals.jualVolJenis[j] || 0) + ((r.volumeByJenis && r.volumeByJenis[j]) || 0);
+        totals.jualRpJenis[j] = (totals.jualRpJenis[j] || 0) + ((r.revenueByJenis && r.revenueByJenis[j]) || 0);
+        totals.beliVolJenis[j] = (totals.beliVolJenis[j] || 0) + ((r.purchaseVolumeByJenis && r.purchaseVolumeByJenis[j]) || 0);
+        totals.beliRpJenis[j] = (totals.beliRpJenis[j] || 0) + ((r.purchaseByJenis && r.purchaseByJenis[j]) || 0);
+      });
+      totals.jualVolTotal += (r.totalVolumePenjualan || 0);
+      totals.jualRpTotal += (r.totalPenjualan || 0);
+      totals.beliVolTotal += (r.pembelianVolumeTotal || 0);
+      totals.beliRpTotal += (r.pembelianTotal || 0);
+      exps.forEach(k => {
+        totals.beban[k] = (totals.beban[k] || 0) + ((r.expenseByCategory && r.expenseByCategory[k]) || 0);
+      });
+      totals.out += (r.totalPengeluaran || 0);
+    });
+
+    const tfoot = document.getElementById('tfoot-lr-daily-detail');
+    if (tfoot) {
+      let tf = '<td colspan="2"><strong>JUMLAH</strong></td>';
+      sand.forEach(j => {
+        tf += `<td class="text-end"><strong>${formatVolume(totals.jualVolJenis[j] || 0)}</strong></td>`;
+        tf += `<td class="text-end"><strong>${formatRupiah(totals.jualRpJenis[j] || 0)}</strong></td>`;
+      });
+      tf += `<td class="text-end"><strong>${formatVolume(totals.jualVolTotal || 0)}</strong></td>`;
+      tf += `<td class="text-end"><strong>${formatRupiah(totals.jualRpTotal || 0)}</strong></td>`;
+      sand.forEach(j => {
+        tf += `<td class="text-end"><strong>${formatVolume(totals.beliVolJenis[j] || 0)}</strong></td>`;
+        tf += `<td class="text-end"><strong>${formatRupiah(totals.beliRpJenis[j] || 0)}</strong></td>`;
+      });
+      tf += `<td class="text-end"><strong>${formatVolume(totals.beliVolTotal || 0)}</strong></td>`;
+      tf += `<td class="text-end"><strong>${formatRupiah(totals.beliRpTotal || 0)}</strong></td>`;
+      exps.forEach(k => {
+        tf += `<td class="text-end"><strong>${formatRupiah(totals.beban[k] || 0)}</strong></td>`;
+      });
+      tf += `<td class="text-end"><strong>${formatRupiah(totals.out || 0)}</strong></td>`;
+      tfoot.innerHTML = tf;
+    }
+  }
+
+  function fetchDailyDetail(filter){
+    const body = document.getElementById('tbody-lr-daily-detail');
+    const colCount = getDetailColumnCount();
+    if (typeof showLoading === 'function') showLoading();
+    if (body) body.innerHTML = `<tr><td colspan="${colCount}" class="text-center text-muted">Memuat...</td></tr>`;
+    const source = (filter && typeof filter === 'object') ? filter : getGlobalFilters();
+    const params = {
+      project: (source.project || '').trim(),
+      jenisPasir: (source.jenisPasir || '').trim()
+    };
+    google.script.run
+      .withSuccessHandler(resp => {
+        if (!resp || !resp.success) {
+          if (body) body.innerHTML = `<tr><td colspan="${colCount}" class="text-danger text-center">Gagal memuat</td></tr>`;
+          if (typeof hideLoading === 'function') hideLoading();
+          return;
+        }
+        const rows = resp.rows || [];
+        const meta = resp.meta || {};
+        window.labaRugiState.detailRowsCache = rows;
+        setGlobalProjectOptionsFromRows(rows);
+        if (Object.prototype.hasOwnProperty.call(meta, 'sandTypes')) {
+          setGlobalSandTypes(meta.sandTypes);
+        }
+        const expenseAll = (meta.expenseCategories || []).filter(cat => (cat || '').toLowerCase() !== 'modal belanja');
+        const expenseActive = expenseAll.filter(cat => rows.some(r => Math.abs((r.expenseByCategory && r.expenseByCategory[cat]) || 0) > 0));
+        window.labaRugiState.expenseCategoriesAll = expenseAll;
+        window.labaRugiState.expenseCategories = expenseActive;
+        buildDetailHeader();
+        renderDetailTable(rows);
+        if (typeof hideLoading === 'function') hideLoading();
+      })
+      .withFailureHandler(err => {
+        if (body) body.innerHTML = `<tr><td colspan="${colCount}" class="text-danger text-center">${err && (err.message || err.toString && err.toString()) || 'Gagal memuat'}</td></tr>`;
+        if (typeof hideLoading === 'function') hideLoading();
+      })
+      .labaRugi_getDailyDetail(getDateRangeISO(), params);
+  }
+
+  function setGlobalProjectOptionsFromRows(rows){
+    const seen = new Set();
+    const opts = [];
+    (rows || []).forEach(r => {
+      if (!r || !r.project) return;
+      const key = r.project;
+      if (seen.has(key)) return;
+      seen.add(key);
+      opts.push({ value: key, label: getProjectLabel(r.project, r.projectDisplay) });
+    });
+    window.labaRugiState.projectOptions = opts;
+    populateProjectOptions();
+  }
+
+  function setGlobalSandTypes(types){
+    const unique = [];
+    const seen = new Set();
+    (Array.isArray(types) ? types : []).forEach(type => {
+      const label = (type ?? '').toString().trim();
+      if (!label) return;
+      const key = label.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      unique.push(label);
+    });
+    window.labaRugiState.sandTypes = unique;
+    populateJenisOptions();
+  }
+
+  function populateProjectOptions(){
+    const sel = document.getElementById('lrFilterProject');
+    if (!sel) return;
+    const currentValue = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
+    const options = window.labaRugiState.projectOptions || [];
+    options.forEach(optData => {
+      if (!optData || !optData.value) return;
+      const opt = document.createElement('option');
+      opt.value = optData.value;
+      opt.textContent = optData.label || optData.value;
+      sel.appendChild(opt);
+    });
+    if (currentValue && options.some(o => o && o.value === currentValue)) {
+      sel.value = currentValue;
+    } else {
+      sel.value = '';
+    }
+  }
+
+  function populateJenisOptions(){
+    const sel = document.getElementById('lrFilterJenis');
+    if (!sel) return;
+    const sand = window.labaRugiState.sandTypes || [];
+    const currentValue = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
+    sand.forEach(j => {
+      const opt = document.createElement('option');
+      opt.value = j.toLowerCase();
+      opt.textContent = j;
+      sel.appendChild(opt);
+    });
+    if (currentValue) {
+      const exists = sand.some(j => j.toLowerCase() === currentValue);
+      sel.value = exists ? currentValue : '';
+    }
+  }
+
+  function getGlobalFilters(){
+    const projectSel = document.getElementById('lrFilterProject');
+    const jenisSel = document.getElementById('lrFilterJenis');
+    const project = projectSel && typeof projectSel.value === 'string' ? projectSel.value.trim() : '';
+    const jenis = jenisSel && typeof jenisSel.value === 'string' ? jenisSel.value.trim() : '';
+    return { project, jenisPasir: jenis };
+  }
+
+  function applyGlobalFilter(){
+    const filters = getGlobalFilters();
+    fetchDailyDetail(filters);
+  }
+
+  function fetchPeriodSummary(){
+    google.script.run
+      .withSuccessHandler(resp => {
+        if (!resp || !resp.success) return;
+        const s = resp.summary || {};
+        window.labaRugiState.netProfit = s.netProfit || 0;
+        document.getElementById('kpi-lr-gross').textContent = formatPercent(s.marginAverage || 0);
+        document.getElementById('kpi-lr-revenue').textContent = formatRupiah(s.revenue || 0);
+        document.getElementById('kpi-lr-margin').textContent = formatRupiah(s.marginNominal || 0);
+        document.getElementById('kpi-lr-opex').textContent = formatRupiah(s.operasional || 0);
+        document.getElementById('kpi-lr-net').textContent = formatRupiah(s.netProfit || 0);
+        renderPeriodTable(resp.perProject || [], resp.sandTypes || []);
+      })
+      .withFailureHandler(() => {})
+      .labaRugi_getPeriodSummary(getDateRangeISO());
+  }
+
+  function renderPeriodTable(rows, sandTypesInput){
+    const table = document.getElementById('tbl-lr-perproject');
+    const tbody = document.getElementById('tbody-lr-perproject');
+    if (!table || !tbody) return;
+    const thead = table.querySelector('thead');
+    const sand = (sandTypesInput && sandTypesInput.length ? sandTypesInput : window.labaRugiState.periodSandTypes) || [];
+    window.labaRugiState.periodSandTypes = sand;
+
+    const headers = ['Proyek', 'Pendapatan'];
+    sand.forEach(type => {
+      headers.push(`Vol ${type} (m³)`);
+      headers.push(`Margin ${type}`);
+    });
+    headers.push('Laba Kotor', 'Beban Operasional', 'Laba Bersih');
+
+    if (thead) {
+      const headerRow = document.createElement('tr');
+      headers.forEach((label, idx) => {
+        const th = document.createElement('th');
+        th.textContent = label;
+        if (idx > 0) th.className = 'text-end';
+        headerRow.appendChild(th);
+      });
+      thead.innerHTML = '';
+      thead.appendChild(headerRow);
+    }
+
+    const colCount = headers.length;
+    const notesCard = document.getElementById('lr-margin-notes-card');
+    const notesContainer = document.getElementById('lr-margin-notes');
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="${colCount}" class="text-center text-muted">Tidak ada data</td></tr>`;
+      if (notesCard) notesCard.style.display = 'none';
+      if (notesContainer) notesContainer.innerHTML = '';
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const label = getProjectLabel(r.project, r.projectDisplay);
+      const marginMap = r.marginByJenis || {};
+      const volumeMap = r.volumeByJenis || {};
+      const gross = (typeof r.marginNominal === 'number' ? r.marginNominal : r.grossProfit) || 0;
+      let cells = `<td>${label}</td>`;
+      cells += `<td class="text-end">${formatRupiah(r.revenue || 0)}</td>`;
+      sand.forEach(type => {
+        const vol = volumeMap.hasOwnProperty(type) ? volumeMap[type] : 0;
+        const laba = marginMap.hasOwnProperty(type) ? marginMap[type] : 0;
+        cells += `<td class="text-end">${formatVolume(vol)}</td>`;
+        cells += `<td class="text-end">${formatRupiah(laba)}</td>`;
+      });
+      cells += `<td class="text-end">${formatRupiah(gross)}</td>`;
+      cells += `<td class="text-end">${formatRupiah(r.operasional || 0)}</td>`;
+      cells += `<td class="text-end">${formatRupiah(r.netProfit || 0)}</td>`;
+      return `<tr>${cells}</tr>`;
+    }).join('');
+
+    if (notesCard && notesContainer) {
+      const projectCards = rows.map(r => {
+        const projectLabel = getProjectLabel(r.project, r.projectDisplay);
+        const marginMap = r.marginByJenis || {};
+        const volumeMap = r.volumeByJenis || {};
+        const jenisList = Array.from(new Set([...(sand || []), ...Object.keys(marginMap)])).filter(Boolean);
+        const listItems = jenisList.map(type => {
+          const marginTotal = marginMap[type] || 0;
+          const volumeTotal = volumeMap[type] || 0;
+          const perUnit = volumeTotal > 0 ? Math.round(marginTotal / volumeTotal) : null;
+          const valueClass = perUnit !== null && perUnit < 0 ? 'text-danger' : 'text-primary';
+          const valueHtml = perUnit !== null
+            ? `${formatRupiah(perUnit)}<span class="text-muted fs-6 ms-1">/ m³</span>`
+            : '<span class="text-muted">-</span>';
+          return `<li><span class="fw-semibold">${type}</span>: <span class="${valueClass}">${valueHtml}</span></li>`;
+        });
+        const content = listItems.length ? listItems.join('') : '<li class="text-muted fst-italic">Tidak ada data margin</li>';
+        return `<div class="col-sm-6 col-lg-4 col-xxl-3"><div class="border rounded-3 h-100 p-3 bg-white shadow-sm"><div class="text-muted text-uppercase small mb-2">Margin / m³</div><h6 class="card-title text-primary fw-semibold mb-3">${projectLabel}</h6><ul class="mb-0 ps-3">${content}</ul></div></div>`;
+      });
+
+      if (!projectCards.length) {
+        notesCard.style.display = 'none';
+        notesContainer.innerHTML = '';
+      } else {
+        notesCard.style.display = '';
+        notesContainer.innerHTML = projectCards.join('');
+      }
+    }
+
+  }
+  function exportLabaRugiSpreadsheet(){
+    const filters = getGlobalFilters();
+    if (typeof showLoading === 'function') showLoading('Menyiapkan Spreadsheet...');
+    google.script.run
+      .withSuccessHandler(resp => {
+        if (typeof hideLoading === 'function') hideLoading();
+        if (resp && resp.success) {
+          if (resp.url) {
+            try { window.open(resp.url, '_blank'); } catch (e) {}
+          }
+          if (typeof showAlert === 'function') {
+            showAlert('success', 'Ekspor Berhasil', resp.message || 'Spreadsheet berhasil dibuat.');
+          }
+        } else {
+          if (typeof showAlert === 'function') {
+            showAlert('error', 'Ekspor Gagal', (resp && resp.message) || 'Terjadi kesalahan saat membuat Spreadsheet.');
+          }
+        }
+      })
+      .withFailureHandler(err => {
+        if (typeof hideLoading === 'function') hideLoading();
+        if (typeof showAlert === 'function') {
+          showAlert('error', 'Ekspor Gagal', err && (err.message || err.toString && err.toString()) || 'Terjadi kesalahan.');
+        }
+      })
+      .labaRugi_exportToSpreadsheet(getDateRangeISO(), filters);
+  }
+
+  function toISO(d){
+    return d && d.toISOString ? d.toISOString() : new Date(d).toISOString();
+  }
+
+  function getDateRangeISO(){
+    const range = window.labaRugiState.dateRange || [];
+    return [toISO(range[0]), toISO(range[1])];
+  }
+
+  function formatVolume(value){
+    const num = Number(value);
+    if (!isFinite(num) || isNaN(num)) return '0,00';
+    return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+  }
+
+  function formatRupiah(number){
+    if (number == null || isNaN(number)) return 'Rp 0';
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(number);
+  }
+
+  function formatPercent(value){
+    const num = parseFloat(value);
+    if (num == null || isNaN(num)) return '0%';
+    return new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+  }
+
+  function formatProjectName(name){
+    if (!name) return '-';
+    return String(name).replace(/_/g, ' ').trim();
+  }
+
+  function getProjectLabel(project, display){
+    const label = (display || '').trim();
+    return label ? label : formatProjectName(project);
+  }
+
+  function formatMarginCell(row){
+    if (!row) return '-';
+    const nominal = typeof row.marginNominal === 'number' ? row.marginNominal : row.grossProfit;
+    return formatRupiah(nominal || 0);
+  }
+
+  function recalcShare(){
+    const n1 = document.getElementById('shareName1').value || 'Anto';
+    const p1 = parseFloat(document.getElementById('sharePct1').value || '0');
+    const n2 = document.getElementById('shareName2').value || 'Heri & Yuli';
+    const p2 = parseFloat(document.getElementById('sharePct2').value || '0');
+    const shares = [
+      { name: n1, percent: p1 },
+      { name: n2, percent: p2 }
+    ];
+    const net = typeof window.labaRugiState.netProfit === 'number' ? window.labaRugiState.netProfit : 0;
+    const body = document.getElementById('tbody-share-profit');
+    if (!body) return;
+    body.innerHTML = shares.map(s => {
+      const nominal = Math.round(net * ((parseFloat(s.percent) || 0) / 100));
+      return `<tr><td>${s.name}</td><td class="text-end">${(s.percent || 0)}%</td><td class="text-end">${formatRupiah(nominal || 0)}</td></tr>`;
+    }).join('');
+  }
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

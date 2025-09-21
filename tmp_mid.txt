@@ -1,0 +1,40 @@
+      
+      return filtered;
+  }
+
+  // Memperbarui semua kartu KPI (logika tidak berubah)
+  function updateKpis(kpiData) {
+    const d = window.dashboardDepoState.dom;
+    if (!kpiData) return;
+
+    d.kpis.totalPenjualan.innerHTML = formatRupiah(kpiData.totalPenjualan);
+    d.kpis.totalBiayaPembelian.innerHTML = formatRupiah(kpiData.totalBiayaPembelian);
+    d.kpis.labaKotor.innerHTML = formatRupiah(kpiData.labaKotor);
+    d.kpis.totalRestanBersih.innerHTML = `${(kpiData.totalRestanBersih || 0).toFixed(2)} <span class="unit">m³</span>`;
+
+    renderSalesPurchaseCards(d.kpiContainers.penjualan, kpiData.volumePenjualanPerJenis, kpiData.totalPenjualanPerJenis, 'Jual', '#0d6efd');
+    renderSalesPurchaseCards(d.kpiContainers.pembelian, kpiData.volumePembelianPerJenis, kpiData.totalPembelianPerJenis, 'Beli', '#198754');
+    
+    renderSimpleKpiCards(d.kpiContainers.stok, kpiData.stokPerJenis, 'Stok', 'm³', '#fd7e14');
+    renderSimpleKpiCards(d.kpiContainers.restan, kpiData.restanPerJenis, 'Restan', 'm³', '#20c997', true);
+  }
+  
+  function renderSalesPurchaseCards(container, volumeData, totalData, titlePrefix, color) {
+    container.innerHTML = '';
+    const sandTypes = Object.keys(volumeData || {});
+    if (sandTypes.length === 0) {
+        container.innerHTML = '<div class="col"><p class="text-muted fst-italic">Tidak ada data untuk ditampilkan.</p></div>';
+        return;
+    }
+
+    sandTypes.forEach(jenis => {
+        const volume = volumeData[jenis] || 0;
+        const total = (totalData || {})[jenis] || 0;
+        
+        const col = document.createElement('div');
+        col.className = 'col-lg-6 mb-4';
+        col.innerHTML = `
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="kpi-card h-100" style="--kpi-color: ${color};">
+                        <div class="card-title"><i class="bi bi-box-seam"></i> Volume ${titlePrefix} ${jenis}</div>

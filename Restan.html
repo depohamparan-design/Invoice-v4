@@ -1,0 +1,1342 @@
+<!-- Restan -->
+
+<div class="container-fluid">
+
+  <style>
+
+    .kpi-card { background:#fff; border-radius:12px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.05); transition:transform .2s ease, box-shadow .2s ease; border-left:4px solid var(--kpi-color,#0d6efd); }
+
+    .kpi-card:hover { transform: translateY(-5px); box-shadow:0 6px 16px rgba(0,0,0,0.08); }
+
+    .kpi-card .card-title { font-size:.9rem; font-weight:600; color:#6c757d; margin-bottom:10px; display:flex; align-items:center; }
+
+    .kpi-card .card-title i { margin-right:10px; font-size:1.1rem; color:var(--kpi-color,#0d6efd); }
+
+    .kpi-card .card-value { font-size:1.75rem; font-weight:700; color:#212529; line-height:1.2; }
+
+    .kpi-card .card-value .unit { font-size:.9rem; font-weight:500; color:#495057; margin-left:4px; }
+
+      #restanApplyFilterBtn,
+
+      #restanExportCsvBtn {
+
+        display: inline-flex !important;   /* pastikan horizontal */
+
+        flex-direction: row !important;    /* jangan column */
+
+        align-items: center !important;    /* vertikal rata tengah */
+
+        white-space: nowrap;               /* cegah teks turun */
+
+      }
+
+
+
+      #restanApplyFilterBtn i,
+
+      #restanExportCsvBtn i {
+
+        margin-right: .4rem;   /* spasi antar ikon-teks */
+
+        display: inline-block; /* jangan block */
+
+        vertical-align: middle;
+
+      }
+
+
+
+  </style>
+
+    <div class="d-flex justify-content-between align-items-start mb-2">
+
+      <!-- Left side for the header text -->
+
+      <div class="header-text">
+
+        <h1 class="h4 mb-1 text-primary">Restan</h1>
+
+        <p class="mb-0 text-muted">Manajemen Stok Restan</p>
+
+      </div>
+
+
+
+      <!-- Right side for the form and buttons -->
+
+      <div class="d-flex align-items-center">
+
+        <input type="text" id="restanDateRange" 
+
+              class="form-control form-control-sm me-2"
+
+              placeholder="Pilih rentang tanggal..." style="min-width:240px;" />
+
+
+
+        <button class="btn btn-outline-secondary btn-sm me-2" id="restanApplyFilterBtn">
+
+          <i class="bi bi-filter me-1"></i> Terapkan
+
+        </button>
+
+        <button class="btn btn-outline-success btn-sm" id="restanExportCsvBtn">
+
+          <i class="bi bi-download me-1"></i> Export CSV
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+
+    <hr class="my-3" />
+
+
+
+  <div class="row g-3 mb-3">
+
+    <div class="col-md-4">
+
+      <div class="kpi-card" style="--kpi-color:#198754;"><div class="card-body p-0">
+
+        <div class="card-title"><i class="bi bi-arrow-down-circle"></i> Restan Masuk (IN)</div>
+
+        <div class="h4 mb-0" id="restanTotalIn">0.0 m³</div>
+
+      </div></div>
+
+    </div>
+
+    <div class="col-md-4">
+
+      <div class="kpi-card" style="--kpi-color:#dc3545;"><div class="card-body p-0">
+
+        <div class="card-title"><i class="bi bi-arrow-up-circle"></i> Restan Keluar (OUT)</div>
+
+        <div class="h4 mb-0" id="restanTotalOut">0.0 m³</div>
+
+      </div></div>
+
+    </div>
+
+    <div class="col-md-4">
+
+      <div class="kpi-card" style="--kpi-color:#0d6efd;"><div class="card-body p-0">
+
+        <div class="card-title"><i class="bi bi-bounding-box-circles"></i> Restan Saat Ini (NET)</div>
+
+        <div class="h4 mb-0" id="restanTotalNet">0.0 m³</div>
+
+      </div></div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card shadow-sm mb-3">
+
+    <div class="card-header py-2"><strong>Saldo Restan per Jenis</strong></div>
+
+    <div class="card-body">
+
+      <div class="table-responsive">
+
+        <table class="table table-sm table-bordered mb-0" id="restanByJenisTable">
+
+          <thead><tr><th>Jenis Pasir</th><th class="text-end">IN</th><th class="text-end">OUT</th><th class="text-end">NET</th></tr></thead>
+
+          <tbody></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card shadow-sm mb-3">
+
+    <div class="card-header py-2"><strong>Penyesuaian Restan</strong></div>
+
+    <div class="card-body">
+
+      <form id="restanAdjForm" class="row g-2 align-items-end">
+
+        <div class="col-md-2">
+
+          <label class="form-label">Tanggal</label>
+
+          <input type="text" id="restanAdjTanggal" class="form-control form-control-sm" placeholder="DD/MM/YYYY" />
+
+        </div>
+
+        <div class="col-md-3">
+
+          <label class="form-label">Jenis Pasir</label>
+
+          <select id="restanAdjJenis" class="form-select form-select-sm"><option value="">- pilih jenis -</option><option value="Pasir Kering">Pasir Kering</option><option value="Pasir Kombor">Pasir Kombor</option></select>
+
+        </div>
+
+        <div class="col-md-2">
+
+          <label class="form-label">Arah</label>
+
+          <select id="restanAdjArah" class="form-select form-select-sm">
+
+            <option value="IN">IN (Masuk)</option>
+
+            <option value="OUT" selected>OUT (Keluar)</option>
+
+          </select>
+
+        </div>
+
+        <div class="col-md-2">
+
+          <label class="form-label">Volume (m³)</label>
+
+          <input type="number" step="0.1" min="0.1" id="restanAdjVolume" class="form-control form-control-sm" placeholder="0.0" />
+
+        </div>
+
+        <div class="col-md-3">
+
+          <label class="form-label">Supplier (opsional)</label>
+
+          <input type="text" id="restanAdjSupplier" class="form-control form-control-sm" placeholder="Supplier" />
+
+        </div>
+
+        <div class="col-md-12">
+
+          <label class="form-label">Catatan</label>
+
+          <input type="text" id="restanAdjCatatan" class="form-control form-control-sm" placeholder="Keterangan penyesuaian" />
+
+        </div>
+
+        <div class="col-md-12 text-end">
+
+          <button type="submit" class="btn btn-primary btn-sm">Simpan Penyesuaian</button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <div class="card shadow-sm mb-4">
+
+    <div class="card-header py-2"><strong>Riwayat Pergerakan Restan</strong></div>
+
+    <div class="card-body">
+
+      <div id="restanTrend" class="mb-3"></div>
+
+      <div class="table-responsive">
+
+        <table class="table table-sm table-striped" id="restanMovementsTable">
+
+          <thead>
+
+            <tr>
+
+              <th>Tanggal</th><th>Ref</th><th>Sumber</th><th>Arah</th><th>Jenis</th><th>Supplier</th><th class="text-end">Volume</th><th>Catatan</th><th>User</th><th>Aksi</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody></tbody>
+
+        </table>
+
+      </div>
+
+      <div class="d-flex align-items-center justify-content-between mt-2">
+
+        <div class="d-flex align-items-center gap-2">
+
+          <label for="restanRowsPerPageSelect" class="form-label mb-0 small">Rows:</label>
+
+          <select id="restanRowsPerPageSelect" class="form-select form-select-sm" style="width:auto;">
+
+            <option value="10">10</option>
+
+            <option value="25" selected>25</option>
+
+            <option value="50">50</option>
+
+            <option value="100">100</option>
+
+          </select>
+
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="restanPrevPageBtn">Prev</button>
+
+          <span id="restanPageInfo" class="small text-muted">Halaman 1</span>
+
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="restanNextPageBtn">Next</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Modal Edit Penyesuaian Restan -->
+
+<div class="modal fade" id="restanEditModal" tabindex="-1" aria-labelledby="restanEditModalLabel" aria-hidden="true">
+
+  <div class="modal-dialog">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h5 class="modal-title" id="restanEditModalLabel">Edit Penyesuaian Restan</h5>
+
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <form id="restanEditForm" class="row g-2">
+
+          <div class="col-md-4">
+
+            <label class="form-label">Tanggal</label>
+
+            <input type="text" id="restanEditTanggal" class="form-control form-control-sm" placeholder="DD/MM/YYYY" />
+
+          </div>
+
+          <div class="col-md-8">
+
+            <label class="form-label">Jenis Pasir</label>
+
+            <select id="restanEditJenis" class="form-select form-select-sm">
+
+              <option value="">- pilih jenis -</option>
+
+              <option value="Pasir Kering">Pasir Kering</option>
+
+              <option value="Pasir Kombor">Pasir Kombor</option>
+
+            </select>
+
+          </div>
+
+          <div class="col-md-4">
+
+            <label class="form-label">Arah</label>
+
+            <select id="restanEditArah" class="form-select form-select-sm">
+
+              <option value="IN">IN (Masuk)</option>
+
+              <option value="OUT">OUT (Keluar)</option>
+
+            </select>
+
+          </div>
+
+          <div class="col-md-4">
+
+            <label class="form-label">Volume (m³)</label>
+
+            <input type="number" step="0.1" min="0.1" id="restanEditVolume" class="form-control form-control-sm" placeholder="0.0" />
+
+          </div>
+
+          <div class="col-md-12">
+
+            <label class="form-label">Catatan</label>
+
+            <input type="text" id="restanEditCatatan" class="form-control form-control-sm" placeholder="Keterangan" />
+
+          </div>
+
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+
+        <button type="button" class="btn btn-primary btn-sm" id="restanEditSaveBtn">Simpan</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+
+(function(){
+
+  function restan_getDefaultRange() { const today = new Date(); const start = new Date(today.getFullYear(), today.getMonth() - 1, 23); const end = new Date(today.getFullYear(), today.getMonth(), 22); return { start, end }; }
+
+
+
+const state = { data: null, fp: null, rowsPerPage: 25, currentPage: 1, _rows: [], canUpdate: true, _loadingToken: 0, _isLoading: false };
+
+  // Expose to window to avoid scope issues in Apps Script protected handlers
+
+  try { window.state = state; } catch (e) {}
+
+
+
+  // Cache elemen untuk mengurangi querySelector berulang
+
+  const els = {
+
+    totalIn: document.getElementById('restanTotalIn'),
+
+    totalOut: document.getElementById('restanTotalOut'),
+
+    totalNet: document.getElementById('restanTotalNet'),
+
+    byJenisTbody: document.querySelector('#restanByJenisTable tbody'),
+
+    movementsTbody: document.querySelector('#restanMovementsTable tbody'),
+
+    trend: document.getElementById('restanTrend'),
+
+    pageInfo: document.getElementById('restanPageInfo')
+
+  };
+
+
+
+  function restan_formatDateDMY(value) {
+
+    if (!value) return '';
+
+    const date = value instanceof Date ? value : new Date(value);
+
+    if (!(date instanceof Date) || Number.isNaN(date.valueOf())) return '';
+
+    const day = String(date.getDate()).padStart(2, '0');
+
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year}`;
+
+  }
+
+
+
+  function restan_formatDateISO(value) {
+
+    if (!value) return '';
+
+    const date = value instanceof Date ? value : new Date(value);
+
+    if (!(date instanceof Date) || Number.isNaN(date.valueOf())) return '';
+
+    const day = String(date.getDate()).padStart(2, '0');
+
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+
+    const year = date.getFullYear();
+
+    return `${year}-${month}-${day}`;
+
+  }
+
+
+
+  function restan_parseDMY(value) {
+
+    if (!value) return null;
+
+    const parts = (value || '').split(/[\/-]/).map(p => p.trim()).filter(Boolean);
+
+    if (parts.length < 3) return null;
+
+    const day = parseInt(parts[0], 10);
+
+    const month = parseInt(parts[1], 10);
+
+    const year = parseInt(parts[2], 10);
+
+    if (!day || !month || !year) return null;
+
+    const date = new Date(year, month - 1, day);
+
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+
+    return date;
+
+  }
+
+
+
+  function restan_getDateFromInput(inputEl) {
+
+    if (!inputEl) return null;
+
+    if (inputEl._flatpickr && Array.isArray(inputEl._flatpickr.selectedDates) && inputEl._flatpickr.selectedDates.length) {
+
+      return inputEl._flatpickr.selectedDates[0];
+
+    }
+
+    return restan_parseDMY(inputEl.value || '');
+
+  }
+
+
+
+  function fmtVol(n){ const v = parseFloat(n)||0; return v.toFixed(1) + ' m³'; }
+
+  function setToday(){
+
+    try {
+
+      const input = document.getElementById('restanAdjTanggal');
+
+      if (!input) return;
+
+      const today = new Date();
+
+      if (input._flatpickr) { input._flatpickr.setDate(today, true); }
+
+      else { input.value = restan_formatDateDMY(today); }
+
+    } catch(e){}
+
+  }
+
+
+
+  function renderSummary(summary){
+
+    if (!summary) return;
+
+    if (els.totalIn) els.totalIn.textContent = fmtVol(summary.totalIn || 0);
+
+    if (els.totalOut) els.totalOut.textContent = fmtVol(summary.totalOut || 0);
+
+    if (els.totalNet) els.totalNet.textContent = fmtVol(summary.totalNet || 0);
+
+    const entries = Object.entries(summary.byJenis || {}).sort((a,b)=> a[0].localeCompare(b[0]));
+
+    let html = '';
+
+    for (const [jenis, v] of entries) {
+
+      html += `<tr><td>${jenis}</td><td class="text-end">${fmtVol(v.in)}</td><td class="text-end">${fmtVol(v.out)}</td><td class="text-end fw-bold">${fmtVol(v.net)}</td></tr>`;
+
+    }
+
+    if (els.byJenisTbody) els.byJenisTbody.innerHTML = html;
+
+  }
+
+
+
+  function renderMovements(list){
+
+    const rows = list||[];
+
+    let html = '';
+
+    for (const mv of rows) {
+
+      const d = mv.tanggal ? new Date(mv.tanggal) : null;
+
+      const tglStr = restan_formatDateDMY(d);
+
+      const tglIso = restan_formatDateISO(d);
+
+      const isManual = String(mv.sumber||'').toLowerCase().indexOf('penyesuaian') !== -1;
+
+      const actions = (isManual && state.canUpdate) ? `<div class="btn-group btn-group-sm" role="group">
+
+        <button class="btn btn-outline-primary" data-action="edit" data-ts="${mv.ts||''}"
+
+          data-tanggal="${tglIso}" data-jenis="${mv.jenisPasir||''}" data-arah="${mv.arah||''}"
+
+          data-volume="${(parseFloat(mv.volume)||0).toFixed(1)}" data-catatan="${String(mv.catatan||'').replace(/\"/g,'&quot;')}"><i class="bi bi-pencil"></i></button>
+
+        <button class="btn btn-outline-danger" data-action="delete" data-ts="${mv.ts||''}"><i class="bi bi-trash"></i></button>
+
+      </div>` : '';
+
+      html += `<tr><td>${tglStr}</td><td>${mv.ref||''}</td><td>${mv.sumber||''}</td><td>${mv.arah||''}</td><td>${mv.jenisPasir||''}</td><td>${mv.supplier||''}</td><td class="text-end">${(parseFloat(mv.volume)||0).toFixed(1)}</td><td>${mv.catatan||''}</td><td>${mv.user||''}</td><td>${actions}</td></tr>`;
+
+    }
+
+    if (els.movementsTbody) els.movementsTbody.innerHTML = html;
+
+  }
+
+
+
+  function renderJenisOptions(options){
+
+    const sel = document.getElementById('restanAdjJenis');
+
+    if (sel) sel.innerHTML = '<option value="">- pilih jenis -</option><option value="Pasir Kering">Pasir Kering</option><option value="Pasir Kombor">Pasir Kombor</option>';
+
+  }
+
+
+
+  function buildTrend(list){
+
+    // Aggregate per day: {date: {in, out}}
+
+    const agg = {};
+
+    (list||[]).forEach(m => {
+
+      const d = m.tanggal ? new Date(m.tanggal) : null;
+
+      if (!d) return;
+
+      const key = d.toISOString().slice(0,10);
+
+      if (!agg[key]) agg[key] = {in:0,out:0};
+
+      if (m.arah === 'IN') agg[key].in += parseFloat(m.volume)||0; else agg[key].out += parseFloat(m.volume)||0;
+
+    });
+
+    const entries = Object.entries(agg).sort((a,b)=> a[0].localeCompare(b[0]));
+
+    if (!entries.length) { if (els.trend) els.trend.innerHTML = ''; return; }
+
+    // Render simple bar trend
+
+    const maxVal = Math.max(...entries.map(([_,v]) => Math.max(v.in, v.out)) , 1);
+
+    const html = [`<div class="small text-muted mb-1">Tren IN/OUT per Hari</div><div class="d-flex gap-1 align-items-end" style="height:120px;">`];
+
+    entries.forEach(([date, v]) => {
+
+      const inH = Math.round((v.in/maxVal)*100);
+
+      const outH = Math.round((v.out/maxVal)*100);
+
+      html.push(`<div class="d-flex flex-column align-items-center" title="${date}
+
+IN: ${v.in.toFixed(1)}
+
+OUT: ${v.out.toFixed(1)}" style="width:14px;">
+
+        <div style="height:${outH}px;width:100%;background:#dc3545"></div>
+
+        <div style="height:${inH}px;width:100%;background:#198754;margin-top:2px"></div>
+
+      </div>`);
+
+    });
+
+    html.push('</div>');
+
+    if (els.trend) els.trend.innerHTML = html.join('');
+
+  }
+
+
+
+  function scheduleTrend(list){
+
+    const cb = () => buildTrend(list);
+
+    try { requestIdleCallback(cb, {timeout: 600}); } catch(e) { setTimeout(cb, 0); }
+
+  }
+
+
+
+  function load(){
+
+    if (state._isLoading) return;
+
+    state._isLoading = true;
+
+    const token = ++state._loadingToken;
+
+    showLoading && showLoading('Memuat data restan...');
+
+    const dates = (state.fp && state.fp.selectedDates) ? state.fp.selectedDates : [];
+
+    const start = dates[0] ? dates[0].toISOString().slice(0,10) : null;
+
+    const end = dates[1] ? dates[1].toISOString().slice(0,10) : null;
+
+    // Render cepat dari cache sessionStorage (fallback cepat)
+
+    try {
+
+      const cacheKey = 'restan:cache:v1:' + (start||'') + ':' + (end||'');
+
+      const cachedStr = sessionStorage.getItem(cacheKey) || localStorage.getItem(cacheKey);
+
+      if (cachedStr) {
+
+        const cached = JSON.parse(cachedStr);
+
+        if (cached && cached.success) {
+
+          renderSummary(cached.summary);
+
+          renderMovements(cached.movements);
+
+          scheduleTrend(cached.movements);
+
+        }
+
+      }
+
+    } catch (e) { /* ignore */ }
+
+    let slowTimer = setTimeout(() => { try { showToast && showToast('Menampilkan data cache sementara...'); } catch(e){} }, 2000);
+
+    google.script.run
+
+      .withSuccessHandler(resp => {
+
+        if (token !== state._loadingToken) return;
+
+        hideLoading && hideLoading();
+
+        try { console.log('restan_getInitialData response:', resp); } catch(e){}
+
+        if (!(resp && resp.success)) {
+
+          const msg = (resp && resp.message) ? String(resp.message) : 'Gagal memuat data';
+
+          showAlert && showAlert('error','Gagal', msg);
+
+          state._isLoading = false; clearTimeout(slowTimer);
+
+          return;
+
+        }
+
+        state.data = resp;
+
+        state.canUpdate = (resp && resp.permissions && typeof resp.permissions.update !== 'undefined')
+
+          ? !!resp.permissions.update
+
+          : ((resp && typeof resp.canUpdate !== 'undefined') ? !!resp.canUpdate : true);
+
+        renderSummary(resp.summary);
+
+        renderMovements(resp.movements);
+
+        scheduleTrend(resp.movements);
+
+        // jenisOptions tidak digunakan; hanya 2 jenis (Pasir Kering/Kombor)
+
+        setToday();
+
+        try {
+
+          // Sembunyikan kolom Aksi jika tidak punya izin update
+
+          if (!state.canUpdate) {
+
+            const ths = document.querySelectorAll('#restanMovementsTable thead th');
+
+            if (ths && ths.length) ths[ths.length-1].classList.add('d-none');
+
+            const rows = document.querySelectorAll('#restanMovementsTable tbody tr');
+
+            rows.forEach(r => { const tds=r.querySelectorAll('td'); if (tds.length) tds[tds.length-1].classList.add('d-none'); });
+
+          }
+
+        } catch (e) {}
+
+        // Siapkan pagination sederhana berbasis DOM
+
+        restan_setupPagination();
+
+        // Simpan ke cache sessionStorage untuk fallback cepat berikutnya
+
+        try {
+
+          const cacheKey = 'restan:cache:v1:' + (start||'') + ':' + (end||'');
+
+          const str = JSON.stringify(resp);
+
+          sessionStorage.setItem(cacheKey, str);
+
+          try { localStorage.setItem(cacheKey, str); } catch(e){}
+
+        } catch (e) { /* ignore */ }
+
+        state._isLoading = false; clearTimeout(slowTimer);
+
+      })
+
+      .withFailureHandler(err => { 
+
+        if (token !== state._loadingToken) return;
+
+        hideLoading && hideLoading(); state._isLoading = false; clearTimeout(slowTimer);
+
+        try { console.error('restan_getInitialData failed:', err); } catch(e){};
+
+        try {
+
+          const cacheKey = 'restan:cache:v1:' + (start||'') + ':' + (end||'');
+
+          const cachedStr = localStorage.getItem(cacheKey) || sessionStorage.getItem(cacheKey);
+
+          if (cachedStr) {
+
+            const cached = JSON.parse(cachedStr);
+
+            if (cached && cached.success) {
+
+              renderSummary(cached.summary);
+
+              renderMovements(cached.movements);
+
+              scheduleTrend(cached.movements);
+
+              restan_setupPagination();
+
+              showAlert && showAlert('warning','Offline','Gagal ke server, menampilkan data terakhir dari cache.');
+
+              return;
+
+            }
+
+          }
+
+        } catch (e) { /* ignore */ }
+
+        showAlert && showAlert('error','Error Server', err && (err.message || String(err)) || 'Error');
+
+      })
+
+      .restan_getInitialData(start, end);
+
+  }
+
+
+
+  let editingTs = null;
+
+  document.getElementById('restanAdjForm')?.addEventListener('submit', function(e){
+
+    e.preventDefault();
+
+    const tanggalInput = document.getElementById('restanAdjTanggal');
+
+    const tanggalValue = restan_getDateFromInput(tanggalInput);
+
+    if (!tanggalValue) { showAlert && showAlert('warning','Validasi','Tanggal tidak valid.'); return; }
+
+    const payload = {
+
+      tanggal: restan_formatDateISO(tanggalValue),
+
+      jenisPasir: document.getElementById('restanAdjJenis').value,
+
+      arah: document.getElementById('restanAdjArah').value,
+
+      volume: parseFloat(document.getElementById('restanAdjVolume').value) || 0,
+
+      catatan: document.getElementById('restanAdjCatatan').value
+
+    };
+
+    if (!payload.jenisPasir) { showAlert && showAlert('warning','Validasi','Jenis Pasir wajib dipilih.'); return; }
+
+    if (!(payload.volume > 0)) { showAlert && showAlert('warning','Validasi','Volume harus lebih dari 0.'); return; }
+
+
+
+    showLoading && showLoading('Menyimpan penyesuaian...');
+
+    const runner = google.script.run
+
+      .withSuccessHandler(resp => {
+
+        hideLoading && hideLoading();
+
+        if (resp && resp.success) {
+
+          showAlert && showAlert('success','Berhasil','Penyesuaian restan tersimpan.');
+
+          load();
+
+          document.getElementById('restanAdjVolume').value = '';
+
+          document.getElementById('restanAdjCatatan').value = '';
+
+          editingTs = null;
+
+        } else {
+
+          showAlert && showAlert('error','Gagal', resp && resp.message || 'Gagal menyimpan');
+
+        }
+
+      })
+
+      .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error Server', err.message || err); })
+
+    if (editingTs) {
+
+      runner.restan_hardEditAdjustment(editingTs, payload);
+
+    } else {
+
+      runner.restan_saveAdjustment(payload);
+
+    }
+
+  });
+
+
+
+  window.initRestanPage = function(){
+
+    try {
+
+      if (!state.fp) {
+
+        const range = restan_getDefaultRange();
+
+        state.fp = flatpickr(document.getElementById('restanDateRange'), {
+
+          mode: 'range',
+
+          dateFormat: 'd/m/Y',
+
+          defaultDate: [range.start, range.end],
+
+          onChange: (selectedDates) => {
+
+            if (selectedDates && selectedDates.length) {
+
+              state.filters.start = selectedDates[0];
+
+              state.filters.end = selectedDates.length > 1 ? selectedDates[1] : selectedDates[0];
+
+              restan_reload();
+
+            }
+
+          }
+
+        });
+
+        if (state.fp) {
+
+          state.fp.setDate([range.start, range.end], false);
+
+        }
+
+        state.filters.start = range.start;
+
+        state.filters.end = range.end;
+
+      }
+
+    } catch (e) { console.warn('flatpickr range init failed', e); }
+
+    try {
+
+      const adj = document.getElementById('restanAdjTanggal');
+
+      if (adj && !adj._flatpickr) {
+
+        flatpickr(adj, { dateFormat: 'd/m/Y', defaultDate: new Date(), allowInput: true });
+
+      }
+
+    } catch (e) { console.warn('flatpickr single init failed', e); }
+
+    load();
+
+  };
+
+
+
+  // Filter & Export handlers
+
+  document.getElementById('restanApplyFilterBtn')?.addEventListener('click', function(){ load(); });
+
+  document.getElementById('restanExportCsvBtn')?.addEventListener('click', function(){
+
+    const rows = [['Tanggal','Ref','Sumber','Arah','Jenis','Supplier','Volume','Catatan','User']];
+
+    const list = (state.data && state.data.movements) || [];
+
+    list.forEach(m => {
+
+      const d = m.tanggal ? new Date(m.tanggal) : null;
+
+      const tgl = d ? d.toISOString().slice(0,10) : '';
+
+      rows.push([tgl, m.ref||'', m.sumber||'', m.arah||'', m.jenisPasir||'', m.supplier||'', (parseFloat(m.volume)||0).toFixed(1), m.catatan||'', m.user||'']);
+
+    });
+
+    const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('
+
+');
+
+    const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+
+    const dates = (state.fp && state.fp.selectedDates) ? state.fp.selectedDates : [];
+
+    const start = dates[0] ? dates[0].toISOString().slice(0,10) : '';
+
+    const end = dates[1] ? dates[1].toISOString().slice(0,10) : '';
+
+    a.href = url;
+
+    a.download = `restan_movements_${start}_${end}.csv`;
+
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+
+    URL.revokeObjectURL(url);
+
+  });
+
+
+
+  // Inisialisasi Flatpickr dilakukan via initRestanPage saja (hindari duplikasi)
+
+})();
+
+</script>
+
+<script>
+
+
+
+  // Delegasi aksi edit/hapus: gunakan satu alur (modal + hard delete)
+
+
+
+  // Pagination berbasis DOM rows (cepat & sederhana)
+
+  function restan_setupPagination(){
+
+    const tbody = document.querySelector('#restanMovementsTable tbody');
+
+    state._rows = Array.from(tbody ? tbody.children : []);
+
+    state.currentPage = 1;
+
+    restan_applyPage();
+
+  }
+
+  function restan_applyPage(){
+
+    const rows = state._rows || [];
+
+    const rpp = state.rowsPerPage;
+
+    const total = rows.length;
+
+    const maxPage = Math.max(1, Math.ceil(total / rpp));
+
+    if (state.currentPage > maxPage) state.currentPage = maxPage;
+
+    const startIdx = (state.currentPage - 1) * rpp;
+
+    const endIdx = Math.min(startIdx + rpp, total);
+
+    rows.forEach((tr, idx) => { tr.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none'; });
+
+    const pageInfo = document.getElementById('restanPageInfo');
+
+    if (pageInfo) pageInfo.textContent = `Halaman ${state.currentPage} dari ${maxPage}`;
+
+  }
+
+  document.getElementById('restanRowsPerPageSelect')?.addEventListener('change', function(e){
+
+    state.rowsPerPage = parseInt(e.target.value||'25',10)||25;
+
+    state.currentPage = 1;
+
+    restan_applyPage();
+
+  });
+
+  document.getElementById('restanPrevPageBtn')?.addEventListener('click', function(){
+
+    if (state.currentPage>1){ state.currentPage--; restan_applyPage(); }
+
+  });
+
+  document.getElementById('restanNextPageBtn')?.addEventListener('click', function(){
+
+    const total = (state._rows||[]).length;
+
+    const maxPage = Math.max(1, Math.ceil(total / state.rowsPerPage));
+
+    if (state.currentPage<maxPage){ state.currentPage++; restan_applyPage(); }
+
+  });
+
+// Delegasi aksi edit/hapus pakai modal
+
+(function(){
+
+  let editingTs = null;
+
+  let editModal = null;
+
+  const tbl = document.querySelector('#restanMovementsTable');
+
+  if (!tbl) return;
+
+  tbl.addEventListener('click', function(ev){
+
+    const btn = ev.target.closest('button');
+
+    if (!btn) return;
+
+    const ts = btn.getAttribute('data-ts');
+
+    const action = btn.getAttribute('data-action');
+
+    if (!ts || !action) return;
+
+    if (action === 'delete') {
+
+      // Konfirmasi dengan SweetAlert (fallback ke confirm jika tidak ada)
+
+      const doDelete = () => {
+
+        if (typeof showLoading==='function') showLoading('Menghapus penyesuaian...');
+
+        google.script.run
+
+          .withSuccessHandler(resp => {
+
+            if (typeof hideLoading==='function') hideLoading();
+
+            if (resp && resp.success) {
+
+              if (typeof window.initRestanPage==='function') window.initRestanPage();
+
+              if (typeof Swal!== 'undefined') Swal.fire('Berhasil','Penyesuaian berhasil dihapus.','success');
+
+              else if (typeof showAlert==='function') showAlert('success','Berhasil','Penyesuaian berhasil dihapus.');
+
+            } else {
+
+              const msg = (resp && resp.message) || 'Gagal menghapus';
+
+              if (typeof Swal!== 'undefined') Swal.fire('Gagal', msg, 'error');
+
+              else if (typeof showAlert==='function') showAlert('error','Gagal', msg);
+
+            }
+
+          })
+
+          .withFailureHandler(err => { if (typeof hideLoading==='function') hideLoading(); const msg=(err && (err.message||String(err)))||'Error'; if (typeof Swal!== 'undefined') Swal.fire('Error Server', msg, 'error'); else if (typeof showAlert==='function') showAlert('error','Error Server', msg); })
+
+          .restan_hardDeleteAdjustment(ts);
+
+      };
+
+      if (typeof Swal!== 'undefined') {
+
+        Swal.fire({
+
+          title: 'Hapus Penyesuaian?',
+
+          text: 'Data akan dihapus permanen.',
+
+          icon: 'warning',
+
+          showCancelButton: true,
+
+          confirmButtonText: 'Ya, Hapus',
+
+          cancelButtonText: 'Batal'
+
+        }).then(r => { if (r.isConfirmed) doDelete(); });
+
+      } else {
+
+        if (confirm('Hapus penyesuaian ini? Data akan dihapus permanen.')) doDelete();
+
+      }
+
+      return;
+
+    }
+
+    if (action === 'edit') {
+
+      const tglIso = btn.getAttribute('data-tanggal') || '';
+
+      const arah = btn.getAttribute('data-arah') || '';
+
+      const jenis = btn.getAttribute('data-jenis') || '';
+
+      const volume = btn.getAttribute('data-volume') || '';
+
+      const catatan = btn.getAttribute('data-catatan') || '';
+
+      const tanggalInput = document.getElementById('restanEditTanggal');
+
+      let parsedDate = null;
+
+      if (tglIso) {
+
+        const tempDate = new Date(tglIso);
+
+        if (tempDate instanceof Date && !Number.isNaN(tempDate.valueOf())) { parsedDate = tempDate; }
+
+      }
+
+      if (!parsedDate) parsedDate = new Date();
+
+      if (tanggalInput) {
+
+        if (tanggalInput._flatpickr) { tanggalInput._flatpickr.setDate(parsedDate, true); }
+
+        else { tanggalInput.value = restan_formatDateDMY(parsedDate); }
+
+      }
+
+      document.getElementById('restanEditJenis').value = jenis;
+
+      document.getElementById('restanEditArah').value = arah;
+
+      document.getElementById('restanEditVolume').value = volume;
+
+      document.getElementById('restanEditCatatan').value = catatan;
+
+      editingTs = ts;
+
+      if (!editModal) editModal = new bootstrap.Modal(document.getElementById('restanEditModal'));
+
+      try { const el = document.getElementById('restanEditTanggal'); if (el && !el._flatpickr) { flatpickr(el, { dateFormat: 'd/m/Y', allowInput: true }); } } catch (e) {}
+
+      editModal.show();
+
+    }
+
+  });
+
+
+
+  document.getElementById('restanEditSaveBtn')?.addEventListener('click', function(){
+
+    if (!editingTs) { if (typeof showAlert==='function') showAlert('warning','Validasi','Tidak ada data yang dipilih untuk diedit.'); return; }
+
+    const tanggalInput = document.getElementById('restanEditTanggal');
+
+    const tanggalValue = restan_getDateFromInput(tanggalInput);
+
+    if (!tanggalValue) { if (typeof showAlert==='function') showAlert('warning','Validasi','Tanggal tidak valid.'); return; }
+
+    const payload = {
+
+      tanggal: restan_formatDateISO(tanggalValue),
+
+      jenisPasir: document.getElementById('restanEditJenis').value,
+
+      arah: document.getElementById('restanEditArah').value,
+
+      volume: parseFloat(document.getElementById('restanEditVolume').value) || 0,
+
+      catatan: document.getElementById('restanEditCatatan').value
+
+    };
+
+    if (!payload.jenisPasir) { if (typeof showAlert==='function') showAlert('warning','Validasi','Jenis Pasir wajib dipilih.'); return; }
+
+    if (!(payload.volume > 0)) { if (typeof showAlert==='function') showAlert('warning','Validasi','Volume harus lebih dari 0.'); return; }
+
+    if (typeof showLoading==='function') showLoading('Menyimpan perubahan...');
+
+    google.script.run
+
+      .withSuccessHandler(resp => {
+
+        if (typeof hideLoading==='function') hideLoading();
+
+        if (resp && resp.success) {
+
+          const modalEl = document.getElementById('restanEditModal');
+
+          if (modalEl) { try { bootstrap.Modal.getInstance(modalEl)?.hide(); } catch(e){} }
+
+          editingTs = null;
+
+          if (typeof window.initRestanPage==='function') window.initRestanPage();
+
+          if (typeof showAlert==='function') showAlert('success','Berhasil','Penyesuaian berhasil diperbarui.');
+
+        } else {
+
+          if (typeof showAlert==='function') showAlert('error','Gagal', (resp && resp.message) || 'Gagal menyimpan perubahan');
+
+        }
+
+      })
+
+      .withFailureHandler(err => { if (typeof hideLoading==='function') hideLoading(); if (typeof showAlert==='function') showAlert('error','Error Server', err.message || err); })
+
+      .restan_hardEditAdjustment(editingTs, payload);
+
+  });
+
+})();
+
+</script>
+

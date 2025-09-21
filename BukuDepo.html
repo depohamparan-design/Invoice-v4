@@ -1,0 +1,686 @@
+<style>
+  /* ... (Style tetap sama seperti sebelumnya) ... */
+  .summary-card { border-left-width: 4px; border-radius: 8px; }
+  .border-left-success { border-left-color: #198754; }
+  .border-left-danger { border-left-color: #dc3545; }
+  .border-left-primary { border-left-color: #0d6efd; }
+  .summary-card .card-title { font-size: 0.9rem; font-weight: 600; color: #6c757d; }
+  .summary-card .card-text { font-size: 1.5rem; font-weight: 700; }
+  .fab { position: fixed; width: 60px; height: 60px; bottom: 40px; right: 40px; background-color: #0d6efd; color: white; border-radius: 50%; text-align: center; font-size: 30px; box-shadow: 2px 2px 10px rgba(0,0,0,0.2); z-index: 100; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .fab:hover { background-color: #0b5ed7; }
+  #photoPreviewContainer { margin-top: 1rem; text-align: center; }
+  #photoPreview { max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid #dee2e6; display: none; }
+  #photoModalImage { max-width: 100%; border-radius: .5rem; }
+  #tabelRiwayatTransaksi .action-buttons { min-width: 100px; }
+  
+  /* Gaya untuk tabel input massal */
+  #bulk-entry-table input, #bulk-entry-table select {
+    font-size: 0.85rem;
+    padding: 0.3rem;
+  }
+
+  .table-responsive {
+  overflow-x: auto; /* Mengaktifkan scroll horizontal jika konten melebihi lebar */
+  -webkit-overflow-scrolling: touch; /* Meningkatkan pengalaman scrolling di perangkat sentuh */
+}
+
+.table-responsive table {
+  white-space: nowrap; /* Mencegah teks melipat ke baris baru, menjaga lebar kolom */
+}
+</style>
+
+<div class="container-fluid" id="bukuDepoPage">
+  <!-- Header Halaman -->
+  <div class="d-flex justify-content-between align-items-center">
+    <div class="header-text">
+      <h1 class="h4 mb-1 text-primary">Buku Depo</h1>
+      <p class="mb-0 text-muted">Arus Kas Harian Depo Hamparan</p>
+    </div>
+  </div>
+</div>
+<hr class="my-3" />
+
+  <!-- Kartu Ringkasan -->
+  <div class="row mb-4">
+    <div class="col-md-4 mb-3"><div class="card shadow-sm summary-card border-left-success"><div class="card-body"><div class="row no-gutters align-items-center"><div class="col mr-2"><div class="text-xs font-weight-bold text-success text-uppercase mb-1 card-title">Total Pemasukan</div><div class="h5 mb-0 font-weight-bold text-gray-800 card-text" id="totalPemasukan">Rp 0</div></div><div class="col-auto"><i class="bi bi-arrow-down-circle-fill fs-2 text-gray-300"></i></div></div></div></div></div>
+    <div class="col-md-4 mb-3"><div class="card shadow-sm summary-card border-left-danger"><div class="card-body"><div class="row no-gutters align-items-center"><div class="col mr-2"><div class="text-xs font-weight-bold text-danger text-uppercase mb-1 card-title">Total Pengeluaran</div><div class="h5 mb-0 font-weight-bold text-gray-800 card-text" id="totalPengeluaran">Rp 0</div></div><div class="col-auto"><i class="bi bi-arrow-up-circle-fill fs-2 text-gray-300"></i></div></div></div></div></div>
+    <div class="col-md-4 mb-3"><div class="card shadow-sm summary-card border-left-primary"><div class="card-body"><div class="row no-gutters align-items-center"><div class="col mr-2"><div class="text-xs font-weight-bold text-primary text-uppercase mb-1 card-title">Sisa Saldo</div><div class="h5 mb-0 font-weight-bold text-gray-800 card-text" id="sisaSaldo">Rp 0</div></div><div class="col-auto"><i class="bi bi-wallet2 fs-2 text-gray-300"></i></div></div></div></div></div>
+  </div>
+
+  <!-- Filter dan Pencarian -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6"><label for="dateRangeFilter" class="form-label">Tanggal</label><input type="text" id="dateRangeFilter" class="form-control" placeholder="Pilih rentang tanggal..."></div>
+            <div class="col-md-6"><label for="searchDescFilter" class="form-label">Cari </label><div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input type="text" id="searchDescFilter" class="form-control" placeholder="Ketik untuk mencari..."></div></div>
+        </div>
+    </div>
+  </div>
+  
+  <!-- PERUBAHAN: Tombol Navigasi Tanggal dan Input Massal -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <button id="btnPrevDay" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left-circle"></i> Hari Sebelumnya</button>
+      <strong id="currentDateDisplay" class="mx-3"></strong> <!-- Tambahan untuk menampilkan tanggal -->
+      <button id="btnNextDay" class="btn btn-outline-primary btn-sm">Hari Berikutnya <i class="bi bi-arrow-right-circle"></i></button>
+    </div>
+    <div>
+      <button id="btnBukaModalMassal" class="btn btn-primary"><i class="bi bi-plus-circle-dotted me-2"></i>Tambah Data</button>
+    </div>
+  </div>
+
+
+  <!-- Tabel Riwayat Transaksi -->
+  <div class="card shadow-sm">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Riwayat Transaksi</h6></div>
+    <div class="card-body">
+      <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+        <table class="table table-striped table-hover" id="tabelRiwayatTransaksi">
+          <thead class="table-light" style="position: sticky; top: 0;">
+            <tr>
+              <th>Tanggal</th>
+              <th>Kategori</th>
+              <th>Deskripsi</th>
+              <th class="text-end">Jumlah Unit</th>
+              <th class="text-end">Harga per Unit</th>
+              <th class="text-end">Debit</th>
+              <th class="text-end">Kredit</th>
+              <th class="text-end">Saldo</th>
+              <th class="text-center">Nota</th>
+              <th class="text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="transactionTableBody">
+            <tr><td colspan="10" class="text-center p-5">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Edit Transaksi (Sebelumnya Tambah/Edit) -->
+<div class="modal fade" id="transaksiModal" tabindex="-1" aria-labelledby="transaksiModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="transaksiModalLabel">Edit Transaksi</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formTransaksi" novalidate>
+          <input type="hidden" id="formTransaksiId"> <!-- Input tersembunyi untuk ID -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="formTanggal" required>
+                <label for="formTanggal">Tanggal Transaksi</label>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="form-floating">
+                <select class="form-select" id="formJenisTransaksi" required>
+                  <option value="" disabled selected>Pilih jenis...</option>
+                  <option value="Pemasukan">Pemasukan</option>
+                  <option value="Pengeluaran">Pengeluaran</option>
+                </select>
+                <label for="formJenisTransaksi">Jenis Transaksi</label>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="formKategori" list="kategoriOptions" placeholder="Pilih atau ketik kategori" required disabled>
+                <datalist id="kategoriOptions"></datalist>
+                <label for="formKategori">Kategori</label>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="formDeskripsi" placeholder="Contoh: Pembelian ATK" required>
+                <label for="formDeskripsi">Deskripsi</label>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="form-floating">
+                <input type="number" class="form-control" id="formJumlahUnit" placeholder="1" min="0" value="1" required step="any">
+                <label for="formJumlahUnit">Jumlah Unit</label>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="form-floating">
+                <input type="text" class="form-control" id="formHargaPerUnit" placeholder="10.000" required>
+                <label for="formHargaPerUnit">Harga per Unit (Rp)</label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="formFotoNota" class="form-label">Foto Nota (Opsional)</label>
+            <input class="form-control" type="file" id="formFotoNota" accept="image/*">
+            <div id="photoPreviewContainer">
+              <img id="photoPreview" src="#" alt="Pratinjau Foto Nota" />
+            </div>
+          </div>
+          <hr>
+          <div class="text-end">
+            <h5>Total: <span id="formTotal" class="fw-bold">Rp 0</span></h5>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnSimpanTransaksi">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INPUT MASSAL -->
+<div class="modal fade" id="bulkAddModal" tabindex="-1" aria-labelledby="bulkAddModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bulkAddModalLabel">Input Transaksi Massal</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Tambah beberapa transaksi sekaligus. Klik "Tambah Baris" untuk memulai. Foto nota tidak dapat ditambahkan dalam mode ini.</p>
+        <div class="table-responsive">
+          <table class="table table-bordered" id="bulk-entry-table">
+            <thead>
+              <tr>
+                <th style="width: 12%;">Tanggal</th>
+                <th style="width: 12%;">Jenis</th>
+                <th style="width: 15%;">Kategori</th>
+                <th style="width: 20%;">Deskripsi</th>
+                <th style="width: 8%;">Jml</th>
+                <th style="width: 13%;">Harga/Unit</th>
+                <th style="width: 15%;" class="text-end">Total (Rp)</th>
+                <th style="width: 5%;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bulk-entry-table-body">
+              <!-- Baris akan ditambahkan secara dinamis di sini -->
+            </tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-outline-primary mt-2" id="add-bulk-row"><i class="bi bi-plus-lg"></i> Tambah Baris</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary" id="save-bulk-data"><i class="bi bi-save me-2"></i>Simpan Semua</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal Tampil Foto Nota (TETAP SAMA) -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="photoModalLabel">Foto Nota</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="photoModalImage" src="" alt="Foto Nota Transaksi" class="img-fluid">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.bukuDepoState = window.bukuDepoState || {
+    allTransactions: [],
+    categories: {},
+    permissions: {},
+    dom: {},
+    cachedDateRange: null
+};
+
+window.initBukuDepoPage = function() {
+  // --- FUNGSI UTAMA ---
+  const bukudepo_formatCurrency = (number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+  const bukudepo_parseDateFromString = (dateStr) => { if (!dateStr) return null; const parts = dateStr.split(/[\/-]/); if (parts.length === 3) { return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0])); } return null; }
+  const bukudepo_formatDateForBackend = (date) => { const d = new Date(date); if (Number.isNaN(d.valueOf())) return ''; const day = String(d.getDate()).padStart(2, '0'); const month = String(d.getMonth() + 1).padStart(2, '0'); const year = d.getFullYear(); return `${day}-${month}-${year}`; };
+  const bukudepo_getDefaultDateRange = () => { const today = new Date(); const start = new Date(today.getFullYear(), today.getMonth() - 1, 23); const end = new Date(today.getFullYear(), today.getMonth(), 22); return { start, end }; };
+  const bukudepo_getSelectedRangeDates = () => { const fp = window.bukuDepoState.dom.dateRangeFilter && window.bukuDepoState.dom.dateRangeFilter._flatpickr; if (!fp || !fp.selectedDates || fp.selectedDates.length === 0) return []; if (fp.selectedDates.length === 1) return [new Date(fp.selectedDates[0])]; return [new Date(fp.selectedDates[0]), new Date(fp.selectedDates[1])]; };
+  const bukudepo_getCategoryBadgeClass = (category) => { if (!category) return 'bg-secondary'; const lowerCategory = category.toLowerCase().trim(); switch (lowerCategory) { case 'gaji': case 'penjualan': return 'bg-success'; case 'makanan & minuman': return 'bg-danger'; case 'tagihan': return 'bg-warning'; case 'hiburan': return 'bg-info'; case 'pendidikan': return 'bg-primary'; case 'kesehatan': return 'bg-dark'; default: const colors = ['bg-primary', 'bg-success', 'bg-danger', 'bg-warning', 'bg-info', 'bg-dark']; let hash = 0; for (let i = 0; i < lowerCategory.length; i++) { hash = lowerCategory.charCodeAt(i) + ((hash << 5) - hash); } const index = Math.abs(hash % colors.length); return colors[index]; } }
+  const bukudepo_formatAndCalculatePrice = (inputElement) => { let value = inputElement.value.replace(/\./g, ''); if (value) { value = parseInt(value, 10).toLocaleString('id-ID'); } inputElement.value = value; bukudepo_calculateTotal(); }
+  const bukudepo_calculateTotal = () => { const s = window.bukuDepoState; const units = parseFloat(s.dom.formJumlahUnit.value) || 0; const price = parseFloat(s.dom.formHargaPerUnit.value.replace(/\./g, '')) || 0; s.dom.formTotal.textContent = bukudepo_formatCurrency(units * price); }
+  
+  /**
+   * Mengubah setiap kata dalam string menjadi huruf kapital di awal dan sisanya menjadi huruf kecil.
+   * @param {string} str String yang akan diformat.
+   * @returns {string} String dengan setiap kata diawali huruf kapital dan sisanya huruf kecil.
+   */
+  const capitalizeEachWord = (str) => {
+    if (typeof str !== 'string' || !str) {
+      return '';
+    }
+    return str.replace(/\b(\w)(.*)/g, (match, p1, p2) => p1.toUpperCase() + p2.toLowerCase());
+  };
+
+  const bukudepo_loadInitialData = (forceRefresh = false) => {
+    const s = window.bukuDepoState;
+    const currentFilterDateRange = s.dom.dateRangeFilter.value;
+    const storageKey = `bukudepo:init:v1:${currentFilterDateRange}`;
+    // Always call renderSummary to ensure KPI cards are updated
+    // Even if not forceRefreshing, data might have changed in backend
+    // and summary needs to reflect current filtered data.
+    // If no transactions, summary should be 0.
+    if (!forceRefresh) {
+      try {
+        const cachedStr = sessionStorage.getItem(storageKey);
+        if (cachedStr) {
+          const data = JSON.parse(cachedStr);
+          s.allTransactions = data.transactions || [];
+          s.categories = data.categories || {};
+          s.permissions = data.permissions || {};
+          s.cachedDateRange = currentFilterDateRange;
+          const searchTerm = s.dom.searchDescFilter.value.toLowerCase();
+          const filteredTransactions = s.allTransactions.filter(tx => tx.deskripsi.toLowerCase().includes(searchTerm));
+          bukudepo_renderSummary(data.summary || calculateSummaryClient(filteredTransactions));
+          bukudepo_updateDateDisplay();
+          bukudepo_renderTable(filteredTransactions);
+          hideLoading();
+          // Revalidate di background
+          const dateRange = currentFilterDateRange.split(' to ');
+          google.script.run
+            .withSuccessHandler(fresh => {
+              try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {}
+              s.allTransactions = fresh.transactions || [];
+              s.categories = fresh.categories || {};
+              s.permissions = fresh.permissions || {};
+              s.cachedDateRange = currentFilterDateRange;
+              const search = s.dom.searchDescFilter.value.toLowerCase();
+              const filtered = s.allTransactions.filter(tx => tx.deskripsi.toLowerCase().includes(search));
+              bukudepo_renderSummary(fresh.summary || calculateSummaryClient(filtered));
+              bukudepo_updateDateDisplay();
+              bukudepo_renderTable(filtered);
+            })
+            .withFailureHandler(err => { /* tetap gunakan cache */ })
+            .getBukuDepoInitialData({ startDate: dateRange[0], endDate: dateRange.length > 1 ? dateRange[1] : dateRange[0] });
+          return;
+        }
+      } catch (e) { /* abaikan */ }
+    }
+    showLoading();
+    const dateRange = currentFilterDateRange.split(' to ');
+    google.script.run
+      .withSuccessHandler((fresh) => { try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {} bukudepo_onDataLoaded(fresh); })
+      .withFailureHandler(bukudepo_onDataError)
+      .getBukuDepoInitialData({ startDate: dateRange[0], endDate: dateRange.length > 1 ? dateRange[1] : dateRange[0] });
+  }
+
+  const bukudepo_onDataLoaded = (data) => {
+    const s = window.bukuDepoState;
+    if (!data) { bukudepo_onDataError({ message: "Data yang diterima kosong." }); return; }
+    s.allTransactions = data.transactions || [];
+    s.categories = data.categories || {};
+    s.permissions = data.permissions || {};
+    s.cachedDateRange = s.dom.dateRangeFilter.value;
+
+    if (s.dom.btnBukaModalMassal) {
+      s.dom.btnBukaModalMassal.style.display = s.permissions.canCreate ? 'block' : 'none';
+    }
+
+    // Always render summary with the data received from the backend
+    bukudepo_renderSummary(data.summary || {});
+    
+    // Memperbarui tampilan tanggal setelah data dimuat
+    bukudepo_updateDateDisplay();
+    const searchTerm = s.dom.searchDescFilter.value.toLowerCase();
+    const filteredTransactions = s.allTransactions.filter(tx => tx.deskripsi.toLowerCase().includes(searchTerm));
+    bukudepo_renderTable(filteredTransactions);
+    hideLoading();
+  }
+
+  // Helper function to calculate summary on the client-side for filtered data
+  const calculateSummaryClient = (transactions) => {
+      const totalPemasukan = transactions.reduce((acc, tx) => acc + (Number(tx.debit) || 0), 0);
+      const totalPengeluaran = transactions.reduce((acc, tx) => acc + (Number(tx.kredit) || 0), 0);
+      const sisaSaldo = totalPemasukan - totalPengeluaran;
+      return { totalPemasukan, totalPengeluaran, sisaSaldo };
+  };
+
+  const bukudepo_onDataError = (error) => { hideLoading(); showAlert('error', 'Gagal Memuat Data', error.message); if (window.bukuDepoState.dom.transactionTableBody) { window.bukuDepoState.dom.transactionTableBody.innerHTML = `<tr><td colspan="10" class="text-center text-danger p-5">Gagal memuat data: ${error.message}</td></tr>`; } }
+  const bukudepo_renderSummary = (summary) => { const s = window.bukuDepoState; if (s.dom.totalPemasukan) s.dom.totalPemasukan.textContent = bukudepo_formatCurrency(summary.totalPemasukan || 0); if (s.dom.totalPengeluaran) s.dom.totalPengeluaran.textContent = bukudepo_formatCurrency(summary.totalPengeluaran || 0); if (s.dom.sisaSaldo) s.dom.sisaSaldo.textContent = bukudepo_formatCurrency(summary.sisaSaldo || 0); }
+  const bukudepo_renderTable = (transactionsToRender) => { const s = window.bukuDepoState; const tableBody = s.dom.transactionTableBody; if (!tableBody) return; if (transactionsToRender.length === 0) { tableBody.innerHTML = '<tr><td colspan="10" class="text-center p-5">Tidak ada transaksi pada periode ini.</td></tr>'; return; } tableBody.innerHTML = transactionsToRender.map(tx => `<tr><td>${tx.tanggal}</td><td><span class="badge ${bukudepo_getCategoryBadgeClass(tx.kategori)}">${tx.kategori}</span></td><td>${tx.deskripsi || '-'}</td><td class="text-end">${tx.jumlah_unit || '-'}</td><td class="text-end">${tx.harga_per_unit > 0 ? bukudepo_formatCurrency(tx.harga_per_unit) : '-'}</td><td class="text-end text-success">${tx.debit > 0 ? bukudepo_formatCurrency(tx.debit) : '-'}</td><td class="text-end text-danger">${tx.kredit > 0 ? bukudepo_formatCurrency(tx.kredit) : '-'}</td><td class="text-end fw-bold">${bukudepo_formatCurrency(tx.saldo)}</td><td class="text-center">${tx.nota_url ? `<button class="btn btn-sm btn-outline-primary" data-action="view-photo" data-url="${tx.nota_url}" data-tanggal="${tx.tanggal}" data-jenis="${tx.jenis}" data-kategori="${tx.kategori}" data-deskripsi="${tx.deskripsi}"><i class="bi bi-camera"></i></button>` : '-'}</td><td class="text-center action-buttons">${s.permissions.canEdit ? `<button class="btn btn-sm btn-warning me-1" data-action="edit" data-id="${tx.id}" title="Edit"><i class="bi bi-pencil-square"></i></button>` : ''}${s.permissions.canDelete ? `<button class="btn btn-sm btn-danger" data-action="delete" data-id="${tx.id}" title="Hapus"><i class="bi bi-trash"></i></button>` : ''}</td></tr>`).join(''); }
+  const bukudepo_handleEditClick = (id) => { const s = window.bukuDepoState; const tx = s.allTransactions.find(t => t.id == id); if (!tx) return showAlert('error', 'Error', 'Transaksi tidak ditemukan.'); if (!s.dom.formTransaksiId) return; s.dom.formTransaksiId.value = tx.id; if (s.dom.formTanggal._flatpickr) { s.dom.formTanggal._flatpickr.setDate(bukudepo_parseDateFromString(tx.tanggal), true); } else { flatpickr(s.dom.formTanggal, { dateFormat: 'd/m/Y', defaultDate: bukudepo_parseDateFromString(tx.tanggal) }); } s.dom.formJenisTransaksi.value = tx.debit > 0 ? 'Pemasukan' : 'Pengeluaran'; bukudepo_updateCategoryOptions(tx.debit > 0 ? 'Pemasukan' : 'Pengeluaran', tx.kategori); s.dom.formDeskripsi.value = tx.deskripsi; // Deskripsi sudah dikapitalisasi dari backend
+    s.dom.formJumlahUnit.value = tx.jumlah_unit; s.dom.formHargaPerUnit.value = tx.harga_per_unit; bukudepo_formatAndCalculatePrice(s.dom.formHargaPerUnit); if (tx.nota_url) { s.dom.photoPreview.src = tx.nota_url; s.dom.photoPreview.style.display = 'block'; } else { s.dom.photoPreview.src = '#'; s.dom.photoPreview.style.display = 'none'; } s.dom.formFotoNota.value = ''; s.dom.transaksiModalLabel.textContent = 'Edit Transaksi'; s.dom.transaksiModal.show(); }
+  const bukudepo_handleDeleteClick = (id) => { showConfirm('Hapus Transaksi?', 'Anda yakin ingin menghapus transaksi ini? Tindakan ini tidak dapat dibatalkan.', 'Ya, Hapus', () => { showLoading(); const key = `bukudepo:init:v1:${window.bukuDepoState.dom.dateRangeFilter.value}`; try { sessionStorage.removeItem(key); } catch (e) {} google.script.run.withSuccessHandler(response => { hideLoading(); bukudepo_loadInitialData(true); }).withFailureHandler(bukudepo_onDataError).deleteBukuDepoTransaction(id); }); }
+  const bukudepo_handlePhotoClick = (url, txInfo) => { const s = window.bukuDepoState; if (!s.dom.photoModalImage) return; s.dom.photoModalImage.src = url; const notaName = `${txInfo.tanggal} - ${txInfo.jenis} - ${txInfo.kategori} - ${txInfo.deskripsi}`; s.dom.photoModalLabel.textContent = `Foto Nota: ${notaName}`; s.dom.photoModal.show(); }
+  const bukudepo_handleFormSubmit = () => { const s = window.bukuDepoState; const form = s.dom.formTransaksi; if (!form.checkValidity()) { form.classList.add('was-validated'); return; } const id = s.dom.formTransaksiId.value; const hargaPerUnitRaw = s.dom.formHargaPerUnit.value.replace(/\./g, ''); const txData = { id: id, tanggal: s.dom.formTanggal._flatpickr.selectedDates[0].toISOString(), jenis: s.dom.formJenisTransaksi.value, kategori: s.dom.formKategori.value, deskripsi: capitalizeEachWord(s.dom.formDeskripsi.value), // Kapitalisasi deskripsi sebelum dikirim
+    jumlahUnit: s.dom.formJumlahUnit.value, hargaPerUnit: hargaPerUnitRaw, nota_url_existing: id ? s.allTransactions.find(t => t.id == id)?.nota_url : '' }; const fileInput = s.dom.formFotoNota; if (fileInput && fileInput.files && fileInput.files[0]) { const file = fileInput.files[0]; const reader = new FileReader(); reader.onload = function(e) { txData.fileInfo = { fileName: file.name, mimeType: file.type, base64Data: e.target.result.split(',')[1] }; bukudepo_sendTransactionToServer(id, txData); }; reader.readAsDataURL(file); } else { bukudepo_sendTransactionToServer(id, txData); } }
+  const bukudepo_sendTransactionToServer = (id, txData) => { showLoading(); const s = window.bukuDepoState; const serverFunction = id ? 'updateBukuDepoTransaction' : 'addNewBukuDepoTransaction'; const key = `bukudepo:init:v1:${s.dom.dateRangeFilter.value}`; try { sessionStorage.removeItem(key); } catch (e) {} google.script.run.withSuccessHandler(response => { hideLoading(); if (s.dom.transaksiModal) s.dom.transaksiModal.hide(); bukudepo_loadInitialData(true); showAlert('success', 'Berhasil', response.message); }).withFailureHandler(bukudepo_onDataError)[serverFunction](txData); }
+  const bukudepo_updateCategoryOptions = (transactionType, selectedCategory = '') => { const s = window.bukuDepoState; const input = s.dom.formKategori; const datalist = s.dom.kategoriOptions; if (!input || !datalist) return; datalist.innerHTML = ''; const options = transactionType === 'Pemasukan' ? s.categories.pemasukan : s.categories.pengeluaran; if (transactionType && options && options.length > 0) { input.disabled = false; input.placeholder = 'Pilih atau ketik kategori'; options.forEach(cat => { if (cat) { const optionElement = document.createElement('option'); optionElement.value = cat; datalist.appendChild(optionElement); } }); } else { input.disabled = true; input.placeholder = transactionType ? 'Tidak ada kategori' : 'Pilih jenis transaksi dulu'; } input.value = selectedCategory || ''; }
+
+  // --- FUNGSI INPUT MASSAL ---
+  
+  function bukudepo_calculateBulkRowTotal(row) {
+    const jumlahInput = row.querySelector('.bulk-jumlah');
+    const hargaInput = row.querySelector('.bulk-harga');
+    const totalCell = row.querySelector('.bulk-total');
+    const jumlah = parseFloat(jumlahInput.value) || 0;
+    const harga = parseFloat(hargaInput.value.replace(/\./g, '')) || 0;
+    const total = jumlah * harga;
+    totalCell.textContent = bukudepo_formatCurrency(total);
+  }
+
+  function bukudepo_addBulkRow() {
+    const s = window.bukuDepoState;
+    const tableBody = s.dom.bulkEntryTableBody;
+    if (!tableBody) return;
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+      <td><input type="text" class="form-control bulk-tanggal" placeholder="Pilih tanggal"></td>
+      <td>
+        <select class="form-select bulk-jenis">
+          <option value="" selected disabled>Pilih...</option>
+          <option value="Pemasukan">Pemasukan</option>
+          <option value="Pengeluaran">Pengeluaran</option>
+        </select>
+      </td>
+      <td>
+        <select class="form-select bulk-kategori" disabled>
+          <option value="" selected disabled>Pilih jenis dulu</option>
+        </select>
+      </td>
+      <td><input type="text" class="form-control bulk-deskripsi" placeholder="Deskripsi transaksi"></td>
+      <td><input type="number" class="form-control bulk-jumlah" value="1" min="0" step="any"></td>
+      <td><input type="text" class="form-control bulk-harga" placeholder="cth: 10000"></td>
+      <td class="text-end bulk-total" style="vertical-align: middle;">Rp 0</td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-danger" data-action="delete-bulk-row" title="Hapus Baris"><i class="bi bi-trash"></i></button>
+      </td>
+    `;
+    tableBody.appendChild(newRow);
+    const jumlahInput = newRow.querySelector('.bulk-jumlah');
+    const hargaInput = newRow.querySelector('.bulk-harga');
+    const deskripsiInput = newRow.querySelector('.bulk-deskripsi');
+
+    // Event listener untuk kapitalisasi deskripsi di bulk input
+    deskripsiInput.addEventListener('input', function() { // Mengubah dari 'blur' ke 'input'
+      this.value = capitalizeEachWord(this.value);
+    });
+
+    [jumlahInput, hargaInput].forEach(input => {
+      input.addEventListener('input', () => bukudepo_calculateBulkRowTotal(newRow));
+    });
+    hargaInput.addEventListener('input', function() {
+      this.value = this.value.replace(/[^0-9]/g, '');
+    });
+    hargaInput.addEventListener('blur', function() {
+      const num = parseInt(this.value, 10);
+      if (!isNaN(num)) {
+        this.value = num.toLocaleString('id-ID');
+      }
+    });
+    const defaultBulkDate = (bukudepo_getSelectedRangeDates()[0]) || new Date();
+    flatpickr(newRow.querySelector('.bulk-tanggal'), {
+      dateFormat: 'd/m/Y',
+      defaultDate: defaultBulkDate
+    });
+    bukudepo_calculateBulkRowTotal(newRow);
+  }
+
+  function bukudepo_handleSaveBulkData() {
+    const s = window.bukuDepoState;
+    const tableBody = s.dom.bulkEntryTableBody;
+    if (!tableBody) return;
+    const rows = tableBody.querySelectorAll('tr');
+    const transactions = [];
+    let isValid = true;
+    rows.forEach((row, index) => {
+      row.classList.remove('table-danger');
+      const tanggalInput = row.querySelector('.bulk-tanggal');
+      const jenisSelect = row.querySelector('.bulk-jenis');
+      const kategoriSelect = row.querySelector('.bulk-kategori');
+      const deskripsiInput = row.querySelector('.bulk-deskripsi'); // Menggunakan class untuk deskripsi
+      const jumlahInput = row.querySelector('.bulk-jumlah');
+      const hargaInput = row.querySelector('.bulk-harga');
+      const tanggal = tanggalInput._flatpickr.selectedDates[0];
+      const jenis = jenisSelect.value;
+      const kategori = kategoriSelect.value;
+      const deskripsi = capitalizeEachWord(deskripsiInput.value.trim()); // Kapitalisasi deskripsi sebelum dikirim
+      const jumlahUnit = jumlahInput.value;
+      const hargaPerUnit = hargaInput.value.replace(/\./g, '');
+      if (!tanggal || !jenis || !kategori || !deskripsi || !jumlahUnit || !hargaPerUnit || parseFloat(hargaPerUnit) <= 0) {
+        isValid = false;
+        row.classList.add('table-danger');
+        return;
+      }
+      transactions.push({
+        tanggal: tanggal.toISOString(),
+        jenis: jenis,
+        kategori: kategori,
+        deskripsi: deskripsi,
+        jumlahUnit: jumlahUnit,
+        hargaPerUnit: hargaPerUnit,
+      });
+    });
+    if (!isValid) {
+      showAlert('error', 'Validasi Gagal', 'Harap periksa kembali baris yang ditandai merah. Semua kolom wajib diisi.');
+      return;
+    }
+    if (transactions.length === 0) {
+      showAlert('warning', 'Tidak Ada Data', 'Silakan tambahkan setidaknya satu baris transaksi.');
+      return;
+    }
+    showConfirm('Simpan Transaksi Massal?', `Anda akan menyimpan ${transactions.length} transaksi baru. Lanjutkan?`, 'Ya, Simpan', () => {
+      showLoading();
+      google.script.run
+        .withSuccessHandler(response => {
+          hideLoading();
+          s.dom.bulkAddModal.hide();
+          showAlert('success', 'Berhasil', response.message);
+          try { const key = `bukudepo:init:v1:${s.dom.dateRangeFilter.value}`; sessionStorage.removeItem(key); } catch (e) {}
+          bukudepo_loadInitialData(true);
+          if (s.dom.bulkEntryTableBody) {
+            s.dom.bulkEntryTableBody.innerHTML = '';
+          }
+        })
+        .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', 'Gagal', error.message);
+        })
+        .addBulkBukuDepoTransactions(transactions);
+    });
+  }
+
+  // --- FUNGSI BARU UNTUK NAVIGASI TANGGAL ---
+  function bukudepo_handleDateNavigation(direction) {
+    const s = window.bukuDepoState;
+    const flatpickrInstance = s.dom.dateRangeFilter._flatpickr;
+    if (!flatpickrInstance) return;
+
+    let currentDate = flatpickrInstance.selectedDates[0] || new Date();
+    let newDate = new Date(currentDate.getTime()); // Buat salinan tanggal
+    newDate.setDate(newDate.getDate() + direction); // Tambah/kurangi hari
+
+    // Set tanggal baru sebagai rentang hari yang sama
+    flatpickrInstance.setDate([newDate, newDate], true);
+  }
+
+  function bukudepo_handlePrevDayClick() {
+    bukudepo_handleDateNavigation(-1);
+  }
+
+  function bukudepo_handleNextDayClick() {
+    bukudepo_handleDateNavigation(1);
+  }
+
+  // Fungsi untuk memperbarui tampilan tanggal di antara tombol navigasi
+  const bukudepo_updateDateDisplay = () => {
+    const s = window.bukuDepoState;
+    const d = s.dom;
+    if (!d.dateDisplay) return;
+    const flatpickrInstance = d.dateRangeFilter._flatpickr;
+    if (!flatpickrInstance || flatpickrInstance.selectedDates.length === 0) {
+        d.dateDisplay.textContent = '';
+        return;
+    }
+    const selectedDates = flatpickrInstance.selectedDates;
+    const startDate = new Date(selectedDates[0]);
+    const endDate = selectedDates.length > 1 ? new Date(selectedDates[1]) : new Date(selectedDates[0]);
+    const formatDate = (date) => new Date(date).toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    });
+    const isSameDay = startDate.getFullYear() === endDate.getFullYear() &&
+                      startDate.getMonth() === endDate.getMonth() &&
+                      startDate.getDate() === endDate.getDate();
+    if (isSameDay) {
+        d.dateDisplay.textContent = formatDate(startDate);
+    } else {
+        d.dateDisplay.textContent = `${formatDate(startDate)} - ${formatDate(endDate)}`;
+    }
+  }
+
+
+  function bukudepo_setupDomReferences() {
+      const s = window.bukuDepoState;
+      s.dom.totalPemasukan = document.getElementById('totalPemasukan');
+      s.dom.totalPengeluaran = document.getElementById('totalPengeluaran');
+      s.dom.sisaSaldo = document.getElementById('sisaSaldo');
+      s.dom.dateRangeFilter = document.getElementById('dateRangeFilter');
+      s.dom.searchDescFilter = document.getElementById('searchDescFilter');
+      s.dom.transactionTableBody = document.getElementById('transactionTableBody');
+      
+      // Elemen input massal & navigasi tanggal
+      s.dom.btnBukaModalMassal = document.getElementById('btnBukaModalMassal');
+      s.dom.btnPrevDay = document.getElementById('btnPrevDay');
+      s.dom.btnNextDay = document.getElementById('btnNextDay');
+      s.dom.dateDisplay = document.getElementById('currentDateDisplay'); // Tambahan referensi DOM
+      const bulkModalElement = document.getElementById('bulkAddModal');
+      if(bulkModalElement) s.dom.bulkAddModal = new bootstrap.Modal(bulkModalElement);
+      s.dom.bulkEntryTableBody = document.getElementById('bulk-entry-table-body');
+      s.dom.addBulkRowButton = document.getElementById('add-bulk-row');
+      s.dom.saveBulkDataButton = document.getElementById('save-bulk-data');
+
+      // Modal Transaksi (hanya untuk edit)
+      const transaksiModalElement = document.getElementById('transaksiModal');
+      if (transaksiModalElement) { s.dom.transaksiModal = new bootstrap.Modal(transaksiModalElement); } else { s.dom.transaksiModal = null; }
+      s.dom.transaksiModalLabel = document.getElementById('transaksiModalLabel');
+      s.dom.formTransaksi = document.getElementById('formTransaksi');
+      s.dom.formTransaksiId = document.getElementById('formTransaksiId');
+      s.dom.formTanggal = document.getElementById('formTanggal');
+      s.dom.formJenisTransaksi = document.getElementById('formJenisTransaksi');
+      s.dom.formKategori = document.getElementById('formKategori');
+      s.dom.kategoriOptions = document.getElementById('kategoriOptions');
+      s.dom.formDeskripsi = document.getElementById('formDeskripsi');
+      s.dom.formJumlahUnit = document.getElementById('formJumlahUnit');
+      s.dom.formHargaPerUnit = document.getElementById('formHargaPerUnit');
+      s.dom.formFotoNota = document.getElementById('formFotoNota');
+      s.dom.photoPreview = document.getElementById('photoPreview');
+      s.dom.formTotal = document.getElementById('formTotal');
+      s.dom.btnSimpanTransaksi = document.getElementById('btnSimpanTransaksi');
+
+      // Modal Foto
+      const photoModalElement = document.getElementById('photoModal');
+      if (photoModalElement) { s.dom.photoModal = new bootstrap.Modal(photoModalElement); } else { s.dom.photoModal = null; }
+      s.dom.photoModalImage = document.getElementById('photoModalImage');
+      s.dom.photoModalLabel = document.getElementById('photoModalLabel');
+  }
+
+  function bukudepo_setupEventListeners() {
+      const s = window.bukuDepoState;
+      if (s.dom.dateRangeFilter && s.dom.dateRangeFilter.dataset.listener) return;
+
+      if (s.dom.searchDescFilter) s.dom.searchDescFilter.addEventListener('keyup', (e) => {
+        const searchTerm = e.target.value.toLowerCase();
+        const filtered = s.allTransactions.filter(tx => tx.deskripsi.toLowerCase().includes(searchTerm));
+        bukudepo_renderTable(filtered);
+        // Recalculate and render summary based on currently filtered transactions
+        const currentSummary = calculateSummaryClient(filtered);
+        bukudepo_renderSummary(currentSummary);
+      });
+      if (s.dom.btnSimpanTransaksi) s.dom.btnSimpanTransaksi.addEventListener('click', bukudepo_handleFormSubmit);
+      if (s.dom.formJenisTransaksi) s.dom.formJenisTransaksi.addEventListener('change', (e) => bukudepo_updateCategoryOptions(e.target.value));
+      if (s.dom.formDeskripsi) { // Tambahkan event listener untuk kapitalisasi deskripsi
+        s.dom.formDeskripsi.addEventListener('input', function() { // Mengubah dari 'blur' ke 'input'
+          this.value = capitalizeEachWord(this.value);
+        });
+      }
+      if (s.dom.formJumlahUnit) s.dom.formJumlahUnit.addEventListener('input', bukudepo_calculateTotal);
+      if (s.dom.formHargaPerUnit) { s.dom.formHargaPerUnit.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); bukudepo_calculateTotal(); }); s.dom.formHargaPerUnit.addEventListener('blur', function() { bukudepo_formatAndCalculatePrice(this); }); }
+      if (s.dom.transactionTableBody) { s.dom.transactionTableBody.addEventListener('click', (e) => { const button = e.target.closest('button'); if (!button) return; const action = button.dataset.action; const id = button.dataset.id; const url = button.dataset.url; const tanggal = button.dataset.tanggal; const jenis = button.dataset.jenis; const kategori = button.dataset.kategori; const deskripsi = button.dataset.deskripsi; if (action === 'edit') bukudepo_handleEditClick(id); if (action === 'delete') bukudepo_handleDeleteClick(id); if (action === 'view-photo') bukudepo_handlePhotoClick(url, {tanggal, jenis, kategori, deskripsi}); }); }
+      if (s.dom.transaksiModal && s.dom.transaksiModal._element) { s.dom.transaksiModal._element.addEventListener('hidden.bs.modal', () => { if (s.dom.formTransaksi) { s.dom.formTransaksi.reset(); s.dom.formTransaksi.classList.remove('was-validated'); } if (s.dom.formTransaksiId) s.dom.formTransaksiId.value = ''; if (s.dom.photoPreview) s.dom.photoPreview.style.display = 'none'; if (s.dom.formFotoNota) s.dom.formFotoNota.value = ''; if (s.dom.formHargaPerUnit) s.dom.formHargaPerUnit.value = ''; if (s.dom.formTotal) s.dom.formTotal.textContent = bukudepo_formatCurrency(0); }); }
+      if (s.dom.formFotoNota) { s.dom.formFotoNota.addEventListener('change', function(event) { const preview = s.dom.photoPreview; const file = event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = function(e) { if (preview) { preview.src = e.target.result; preview.style.display = 'block'; } }; reader.readAsDataURL(file); } else { if (preview) { preview.src = '#'; s.dom.photoPreview.style.display = 'none'; } } }); }
+      if (s.dom.dateRangeFilter) s.dom.dateRangeFilter.dataset.listener = 'true';
+      
+      // Event Listener Fitur Massal & Navigasi Tanggal
+      if(s.dom.btnBukaModalMassal) s.dom.btnBukaModalMassal.addEventListener('click', () => s.dom.bulkAddModal.show());
+      if(s.dom.addBulkRowButton) s.dom.addBulkRowButton.addEventListener('click', bukudepo_addBulkRow);
+      if(s.dom.saveBulkDataButton) s.dom.saveBulkDataButton.addEventListener('click', bukudepo_handleSaveBulkData);
+      if(s.dom.btnPrevDay) s.dom.btnPrevDay.addEventListener('click', bukudepo_handlePrevDayClick);
+      if(s.dom.btnNextDay) s.dom.btnNextDay.addEventListener('click', bukudepo_handleNextDayClick);
+      
+      if(s.dom.bulkEntryTableBody) {
+        s.dom.bulkEntryTableBody.addEventListener('click', e => {
+          if (e.target.closest('[data-action="delete-bulk-row"]')) {
+            e.target.closest('tr').remove();
+          }
+        });
+        
+        s.dom.bulkEntryTableBody.addEventListener('change', e => {
+          if (e.target.classList.contains('bulk-jenis')) {
+            const s = window.bukuDepoState;
+            const row = e.target.closest('tr');
+            const kategoriSelect = row.querySelector('.bulk-kategori');
+            kategoriSelect.innerHTML = '<option value="" selected disabled>Pilih kategori...</option>';
+            const transactionType = e.target.value;
+            const categories = (transactionType === 'Pemasukan') 
+                                ? s.categories.pemasukan 
+                                : s.categories.pengeluaran;
+            if (categories && categories.length > 0) {
+              categories.forEach(cat => {
+                if(cat) {
+                  const option = document.createElement('option');
+                  option.value = cat;
+                  option.textContent = cat;
+                  kategoriSelect.appendChild(option);
+                }
+              });
+              kategoriSelect.disabled = false;
+            } else {
+              kategoriSelect.innerHTML = '<option value="" selected disabled>Tidak ada kategori</option>';
+              kategoriSelect.disabled = true;
+            }
+          }
+        });
+      }
+  }
+
+  bukudepo_setupDomReferences();
+  bukudepo_setupEventListeners();
+  
+  if (window.bukuDepoState.dom.dateRangeFilter) { 
+      const bukuDepoDefaultRange = bukudepo_getDefaultDateRange();
+      const bukuDepoDates = [new Date(bukuDepoDefaultRange.start), new Date(bukuDepoDefaultRange.end)];
+      const bukuDepoDatePicker = flatpickr(window.bukuDepoState.dom.dateRangeFilter, {
+        mode: 'range',
+        dateFormat: 'd/m/Y',
+        defaultDate: bukuDepoDates,
+        onChange: () => {
+          window.bukuDepoState.searchTerm = window.bukuDepoState.dom.searchDescFilter.value.toLowerCase();
+          window.bukuDepoState.dom.currentDateDisplay && bukudepo_updateDateDisplay();
+          bukudepo_loadInitialData(true);
+        }
+      });
+      if (bukuDepoDatePicker) {
+        bukuDepoDatePicker.setDate(bukuDepoDates, false);
+      }
+}
+  
+  bukudepo_loadInitialData(true);
+};
+
+</script>

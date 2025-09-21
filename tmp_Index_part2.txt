@@ -1,0 +1,200 @@
+     */
+    function renderPage(htmlContent, pageName) {
+      const dynamicContentDiv = document.getElementById('dynamic-content');
+      // Panggil disposer halaman sebelumnya (jika ada) untuk membersihkan resource seperti Chart.js
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const prev = urlParams.get('page') || 'Dashboard';
+        const disposeFnName = `dispose${prev}Page`;
+        if (typeof window[disposeFnName] === 'function') {
+          window[disposeFnName]();
+        }
+      } catch (e) { console.warn('Dispose previous page failed:', e); }
+
+      dynamicContentDiv.innerHTML = ''; // Selalu bersihkan konten sebelum memuat yang baru
+
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = htmlContent;
+      
+      const scriptsToExecute = [];
+      // Pisahkan elemen HTML dari skrip
+      Array.from(tempDiv.children).forEach(child => {
+        if (child.tagName === 'SCRIPT') {
+          scriptsToExecute.push(child);
+        } else {
+          dynamicContentDiv.appendChild(child);
+        }
+      });
+
+      // Jalankan skrip setelah konten HTML dirender
+      scriptsToExecute.forEach(oldScript => {
+        const newScript = document.createElement('script');
+        // Salin atribut jika ada (mis. src)
+        for (let i = 0; i < oldScript.attributes.length; i++) {
+          newScript.setAttribute(oldScript.attributes[i].name, oldScript.attributes[i].value);
+        }
+        newScript.textContent = oldScript.textContent; // Salin konten skrip inline
+        dynamicContentDiv.appendChild(newScript); // Tambahkan skrip ke DOM untuk dieksekusi
+      });
+
+      // Panggil fungsi inisialisasi spesifik halaman (mis. initPenjualanPage)
+      const initFunctionName = `init${pageName}Page`;
+      if (typeof window[initFunctionName] === 'function') {
+        try {
+          window[initFunctionName]();
+        } catch (e) {
+          console.error(`Error saat menjalankan ${initFunctionName}:`, e);
+          showAlert('error', 'Kesalahan Inisialisasi', `Gagal menginisialisasi halaman ${pageName}.`);
+        }
+      } else {
+        // Jika tidak ada fungsi init, sembunyikan loading
+        hideLoading();
+      }
+      // Simpan konten yang berhasil dirender ke cache persisten
+      setCachedPage(pageName, htmlContent);
+    }
+
+    /**
+     * Fungsi utama untuk memuat konten halaman, menggunakan cache jika tersedia.
+     * @param {string} pageName - Nama halaman yang akan dimuat.
+     */
+    function loadPageContent(pageName) {
+      showLoading();
+
+      // 1) Fallback instan dari sessionStorage / in-memory
+      const cached = getCachedPage(pageName);
+      if (cached) {
+        // Render segera dari cache untuk menghindari blank screen
+        setTimeout(() => {
+          renderPage(cached, pageName);
+          const newUrl = `${window.location.origin}${window.location.pathname}?page=${pageName}`;
+          window.history.pushState({ page: pageName }, '', newUrl);
+        }, 0);
+
+        // 2) Revalidate di background untuk memastikan konten terbaru
+        let revalidated = false;
+        const revalidateTimer = setTimeout(() => {
+          // Jika server lambat (>8s), beri tahu pengguna namun tetap bisa dipakai
+          if (!revalidated) {
+            console.info('Masih memuat pembaruan dari server...');
+          }
+        }, 8000);
+
+        google.script.run
+          .withSuccessHandler(function (freshHtml) {
+            revalidated = true;
+            clearTimeout(revalidateTimer);
+            // Jika user masih di halaman yang sama, perbarui tampilan
+            const urlParams = new URLSearchParams(window.location.search);
+            const current = urlParams.get('page') || 'Dashboard';
+            setCachedPage(pageName, freshHtml);
+            // Hindari re-render penuh untuk halaman yang sudah self-revalidate (contoh: Dashboard)
+            if (current === pageName && pageName !== 'Dashboard') {
+              renderPage(freshHtml, pageName);
+            }
+          })
+          .withFailureHandler(function (error) {
+            // Tetap pakai cache; hanya tampilkan notifikasi jika ingin
+            console.warn('Gagal memperbarui halaman dari server:', error.message || error);
+            hideLoading();
+          })
+          .getHtmlContent(pageName);
+        return;
+      }
+
+      // 3) Tidak ada cache: ambil dari server, tetapi jangan kosongkan konten lama
+      google.script.run
+        .withSuccessHandler(function(htmlContent) {
+          renderPage(htmlContent, pageName);
+          const newUrl = `${window.location.origin}${window.location.pathname}?page=${pageName}`;
+          window.history.pushState({ page: pageName }, '', newUrl);
+        })
+        .withFailureHandler(function(error) {
+          hideLoading();
+          showAlert('error', 'Gagal Memuat', `Gagal memuat halaman: ${error.message || error}. Silakan coba lagi.`);
+        })
+        .getHtmlContent(pageName);
+    }
+    
+    // Event listener untuk memuat halaman awal dan menangani tombol back/forward browser
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const pageFromHash = window.location.hash.substring(1); // Mengambil teks setelah '#'
+      const initialPage = pageFromHash || '<?= currentPage ?>' || 'Dashboard';
+      loadPageContent(initialPage);
+
+      setTimeout(preloadImportantPages, 2000)
+
+      window.addEventListener('popstate', function(event) {
+        const page = (event.state && event.state.page) || 'Dashboard';
+        loadPageContent(page);
+      });
+
+      // =======================================================
+      // ===== PENAMBAHAN: LOGIKA AUTO LOGOUT KARENA INAKTIF =====
+      // =======================================================
+
+      // Atur waktu timeout dalam milidetik.
+      // Format: menit * detik * milidetik
+      // Contoh: 15 * 60 * 1000 = 15 menit
+      const INACTIVITY_TIMEOUT = 60 * 60 * 1000; 
+      let inactivityTimer;
+
+      // Fungsi untuk melakukan logout
+      function performLogout() {
+        // Hentikan listener agar tidak berjalan ganda
+        userActivityEvents.forEach(eventName => {
+            document.removeEventListener(eventName, resetInactivityTimer, true);
+        });
+        clearTimeout(inactivityTimer);
+
+        // Langsung logout tanpa notifikasi, lalu redirect tegas ke halaman login
+        google.script.run
+          .withSuccessHandler(function() {
+            // Ambil URL web app dari server, lalu arahkan ke ?page=logout di top-level
+            google.script.run
+              .withSuccessHandler(function(appUrl){
+                try {
+                  // Paksa navigasi top-level untuk menghindari state SPA tersisa
+                  window.top.location.href = appUrl + '?page=logout';
+                } catch (e) {
+                  // Fallback
+                  window.location.href = appUrl + '?page=logout';
+                }
+              })
+              .withFailureHandler(function(){
+                // Fallback terakhir: reload
+                window.location.reload(true);
+              })
+              .myURL();
+          })
+          .withFailureHandler(function(err) {
+            console.error('Gagal melakukan logout otomatis:', err);
+            // Tetap coba arahkan ke halaman logout
+            google.script.run
+              .withSuccessHandler(function(appUrl){
+                window.top.location.href = appUrl + '?page=logout';
+              })
+              .withFailureHandler(function(){
+                window.location.reload(true);
+              })
+              .myURL();
+          })
+          .clearSession();
+      }
+
+      // Fungsi untuk mereset timer setiap kali ada aktivitas
+      function resetInactivityTimer() {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(performLogout, INACTIVITY_TIMEOUT);
+      }
+
+      // Daftar event yang dianggap sebagai aktivitas pengguna
+      const userActivityEvents = [
+        'mousemove', 'mousedown', 'click',
+        'keypress', 'scroll', 'touchstart'
+      ];
+
+      // Tambahkan listener ke setiap event untuk mereset timer
+      userActivityEvents.forEach(eventName => {
+        document.addEventListener(eventName, resetInactivityTimer, true);

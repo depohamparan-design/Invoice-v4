@@ -1,0 +1,236 @@
+<div class="sidebar-minimalis d-flex flex-column">
+  <div class="brand-container d-flex align-items-center">
+    <div class="brand-logo">D</div>
+    <div class="brand-text ms-2 fs-5">Depo Hamparan</div>
+  </div>
+
+  <div class="nav-container">
+    <ul class="nav-menu nav flex-column">
+      <? if (canAccessPage(user.role, 'Dashboard')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Dashboard#Dashboard" data-page="Dashboard" class="nav-link ">
+          <i class="bi bi-grid"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <!-- Divider -->
+      <li class="nav-item nav-header-divider">
+        <div class="d-flex align-items-center">
+          <span class="nav-header-text me-2">POS</span>
+          <hr class="nav-header-line flex-grow-1">
+        </div>
+      </li>
+
+      <? if (canAccessPage(user.role, 'Penjualan')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Penjualan#Penjualan" data-page="Penjualan" class="nav-link ">
+          <i class="bi bi-truck"></i>
+          <span>Penjualan</span>
+        </a>
+      </li>
+      <? } ?>
+      <? if (canAccessPage(user.role, 'Pembelian')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Pembelian#Pembelian" data-page="Pembelian" class="nav-link ">
+          <i class="bi bi-cart4"></i>
+          <span>Pembelian</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <!-- Divider -->
+      <li class="nav-item nav-header-divider">
+        <div class="d-flex align-items-center">
+          <span class="nav-header-text me-2">Driver</span>
+          <hr class="nav-header-line flex-grow-1">
+        </div>
+      </li>
+
+      <? if (canAccessPage(user.role, 'Driver')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Driver#Driver" data-page="Driver" class="nav-link ">
+          <i class="bi bi-person-badge"></i>
+          <span>Data Driver</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <!-- Divider -->
+      <li class="nav-item nav-header-divider">
+        <div class="d-flex align-items-center">
+          <span class="nav-header-text me-2">Rekap</span>
+          <hr class="nav-header-line flex-grow-1">
+        </div>
+      </li>
+
+      <? if (canAccessPage(user.role, 'Kalkulator')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Kalkulator#Kalkulator" data-page="Kalkulator" class="nav-link ">
+          <i class="bi bi-calculator"></i>
+          <span>Kalkulator</span>
+        </a>
+      </li>
+      <? } ?>
+      <? if (canAccessPage(user.role, 'BukuDepo')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=BukuDepo#BukuDepo" data-page="BukuDepo" class="nav-link ">
+          <i class="bi bi-file-earmark-zip"></i>
+          <span>Buku Depo</span>
+        </a>
+      </li>
+      <? } ?>
+      <? if (canAccessPage(user.role, 'BukuKantor')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=BukuKantor#BukuKantor" data-page="BukuKantor" class="nav-link ">
+          <i class="bi bi-journal-album"></i>
+          <span>Buku Kantor</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <!-- Divider -->
+      <li class="nav-item nav-header-divider">
+        <div class="d-flex align-items-center">
+          <span class="nav-header-text me-2">Laporan</span>
+          <hr class="nav-header-line flex-grow-1">
+        </div>
+      </li>
+
+      <? if (canAccessPage(user.role, 'DashboardDepo')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=DashboardDepo#DashboardDepo" data-page="DashboardDepo" class="nav-link ">
+          <i class="bi bi-bar-chart-line"></i>
+          <span>Dashboard Depo</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <? if (canAccessPage(user.role, 'JurnalDepo')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=JurnalDepo#JurnalDepo" data-page="JurnalDepo" class="nav-link ">
+          <i class="bi bi-journal-text"></i>
+          <span>Jurnal Depo</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <? if (canAccessPage(user.role, 'LaporanHarian')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=LaporanHarian#LaporanHarian" data-page="LaporanHarian" class="nav-link ">
+          <i class="bi bi-file-earmark-ruled"></i>
+          <span>Laporan</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <? if (canAccessPage(user.role, 'Penagihan')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Penagihan#Penagihan" data-page="Penagihan" class="nav-link ">
+          <i class="bi bi-receipt"></i>
+          <span>M. Penagihan</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <? if (canAccessPage(user.role, 'Restan')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Restan#Restan" data-page="Restan" class="nav-link ">
+          <i class="bi bi-boxes"></i>
+          <span>M. Restan</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <? if (canAccessPage(user.role, 'LabaRugi')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=LabaRugi#LabaRugi" data-page="LabaRugi" class="nav-link ">
+          <i class="bi bi-cash-coin"></i>
+          <span>Laba Rugi</span>
+        </a>
+      </li>
+      <? } ?>
+
+            <!-- Divider -->
+      <li class="nav-item nav-header-divider">
+        <div class="d-flex align-items-center">
+          <span class="nav-header-text me-2">----</span>
+          <hr class="nav-header-line flex-grow-1">
+        </div>
+      </li>
+
+      <? if (canAccessPage(user.role, 'JurnalUM')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=JurnalUM#JurnalUM" data-page="JurnalUM" class="nav-link ">
+          <i class="bi bi-archive"></i>
+          <span>Potongan UM</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <? if (canAccessPage(user.role, 'BukuTabungan')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=BukuTabungan#BukuTabungan" data-page="BukuTabungan" class="nav-link ">
+          <i class="bi bi-piggy-bank"></i>
+          <span>Buku Tabungan</span>
+        </a>
+      </li>
+      <? } ?>
+
+      <!-- Divider -->
+      <li class="nav-item nav-header-divider">
+        <div class="d-flex align-items-center">
+          <span class="nav-header-text me-2">Setting</span>
+          <hr class="nav-header-line flex-grow-1">
+        </div>
+      </li>
+
+      <? if (canAccessPage(user.role, 'Pengaturan')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Pengaturan#Pengaturan" data-page="Pengaturan" class="nav-link ">
+          <i class="bi bi-gear"></i>
+          <span>Pengaturan Izin</span>
+        </a>
+      </li>
+      <? } ?>
+      <? if (canAccessPage(user.role, 'Parameter')) { ?>
+      <li class="nav-item">
+        <a href="<?= myURL() ?>?page=Parameter#Parameter" data-page="Parameter" class="nav-link ">
+          <i class="bi bi-sliders"></i>
+          <span>Pengaturan Harga</span>
+        </a>
+      </li>
+      <? } ?>
+      
+    </ul>
+  </div>
+
+  <div class="user-profile mt-auto">
+    <div class="dropdown">
+      <a href="javascript:void(0)" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="avatar">
+          <img id="sidebarProfilePhoto" src="<?= user ? user.photoURL : 'https://placehold.co/40x40/EFEFEF/333?text=U'; ?>" alt="User" class="w-100 h-100">
+        </div>
+        <span class="user-name ms-2 text-secondary"><?= user ? user.fullName : 'Pengguna'; ?></span>
+      </a>
+      <ul class="dropdown-menu shadow border-0" aria-labelledby="userDropdown">
+        <? if (canAccessPage(user.role, 'Profile')) { ?>
+        <li><a class="dropdown-item" href="<?= myURL() ?>?page=Profile#Profile" data-page="Profile"><i class="bi bi-person me-2"></i>Profile</a></li> 
+        <? } ?>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item text-danger" href="<?= myURL(); ?>?page=logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Fungsi global untuk memperbarui foto profil di sidebar
+  window.updateProfilePictureInSidebar = function(newPhotoURL) {
+    const sidebarProfilePhoto = document.getElementById('sidebarProfilePhoto');
+    if (sidebarProfilePhoto) {
+      sidebarProfilePhoto.src = newPhotoURL;
+    }
+  };
+</script>

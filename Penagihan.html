@@ -1,0 +1,1250 @@
+<div class="container-fluid">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Manajemen Tagihan Penjualan</h1>
+    <p class="mb-3 text-muted">Monitor dan kelola data penjulan</p>
+  </div>
+
+  <hr class="my-3" />
+
+  <!-- Filter Area -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label">Proyek</label>
+          <select id="billProject" class="form-select"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Periode Tanggal</label>
+          <input type="text" id="billRange" class="form-control" placeholder="Pilih rentang tanggal" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Jenis Pasir (opsional)</label>
+          <select id="billJenis" class="form-select">
+            <option value="">(Semua)</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end gap-2">
+          <button id="btnShowData" class="btn btn-primary w-100">
+            <i class="bi bi-search"></i> Tampilkan Data
+          </button>
+          <button id="btnCreateInvoice" class="btn btn-success w-100" disabled>
+            <i class="bi bi-receipt"></i> Buat Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="row g-3 mb-3" id="billSummary">
+    <div class="col-md-4">
+      <div class="card text-bg-light">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <div class="small text-muted">Total Tagihan</div>
+              <div class="fs-5" id="sumTotal">-</div>
+            </div>
+            <i class="bi bi-cash-coin fs-2 text-secondary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-bg-light">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <div class="small text-muted">Total Dibayarkan</div>
+              <div class="fs-5" id="sumPaid">-</div>
+            </div>
+            <i class="bi bi-coin fs-2 text-secondary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-bg-light">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <div class="small text-muted">Outstanding</div>
+              <div class="fs-5" id="sumOutstanding">-</div>
+            </div>
+            <i class="bi bi-wallet2 fs-2 text-secondary"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Eligible Transactions Table -->
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>Transaksi Eligible (Draft Invoice)</strong>
+      <small class="text-muted">Centang transaksi yang akan dibuat invoice</small>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0" id="tblEligible">
+          <thead class="table-light">
+            <tr>
+              <th style="width:36px"><input type="checkbox" id="chkAllEligible"></th>
+              <th>No Nota</th>
+              <th>Tanggal</th>
+              <th>Jenis Pasir</th>
+              <th class="text-end">Volume (m3)</th>
+              <th class="text-end">Harga/m3</th>
+              <th class="text-end">Jumlah</th>
+              <th>Status Invoice</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center p-2 border-top">
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label mb-0" for="eligRowsPerPage">Baris:</label>
+          <select id="eligRowsPerPage" class="form-select form-select-sm w-auto">
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div id="eligPageInfo" class="small text-muted">1 dari 1</div>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" id="eligPrev">Prev</button>
+            <button class="btn btn-outline-secondary" id="eligNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoices Table -->
+  <div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>Daftar Invoice</strong>
+      <div class="d-flex align-items-center gap-3 w-50">
+        <input type="text" id="invSearch" class="form-control form-control-sm" placeholder="Cari invoice (no, tanggal, status, proyek, periode)…">
+        <div class="text-muted small flex-shrink-0">Klik Edit untuk mengatur no nota atau tanggal, Input Pembayaran untuk mencatat bayar</div>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0" id="tblInvoices">
+          <thead class="table-light">
+            <tr>
+              <th>Invoice No</th>
+              <th>Tanggal</th>
+              <th>Periode</th>
+              <th class="text-end">Total</th>
+              <th class="text-end">Dibayar</th>
+              <th class="text-end">Outstanding</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center p-2 border-top">
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label mb-0" for="invRowsPerPage">Baris:</label>
+          <select id="invRowsPerPage" class="form-select form-select-sm w-auto">
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div id="invPageInfo" class="small text-muted">1 dari 1</div>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" id="invPrev">Prev</button>
+            <button class="btn btn-outline-secondary" id="invNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+  
+  <!-- Modal: Detail Invoice -->
+  <div class="modal fade" id="modalDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Detail Invoice <span id="detailTitle"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>NO</th><th>TANGGAL</th><th>NAMA DRIVER</th><th>NOPOL</th><th>JAM MUAT</th><th>TUJUAN</th><th>NO NOTA</th><th class="text-end">VOL (m3)</th><th class="text-end">HARGA /m3</th><th class="text-end">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="detailTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Input Pembayaran -->
+  <div class="modal fade" id="modalPayment" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Input Pembayaran <span id="payTitle"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="table-responsive" style="max-height:300px; overflow:auto;">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th style="width:32px"><input type="checkbox" id="payCheckAll"></th>
+                  <th>NO</th><th>TANGGAL</th><th>NAMA DRIVER</th><th>NOPOL</th><th>JAM MUAT</th><th>TUJUAN</th><th>NO NOTA</th><th class="text-end">VOL (m3)</th><th class="text-end">TOTAL</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="payTbody"></tbody>
+            </table>
+          </div>
+          <div class="row g-2 mt-2">
+            <div class="col-md-4">
+              <label class="form-label">Tanggal Bayar</label>
+              <input type="date" id="payDate" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">No Pembayaran</label>
+              <input type="text" id="payNo" class="form-control" placeholder="Nomor Pembayaran">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Proyek Pembayaran</label>
+              <input type="text" id="payProject" class="form-control" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Jumlah Bayar (Rp)</label>
+              <input type="text" id="payAmount" class="form-control" placeholder="0">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Keterangan</label>
+              <input type="text" id="payNote" class="form-control" placeholder="Keterangan (opsional)">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-success" id="btnSavePayment">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Invoice -->
+  <div class="modal fade" id="modalEditInvoice" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Invoice <span id="editInvId"></span> <span id="editHeaderInfo" class="badge text-bg-secondary" style="display:none;margin-left:6px;">via cache</span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col-12">
+              <label class="form-label">Proyek</label>
+              <input type="text" id="editProject" class="form-control" readonly>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Tanggal Invoice</label>
+              <input type="date" id="editTanggal" class="form-control">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Periode Awal</label>
+              <input type="date" id="editPeriodeAwal" class="form-control">
+            </div>
+            <div class="col-6">
+              <label class="form-label">Periode Akhir</label>
+              <input type="date" id="editPeriodeAkhir" class="form-control">
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label">Tambah No Nota</label>
+            <div class="input-group">
+              <input type="text" id="editAddNoNota" class="form-control" placeholder="Masukkan No Nota">
+              <button class="btn btn-outline-primary" type="button" id="btnAddNoNota">Tambah</button>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label mb-0">Daftar No Nota pada Invoice</label>
+              <button class="btn btn-sm btn-outline-danger" type="button" id="btnRemoveNoNota">Hapus Terpilih</button>
+            </div>
+            <div class="table-responsive" style="max-height:300px; overflow:auto;">
+              <table class="table table-sm align-middle" id="tblEditNoNota">
+                <thead>
+                  <tr>
+                    <th style="width:32px"><input type="checkbox" id="chkEditAll"></th>
+                    <th>NO</th>
+                    <th>TANGGAL</th>
+                    <th>NAMA DRIVER</th>
+                    <th>NOPOL</th>
+                    <th>JAM MUAT</th>
+                    <th>TUJUAN</th>
+                    <th>NO NOTA</th>
+                    <th class="text-end">VOL (m3)</th>
+                    <th class="text-end">HARGA /m3</th>
+                    <th class="text-end">TOTAL</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <small class="text-muted">Baris berstatus dibayar tidak dapat dihapus.</small>
+          </div>
+
+          <!-- Mass add eligible transactions -->
+          <div class="mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label mb-0">Transaksi Eligible (Tambah Massal)</label>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-primary" type="button" id="btnRefreshEligibleForEdit">Muat Ulang</button>
+                <button class="btn btn-sm btn-success" type="button" id="btnAddSelectedEligible">Tambah Terpilih</button>
+              </div>
+            </div>
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-md-4">
+                <input type="text" id="searchEligibleForEdit" class="form-control form-control-sm" placeholder="Cari No Nota / Jenis Pasir">
+              </div>
+              <div class="col-md-8 text-end">
+                <small class="text-muted" id="eligibleSummary">Dipilih: 0 | Total: Rp0</small>
+              </div>
+            </div>
+            <div class="table-responsive" style="max-height:300px; overflow:auto;">
+              <table class="table table-sm align-middle" id="tblEligibleForEdit">
+                <thead>
+                  <tr>
+                    <th style="width:32px"><input type="checkbox" id="chkEligibleAll"></th>
+                    <th>No</th>
+                    <th>No Nota</th>
+                    <th>Tanggal</th>
+                    <th>Jenis Pasir</th>
+                    <th class="text-end">Vol (m3)</th>
+                    <th class="text-end">Harga/m3</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-2" id="eligiblePager">
+              <div class="d-flex align-items-center gap-2">
+                <small class="text-muted">Checklist hanya untuk halaman yang terlihat.</small>
+                <div class="d-flex align-items-center gap-1">
+                  <small class="text-muted">Baris/hal:</small>
+                  <select id="eligiblePageSizeSelect" class="form-select form-select-sm" style="width:auto;">
+                    <option value="25">25</option>
+                    <option value="50" selected>50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Paging">
+                <button type="button" class="btn btn-outline-secondary" id="eligiblePrev">Prev</button>
+                <span class="btn btn-light disabled" id="eligiblePageInfo">1/1</span>
+                <button type="button" class="btn btn-outline-secondary" id="eligibleNext">Next</button>
+              </div>
+            </div>
+            <small class="text-muted">Hanya menampilkan transaksi tanpa InvoiceID pada proyek yang sama; jika Periode Awal/Akhir di atas diisi, daftar dibatasi sesuai periode tersebut.</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary" id="btnSaveEdit">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Konfirmasi Hapus -->
+  <div class="modal fade" id="modalDeleteInvoice" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Hapus Invoice</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>Anda yakin ingin menghapus invoice <strong id="delInvId"></strong>? Tindakan ini tidak dapat dibatalkan.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmDelete">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  (function(){
+    const state = {
+      project: '',
+      jenisList: [],
+      eligible: [],
+      invoices: [],
+      selectedNo: new Set(),
+      projects: [],
+      eligPage: 1,
+      eligRpp: 50,
+      invPage: 1,
+      invRpp: 50,
+      invSearch: ''
+    };
+
+    const fmt = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
+    const rupiah = (n) => fmt.format(n || 0);
+
+    function qs(id){ return document.getElementById(id); }
+    function renderProjects(list, current){
+      const sel = qs('billProject');
+      const toKey = (name) => String(name||'').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g,'');
+      const toDisplay = (key) => String(key||'').replace(/_/g,' ');
+      sel.innerHTML = '';
+      list.forEach(p => {
+        const opt = document.createElement('option');
+        const key = toKey(p);
+        opt.value = key; 
+        opt.textContent = toDisplay(key); 
+        sel.appendChild(opt);
+      });
+      sel.value = toKey(current || list[0] || '');
+    }
+    function renderJenis(list){
+      const sel = qs('billJenis');
+      sel.innerHTML = '<option value="">(Semua)</option>' + (list||[]).map(j => `<option value="${String(j)}">${String(j)}</option>`).join('');
+    }
+    function renderSummary(sum){
+      qs('sumTotal').textContent = rupiah(sum.total);
+      qs('sumPaid').textContent = rupiah(sum.dibayar);
+      qs('sumOutstanding').textContent = rupiah(sum.outstanding);
+    }
+    function renderEligible(rows){
+      const tb = qs('tblEligible').querySelector('tbody');
+      const totalPages = Math.max(1, Math.ceil((rows.length||0) / state.eligRpp));
+      if (state.eligPage > totalPages) state.eligPage = totalPages;
+      const start = (state.eligPage - 1) * state.eligRpp;
+      const pageRows = rows.slice(start, start + state.eligRpp);
+      tb.innerHTML = pageRows.map(r => {
+        const disabled = r.selectable ? '' : 'disabled';
+        const checked = state.selectedNo.has(String(r.noNota)) ? 'checked' : '';
+        return `<tr>
+          <td><input type="checkbox" class="chk-elig" data-no="${r.noNota}" ${disabled} ${checked}></td>
+          <td>${r.noNota || ''}</td>
+          <td>${r.tanggal || ''}</td>
+          <td>${r.jenisPasir || ''}</td>
+          <td class="text-end">${(r.volume || 0).toLocaleString('id-ID')}</td>
+          <td class="text-end">${rupiah(r.harga)}</td>
+          <td class="text-end">${rupiah(r.total)}</td>
+          <td>${r.statusInvoice || ''}</td>
+        </tr>`;
+      }).join('');
+      // Update pager UI
+      const info = qs('eligPageInfo'); if (info) info.textContent = `${state.eligPage} dari ${totalPages}`;
+      const prev = qs('eligPrev'); if (prev) { prev.disabled = state.eligPage <= 1; }
+      const next = qs('eligNext'); if (next) { next.disabled = state.eligPage >= totalPages; }
+      updateCreateBtnState();
+    }
+    function renderInvoices(rows){
+      const tb = qs('tblInvoices').querySelector('tbody');
+      let filtered = rows || [];
+      const q = (state.invSearch || '').toLowerCase();
+      if (q) {
+        filtered = filtered.filter(r => {
+          const keys = [r.invoiceId, r.tanggalInvoice, r.periode, r.status, r.proyek].map(x => String(x||'').toLowerCase());
+          return keys.some(t => t.includes(q));
+        });
+      }
+      const totalPages = Math.max(1, Math.ceil((filtered.length||0) / state.invRpp));
+      if (state.invPage > totalPages) state.invPage = totalPages;
+      const start = (state.invPage - 1) * state.invRpp;
+      const pageRows = filtered.slice(start, start + state.invRpp);
+      tb.innerHTML = pageRows.map(r => {
+        return `<tr>
+          <td>${r.invoiceId}</td>
+          <td>${r.tanggalInvoice || ''}</td>
+          <td>${r.periode || ''}</td>
+          <td class="text-end">${rupiah(r.total)}</td>
+          <td class="text-end">${rupiah(r.dibayar)}</td>
+          <td class="text-end">${rupiah(r.outstanding)}</td>
+          <td>${r.status}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary btn-bayar" data-id="${r.invoiceId}" data-proyek="${r.proyek}" title="Input Pembayaran">
+              <i class="bi bi-cash-coin"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-secondary btn-edit" data-id="${r.invoiceId}" data-proyek="${r.proyek}" title="Edit">
+              <i class="bi bi-pencil-square"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-success btn-export" data-id="${r.invoiceId}" data-proyek="${r.proyek}" title="Export Excel">
+              <i class="bi bi-file-earmark-excel"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger btn-delete" data-id="${r.invoiceId}" title="Hapus">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+      const info = qs('invPageInfo'); if (info) info.textContent = `${state.invPage} dari ${totalPages}`;
+      const prev = qs('invPrev'); if (prev) { prev.disabled = state.invPage <= 1; }
+      const next = qs('invNext'); if (next) { next.disabled = state.invPage >= totalPages; }
+    }
+    function updateCreateBtnState(){
+      qs('btnCreateInvoice').disabled = state.selectedNo.size === 0;
+    }
+
+    function wireEvents(){
+      qs('tblEligible').addEventListener('change', (e) => {
+        if (e.target && e.target.classList.contains('chk-elig')){
+          const no = e.target.getAttribute('data-no');
+          if (e.target.checked) state.selectedNo.add(String(no)); else state.selectedNo.delete(String(no));
+          updateCreateBtnState();
+        }
+      });
+      qs('chkAllEligible').addEventListener('change', (e) => {
+        state.selectedNo.clear();
+        const checks = qs('tblEligible').querySelectorAll('input.chk-elig');
+        checks.forEach(ch => {
+          if (!ch.disabled){ ch.checked = e.target.checked; if (e.target.checked) state.selectedNo.add(String(ch.dataset.no)); }
+        });
+        updateCreateBtnState();
+      });
+      qs('btnShowData').addEventListener('click', () => { state.eligPage = 1; state.invPage = 1; reloadData(); });
+      qs('btnCreateInvoice').addEventListener('click', createInvoice);
+      // Pager Eligible
+      const eligRppSel = qs('eligRowsPerPage'); if (eligRppSel) eligRppSel.addEventListener('change', (e)=>{ state.eligRpp = parseInt(e.target.value,10)||50; state.eligPage = 1; google.script.run.withSuccessHandler((resp)=>{ if (resp && resp.success){ state.eligible = resp.rows||[]; state.eligTotal = resp.total||0; renderEligible(state.eligible);} }).billing_listEligiblePage({ project: state.project, ...parseRange(), jenisPasir: qs('billJenis').value||'', page: state.eligPage, pageSize: state.eligRpp }); });
+      const eligPrev = qs('eligPrev'); if (eligPrev) eligPrev.addEventListener('click', ()=>{ if (state.eligPage>1){ state.eligPage--; google.script.run.withSuccessHandler((resp)=>{ if (resp && resp.success){ state.eligible = resp.rows||[]; renderEligible(state.eligible);} }).billing_listEligiblePage({ project: state.project, ...parseRange(), jenisPasir: qs('billJenis').value||'', page: state.eligPage, pageSize: state.eligRpp }); } });
+      const eligNext = qs('eligNext'); if (eligNext) eligNext.addEventListener('click', ()=>{ const totalPages = Math.max(1, Math.ceil((state.eligTotal||0)/state.eligRpp)); if (state.eligPage<totalPages){ state.eligPage++; google.script.run.withSuccessHandler((resp)=>{ if (resp && resp.success){ state.eligible = resp.rows||[]; renderEligible(state.eligible);} }).billing_listEligiblePage({ project: state.project, ...parseRange(), jenisPasir: qs('billJenis').value||'', page: state.eligPage, pageSize: state.eligRpp }); } });
+      // Pager Invoices
+      const invRppSel = qs('invRowsPerPage'); if (invRppSel) invRppSel.addEventListener('change', (e)=>{ state.invRpp = parseInt(e.target.value,10)||50; state.invPage = 1; renderInvoices(state.invoices||[]); });
+      const invPrev = qs('invPrev'); if (invPrev) invPrev.addEventListener('click', ()=>{ if (state.invPage>1){ state.invPage--; renderInvoices(state.invoices||[]); } });
+      const invNext = qs('invNext'); if (invNext) invNext.addEventListener('click', ()=>{ state.invPage++; renderInvoices(state.invoices||[]); });
+      const invSearch = qs('invSearch'); if (invSearch) invSearch.addEventListener('input', (e)=>{ state.invSearch = e.target.value||''; state.invPage = 1; renderInvoices(state.invoices||[]); });
+      qs('tblInvoices').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        try { console.log('[Penagihan] Click invoice action', { classes: btn.className, invoiceId: id }); } catch (err) {}
+        if (btn.classList.contains('btn-bayar')){
+          openPaymentModal(id, btn.getAttribute('data-proyek'));
+        } else if (btn.classList.contains('btn-edit')){
+          openEditModal(id, btn.getAttribute('data-proyek'));
+        } else if (btn.classList.contains('btn-export')){
+          exportInvoiceExcel(id, btn.getAttribute('data-proyek'));
+        } else if (btn.classList.contains('btn-delete')){
+          openDeleteModal(id);
+        }
+      });
+
+      function exportInvoiceExcel(invoiceId, proyek){
+        try { console.log('[Penagihan] exportInvoiceExcel start', { invoiceId, proyek }); } catch(e){}
+        showLoading && showLoading();
+        google.script.run
+          .withSuccessHandler((res) => {
+            hideLoading && hideLoading();
+            if (!res || res.success === false){
+              try { console.error('[Penagihan] export failed', res); } catch(e){}
+              showAlert && showAlert('error','Gagal', (res && (res.message || JSON.stringify(res))) || 'Gagal mengekspor file.');
+              return;
+            }
+            const link = res.xlsxUrl || res.fileUrl || res.spreadsheetUrl;
+            const msg = `File siap diunduh.${link ? '\n'+link : ''}`;
+            if (typeof Swal !== 'undefined' && Swal.fire){
+              Swal.fire({ title:'Export Berhasil', html: `<a href='${link}' target='_blank'>Buka File</a>`, icon:'success' });
+            } else {
+              alert('Export berhasil. Buka: '+link);
+              try { if (link) window.open(link, '_blank'); } catch(e){}
+            }
+          })
+          .withFailureHandler(err => { hideLoading && hideLoading(); try { console.error('[Penagihan] export error', err); } catch(e){}; showAlert && showAlert('error','Error', (err && (err.message || err.toString && err.toString())) || 'Gagal'); })
+          .billing_exportInvoiceExcel({ invoiceId, project: proyek });
+      }
+    }
+
+    function parseRange(){
+      const v = (qs('billRange').value || '').trim();
+      if (!v) return { from: '', to: '' };
+      const parts = v.split(' to ');
+      if (parts.length === 2) return { from: parts[0], to: parts[1] };
+      // flatpickr may use ' - ' depending on locale
+      const parts2 = v.split(' - ');
+      if (parts2.length === 2) return { from: parts2[0], to: parts2[1] };
+      return { from: v, to: v };
+    }
+
+    function reloadData(){
+      showLoading && showLoading();
+      const project = qs('billProject').value;
+      const range = parseRange();
+      const dateFrom = range.from;
+      const dateTo = range.to;
+      const jenisPasir = qs('billJenis').value || '';
+      state.eligPage = 1; state.invPage = 1;
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || res.success === false){ hideLoading && hideLoading(); showAlert && showAlert('error','Gagal','Tidak dapat memuat data.'); return; }
+          state.project = res.project; state.projects = res.projects || []; state.jenisList = res.jenisPasirList || [];
+          state.selectedNo.clear();
+          renderProjects(res.projects || [], res.project);
+          renderJenis(state.jenisList);
+          renderSummary(res.summary || {total:0,dibayar:0,outstanding:0});
+          // Fetch server-side pages
+          google.script.run
+            .withSuccessHandler((resp)=>{
+              if (resp && resp.success){ state.eligible = resp.rows || []; state.eligTotal = resp.total || 0; renderEligible(state.eligible); }
+              hideLoading && hideLoading();
+            })
+            .withFailureHandler(err => { hideLoading && hideLoading(); })
+            .billing_listEligiblePage({ project: state.project, dateFrom, dateTo, jenisPasir, page: state.eligPage, pageSize: state.eligRpp });
+          // Ambil semua invoice berdasarkan proyek saja (abaikan tanggal/jenis)
+          google.script.run
+            .withSuccessHandler((rows)=>{
+              state.invoices = Array.isArray(rows) ? rows : [];
+              renderInvoices(state.invoices);
+            })
+            .withFailureHandler(err => {})
+            .billing_listInvoices({ project: state.project });
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', (err && err.message) || 'Gagal'); })
+        .billing_getInitialMeta(project, dateFrom, dateTo, jenisPasir);
+    }
+
+    function createInvoice(){
+      if (state.selectedNo.size === 0) return;
+      const r = parseRange();
+      const payload = {
+        project: qs('billProject').value,
+        dateFrom: r.from,
+        dateTo: r.to,
+        noNotaList: Array.from(state.selectedNo)
+      };
+      showLoading && showLoading();
+      google.script.run
+        .withSuccessHandler((res) => {
+          hideLoading && hideLoading();
+          if (!res || res.success === false){
+            const msg = res && res.message ? res.message : 'Gagal membuat invoice';
+            const detail = res && res.detail ? ('\n' + res.detail.join('\n')) : '';
+            showAlert && showAlert('error','Gagal', msg + detail);
+            return;
+          }
+          showAlert && showAlert('success','Berhasil', `Invoice ${res.invoiceId} dibuat.`);
+          reloadData();
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+        .billing_createInvoice(payload);
+    }
+
+    function showInvoiceDetail(invoiceId){
+      showLoading && showLoading();
+      google.script.run
+        .withSuccessHandler((rows) => {
+          hideLoading && hideLoading();
+          let idx = 0;
+          const html = (rows || []).map(r => `<tr>
+            <td>${++idx}</td>
+            <td>${r.tanggal || ''}</td>
+            <td>${r.namaDriver || ''}</td>
+            <td>${r.noPol || ''}</td>
+            <td>${r.jamMuat || ''}</td>
+            <td>${r.tujuan || ''}</td>
+            <td>${r.noNota || ''}</td>
+            <td class="text-end">${(r.volume||0).toLocaleString('id-ID')}</td>
+            <td class="text-end">${rupiah(r.harga)}</td>
+            <td class="text-end">${rupiah(r.total)}</td>
+          </tr>`).join('');
+          Swal.fire({
+            title: 'Detail ' + invoiceId,
+            html: `<div class="table-responsive"><table class="table table-sm">`+
+                  `<thead><tr><th>NO</th><th>TANGGAL</th><th>NAMA DRIVER</th><th>NOPOL</th><th>JAM MUAT</th><th>TUJUAN</th><th>NO NOTA</th><th class='text-end'>VOL (m3)</th><th class='text-end'>HARGA /m3</th><th class='text-end'>TOTAL</th></tr></thead>`+
+                  `<tbody>${html}</tbody></table></div>`,
+            width: 800
+          });
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+        .billing_getInvoiceDetail(invoiceId);
+    }
+
+    async function promptPayment(invoiceId){
+      showLoading && showLoading();
+      google.script.run
+        .withSuccessHandler((rows) => {
+          hideLoading && hideLoading();
+          let totalSelected = 0;
+          const buildTable = () => {
+            let idx = 0;
+            return `<div class="table-responsive" style="max-height:300px; overflow:auto;">`+
+              `<table class="table table-sm align-middle"><thead><tr>`+
+              `<th style='width:32px'></th><th>NO</th><th>TANGGAL</th><th>NAMA DRIVER</th><th>NOPOL</th><th>JAM MUAT</th><th>TUJUAN</th><th>NO NOTA</th><th class='text-end'>VOL (m3)</th><th class='text-end'>TOTAL</th></tr></thead><tbody>`+
+              (rows||[]).map(r => {
+                idx++; const rid = `row_${idx}`; const lineTotal = r.total || 0;
+                return `<tr>`+
+                  `<td><input type='checkbox' class='pay-check' data-total='${lineTotal}' data-no='${r.noNota}' checked></td>`+
+                  `<td>${idx}</td>`+
+                  `<td>${r.tanggal||''}</td>`+
+                  `<td>${r.namaDriver||''}</td>`+
+                  `<td>${r.noPol||''}</td>`+
+                  `<td>${r.jamMuat||''}</td>`+
+                  `<td>${r.tujuan||''}</td>`+
+                  `<td>${r.noNota||''}</td>`+
+                  `<td class='text-end'>${(r.volume||0).toLocaleString('id-ID')}</td>`+
+                  `<td class='text-end'>${rupiah(lineTotal)}</td>`+
+                `</tr>`;
+              }).join('')+
+            `</tbody></table></div>`;
+          };
+
+          const toKey = (name) => String(name||'').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g,'');
+          const toDisplay = (key) => String(key||'').replace(/_/g,' ');
+          const projectOptions = (state.projects||[]).map(p=>{ const k = toKey(p); return `<option value="${k}">${toDisplay(k)}</option>`; }).join('');
+          const html = `${buildTable()}`+
+            `<div class='row g-2 mt-2'>`+
+            `<div class='col-md-4'><label class='form-label'>Tanggal Bayar</label><input type='date' id='payDate' class='form-control' value='${new Date().toISOString().slice(0,10)}'></div>`+
+            `<div class='col-md-4'><label class='form-label'>No Pembayaran</label><input type='text' id='payNo' class='form-control' placeholder='Nomor Pembayaran'></div>`+
+            `<div class='col-md-4'><label class='form-label'>Proyek Pembayaran</label><select id='payProject' class='form-select'>${projectOptions}</select></div>`+
+            `<div class='col-md-6'><label class='form-label'>Jumlah Bayar (Rp)</label><input type='number' id='payAmount' class='form-control' placeholder='Jumlah (Rp)'></div>`+
+            `<div class='col-md-6'><label class='form-label'>Keterangan</label><input type='text' id='payNote' class='form-control' placeholder='Keterangan (opsional)'></div>`+
+            `</div>`;
+
+          Swal.fire({
+            title: 'Input Pembayaran '+invoiceId,
+            html: html,
+            width: 1000,
+            didOpen: () => {
+              const checks = document.querySelectorAll('.pay-check');
+              const amt = document.getElementById('payAmount');
+              const recompute = () => {
+                totalSelected = 0; const selectedNos = [];
+                checks.forEach(ch => { if (ch.checked) { totalSelected += parseFloat(ch.dataset.total)||0; selectedNos.push(ch.dataset.no); } });
+                amt.value = Math.round(totalSelected);
+              };
+              checks.forEach(ch => ch.addEventListener('change', recompute));
+              recompute();
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Simpan'
+          }).then(res => {
+            if (!res.isConfirmed) return;
+            const tanggalBayar = (document.getElementById('payDate').value||'');
+            const jumlahBayar = parseFloat(document.getElementById('payAmount').value||'0');
+            const keterangan = (document.getElementById('payNote').value||'');
+            const noPembayaran = (document.getElementById('payNo').value||'');
+            const proyekPembayaran = (document.getElementById('payProject').value||state.project||'');
+            const selected = Array.from(document.querySelectorAll('.pay-check')).filter(ch=>ch.checked).map(ch=>ch.dataset.no);
+            if (!(jumlahBayar>0)) { showAlert && showAlert('error','Validasi','Jumlah bayar harus > 0'); return; }
+            if (!tanggalBayar) { showAlert && showAlert('error','Validasi','Tanggal bayar wajib diisi'); return; }
+            showLoading && showLoading();
+            google.script.run
+              .withSuccessHandler((resp) => {
+                hideLoading && hideLoading();
+                if (!resp || resp.success === false){
+                  showAlert && showAlert('error','Gagal', resp && resp.message || 'Gagal menyimpan pembayaran');
+                  return;
+                }
+                showAlert && showAlert('success','Tersimpan','Pembayaran berhasil dicatat.');
+                reloadData();
+              })
+              .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+              .billing_addPayment({ invoiceId, project: state.project, tanggalBayar, jumlahBayar, keterangan, noPembayaran, proyekPembayaran, noNotaList: selected });
+          });
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+        .billing_getInvoiceDetail(invoiceId);
+    }
+
+    // Modal-based detail invoice
+    function openDetailModal(invoiceId){
+      showLoading && showLoading();
+      google.script.run
+        .withSuccessHandler((rows) => {
+          hideLoading && hideLoading();
+          const tbody = document.getElementById('detailTbody');
+          document.getElementById('detailTitle').textContent = invoiceId;
+          tbody.innerHTML = '';
+          let idx = 0;
+          (rows||[]).forEach(r => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${++idx}</td><td>${r.tanggal||''}</td><td>${r.namaDriver||''}</td><td>${r.noPol||''}</td><td>${r.jamMuat||''}</td><td>${r.tujuan||''}</td><td>${r.noNota||''}</td><td class='text-end'>${(r.volume||0).toLocaleString('id-ID')}</td><td class='text-end'>${rupiah(r.harga)}</td><td class='text-end'>${rupiah(r.total)}</td>`;
+            tbody.appendChild(tr);
+          });
+          new bootstrap.Modal(document.getElementById('modalDetail')).show();
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+        .billing_getInvoiceDetail(invoiceId);
+    }
+
+    // Modal-based input pembayaran
+    function openPaymentModal(invoiceId, proyek){
+      showLoading && showLoading();
+      google.script.run
+        .withSuccessHandler((rows) => {
+          hideLoading && hideLoading();
+          document.getElementById('payTitle').textContent = invoiceId;
+          document.getElementById('payProject').value = proyek || state.project || '';
+          document.getElementById('payDate').value = new Date().toISOString().slice(0,10);
+          const tbody = document.getElementById('payTbody');
+          tbody.innerHTML = '';
+          let idx = 0; let totalSelected = 0;
+          (rows||[]).forEach(r => {
+            const tr = document.createElement('tr');
+            const lineTotal = r.total || 0;
+            const disabled = r.paid ? 'disabled' : '';
+            const checked = r.paid ? '' : 'checked';
+            const statusBadge = r.paid ? "<span class='badge bg-secondary'>Sudah dibayar</span>" : '';
+            if (!r.paid) totalSelected += lineTotal;
+            tr.className = r.paid ? 'text-muted' : '';
+            tr.innerHTML = `<td><input type='checkbox' class='pay-check' ${disabled} ${checked} data-total='${lineTotal}' data-no='${r.noNota}'></td>`+
+                           `<td>${++idx}</td><td>${r.tanggal||''}</td><td>${r.namaDriver||''}</td><td>${r.noPol||''}</td><td>${r.jamMuat||''}</td><td>${r.tujuan||''}</td>`+
+                           `<td>${r.noNota||''}</td><td class='text-end'>${(r.volume||0).toLocaleString('id-ID')}</td><td class='text-end'>${rupiah(lineTotal)}</td><td>${statusBadge}</td>`;
+            tbody.appendChild(tr);
+          });
+          // Format jumlah bayar
+          const fmtRupiah = (n) => new Intl.NumberFormat('id-ID').format(n||0);
+          const parseRupiah = (s) => { const t = String(s||'').replace(/[^0-9]/g,''); return t ? parseInt(t,10) : 0; };
+          const inputAmt = document.getElementById('payAmount');
+          inputAmt.value = fmtRupiah(Math.round(totalSelected));
+          inputAmt.oninput = () => {
+            const raw = parseRupiah(inputAmt.value);
+            inputAmt.value = fmtRupiah(raw);
+          };
+          // Checkbox recompute + master toggle
+          tbody.addEventListener('change', (e)=>{
+            if (e.target && e.target.classList.contains('pay-check')){
+              let sum = 0; tbody.querySelectorAll('.pay-check').forEach(ch => { if (ch.checked) sum += parseFloat(ch.dataset.total)||0; });
+              inputAmt.value = fmtRupiah(Math.round(sum));
+            }
+          });
+          const master = document.getElementById('payCheckAll');
+          if (master) {
+            master.checked = true;
+            master.onchange = () => {
+              let sum = 0;
+              tbody.querySelectorAll('.pay-check').forEach(ch => {
+                if (ch.disabled) return; // jangan ubah yang sudah dibayar
+                ch.checked = master.checked;
+                if (ch.checked) sum += parseFloat(ch.dataset.total)||0;
+              });
+              inputAmt.value = fmtRupiah(Math.round(sum));
+            };
+          }
+          // Hook save
+          document.getElementById('btnSavePayment').onclick = () => {
+            const tanggalBayar = (document.getElementById('payDate').value||'');
+            const jumlahBayar = parseRupiah(document.getElementById('payAmount').value||'0');
+            const keterangan = (document.getElementById('payNote').value||'');
+            const noPembayaran = (document.getElementById('payNo').value||'');
+            const proyekPembayaran = (document.getElementById('payProject').value||state.project||'');
+            const selected = Array.from(tbody.querySelectorAll('.pay-check')).filter(ch=>ch.checked).map(ch=>ch.dataset.no);
+            if (!(jumlahBayar>0)) { showAlert && showAlert('error','Validasi','Jumlah bayar harus > 0'); return; }
+            if (!tanggalBayar) { showAlert && showAlert('error','Validasi','Tanggal bayar wajib diisi'); return; }
+            showLoading && showLoading();
+            google.script.run
+              .withSuccessHandler((resp) => {
+                hideLoading && hideLoading();
+                if (!resp || resp.success === false){
+                  showAlert && showAlert('error','Gagal', resp && resp.message || 'Gagal menyimpan pembayaran');
+                  return;
+                }
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalPayment'));
+                if (modal) modal.hide();
+                showAlert && showAlert('success','Tersimpan','Pembayaran berhasil dicatat.');
+                reloadData();
+              })
+              .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+              .billing_addPayment({ invoiceId, project: state.project, tanggalBayar, jumlahBayar, keterangan, noPembayaran, proyekPembayaran, noNotaList: selected });
+          };
+          new bootstrap.Modal(document.getElementById('modalPayment')).show();
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+        .billing_getInvoiceDetail(invoiceId);
+    }
+
+    function openEditModal(invoiceId, proyek){
+      try { console.log('[Penagihan] openEditModal start', { invoiceId, proyek }); } catch (err) {}
+      showLoading && showLoading();
+      // Fast fallback header from cache (optimistic render)
+      try {
+        const found = (state.invoices||[]).find(x => String(x.invoiceId) === String(invoiceId));
+        if (found) {
+          document.getElementById('editInvId').textContent = invoiceId;
+          const infoBadge = document.getElementById('editHeaderInfo');
+          if (infoBadge) infoBadge.style.display = 'inline-block';
+          document.getElementById('editProject').value = found.proyek || proyek || '';
+          const parseDMY = (s) => {
+            if (!s) return '';
+            const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+            try { const d = new Date(s); return isNaN(d)?'':d.toISOString().slice(0,10); } catch(_) { return ''; }
+          };
+          document.getElementById('editTanggal').value = found.tanggalInvoice ? parseDMY(found.tanggalInvoice) : '';
+          const p = String(found.periode||'');
+          const parts = p.split('-');
+          document.getElementById('editPeriodeAwal').value = parts[0] ? parseDMY(parts[0].trim()) : '';
+          document.getElementById('editPeriodeAkhir').value = parts[1] ? parseDMY(parts[1].trim()) : '';
+        }
+      } catch(e) {}
+      google.script.run
+        .withSuccessHandler((res) => {
+          hideLoading && hideLoading();
+          try { console.log('[Penagihan] getInvoiceHeader response', res); } catch (err) {}
+          let header = null;
+          let headerViaCache = false;
+          if (res && res.success) {
+            header = res;
+          } else {
+            // Fallback: ambil dari cache state.invoices
+            try {
+              const found = (state.invoices||[]).find(x => String(x.invoiceId) === String(invoiceId));
+              if (found) {
+                header = {
+                  success: true,
+                  invoiceId: found.invoiceId,
+                  proyek: found.proyek,
+                  tanggalInvoice: found.tanggalInvoice, // sudah string dd/MM/yyyy
+                  // periode berupa "dd/MM/yyyy - dd/MM/yyyy"
+                  periodeAwal: (found.periode||'').split('-')[0]?.trim(),
+                  periodeAkhir: (found.periode||'').split('-')[1]?.trim()
+                };
+                headerViaCache = true;
+                console.warn('[Penagihan] getInvoiceHeader fallback via state.invoices', header);
+              }
+            } catch (e) { /* ignore */ }
+          }
+          if (!header || !header.success) {
+            try { console.error('[Penagihan] getInvoiceHeader failed', { invoiceId, res }); } catch (err) {}
+            showAlert && showAlert('warning','Gagal','Gagal memuat header invoice dari server.');
+          }
+          document.getElementById('editInvId').textContent = invoiceId;
+          const infoBadge = document.getElementById('editHeaderInfo');
+          if (infoBadge) infoBadge.style.display = headerViaCache ? 'inline-block' : 'none';
+          document.getElementById('editProject').value = (header && header.proyek) || proyek || '';
+          const parseDMY = (s) => {
+            if (!s) return '';
+            const m = String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+            try { const d = new Date(s); return isNaN(d)?'':d.toISOString().slice(0,10); } catch(_) { return ''; }
+          };
+          const fmt = (d) => { try { const dt = (d instanceof Date) ? d : (d ? new Date(d) : null); return dt ? dt.toISOString().slice(0,10) : ''; } catch(e){ return '';} };
+          document.getElementById('editTanggal').value = header && header.tanggalInvoice ? parseDMY(header.tanggalInvoice) : fmt(null);
+          document.getElementById('editPeriodeAwal').value = header && header.periodeAwal ? parseDMY(header.periodeAwal) : '';
+          document.getElementById('editPeriodeAkhir').value = header && header.periodeAkhir ? parseDMY(header.periodeAkhir) : '';
+
+          // Load and render current items (No Nota) and wire actions
+          let justAddedSet = new Set();
+          const renderEditNoNota = (rows) => {
+            const tb = document.querySelector('#tblEditNoNota tbody');
+            if (!tb) return;
+            let idx = 0;
+            tb.innerHTML = (rows||[]).map(r => {
+              const paid = r.paid === true;
+              const title = paid ? 'Sudah dibayar' : 'Belum dibayar';
+              return `<tr title='${title}'>`+
+                `<td><input type='checkbox' class='edit-item-check' data-no='${String(r.noNota)}' ${paid ? 'disabled' : ''}></td>`+
+                `<td>${++idx}</td>`+
+                `<td>${String(r.tanggal||'')}</td>`+
+                `<td>${String(r.namaDriver||'')}</td>`+
+                `<td>${String(r.noPol||'')}</td>`+
+                `<td>${String(r.jamMuat||'')}</td>`+
+                `<td>${String(r.tujuan||'')}</td>`+
+                `<td>${String(r.noNota||'')}</td>`+
+                `<td class='text-end'>${(r.volume||0).toLocaleString('id-ID')}</td>`+
+                `<td class='text-end'>${rupiah(r.harga)}</td>`+
+                `<td class='text-end'>${rupiah(r.total)}</td>`+
+              `</tr>`;
+            }).join('');
+            const chkAll = document.getElementById('chkEditAll');
+            if (chkAll) {
+              chkAll.checked = false;
+              chkAll.onchange = (e) => {
+                document.querySelectorAll('.edit-item-check').forEach(ch => { if (!ch.disabled) ch.checked = e.target.checked; });
+              };
+            }
+            if (justAddedSet.size) { justAddedSet.clear(); }
+          };
+
+          const refreshItems = () => {
+            google.script.run
+              .withSuccessHandler((rows) => { try { console.log('[Penagihan] getInvoiceDetail OK', { invoiceId, count: (rows||[]).length }); } catch(err){}; renderEditNoNota(rows); })
+              .withFailureHandler(err => { try { console.error('[Penagihan] getInvoiceDetail error', err); } catch(e){}; showAlert && showAlert('error','Error', (err && (err.message || err.toString && err.toString())) || 'Gagal memuat detail'); })
+              .billing_getInvoiceDetail(invoiceId);
+          };
+
+          // Load and render eligible transactions for mass add
+          let eligCache = [];
+          const recomputeEligibleSummary = () => {
+            try {
+              const checks = Array.from(document.querySelectorAll('.elig-edit-check'));
+              const picked = checks.filter(ch => ch.checked);
+              const total = picked.reduce((a,ch)=> a + (parseFloat(ch.getAttribute('data-total'))||0), 0);
+              const sumEl = document.getElementById('eligibleSummary');
+              if (sumEl) sumEl.textContent = `Dipilih: ${picked.length} | Total: ${rupiah(total)}`;
+            } catch (e) {}
+          };
+          const renderEligibleForEdit = (rows) => {
+            const tb = document.querySelector('#tblEligibleForEdit tbody');
+            if (!tb) return;
+            // Filter by same project if available
+            const proj = (header && header.proyek) || proyek || '';
+            eligCache = Array.isArray(rows) ? rows.slice() : [];
+            const doRender = () => {
+              const q = (document.getElementById('searchEligibleForEdit')?.value || '').trim().toLowerCase();
+              const norm = (s) => String(s||'').replace(/_/g,' ').trim().toLowerCase();
+              const filtered = (eligCache||[])
+                .filter(r => !r.invoiceId && (!proj || norm(r.project) === norm(proj)))
+                .filter(r => !q || String(r.noNota||'').toLowerCase().includes(q) || String(r.jenisPasir||'').toLowerCase().includes(q));
+              // Paging support
+              if (!window._eligPageSize) window._eligPageSize = 50;
+              if (!window._eligPage) window._eligPage = 1;
+              const totalPages = Math.max(1, Math.ceil(filtered.length / window._eligPageSize));
+              if (window._eligPage > totalPages) window._eligPage = totalPages;
+              const start = (window._eligPage - 1) * window._eligPageSize;
+              const pageRows = filtered.slice(start, start + window._eligPageSize);
+              let idx = start;
+              tb.innerHTML = pageRows.map(r => `
+                <tr>
+                  <td><input type='checkbox' class='elig-edit-check' data-no='${String(r.noNota)}' data-total='${Number(r.total||0)}'></td>
+                  <td>${++idx}</td>
+                  <td>${String(r.noNota||'')}</td>
+                  <td>${String(r.tanggal||'')}</td>
+                  <td>${String(r.jenisPasir||'')}</td>
+                  <td class='text-end'>${(r.volume||0).toLocaleString('id-ID')}</td>
+                  <td class='text-end'>${rupiah(r.harga)}</td>
+                  <td class='text-end'>${rupiah(r.total)}</td>
+                </tr>
+              `).join('');
+              const chkAll = document.getElementById('chkEligibleAll');
+              if (chkAll) {
+                chkAll.checked = false;
+                chkAll.onchange = (e) => {
+                  document.querySelectorAll('.elig-edit-check').forEach(ch => { ch.checked = e.target.checked; });
+                  recomputeEligibleSummary();
+                };
+              }
+              document.querySelectorAll('.elig-edit-check').forEach(ch => ch.addEventListener('change', recomputeEligibleSummary));
+              recomputeEligibleSummary();
+              // Update pager and page size selector
+              const info = document.getElementById('eligiblePageInfo');
+              if (info) info.textContent = `${window._eligPage}/${totalPages}`;
+              const prev = document.getElementById('eligiblePrev');
+              const next = document.getElementById('eligibleNext');
+              if (prev) { prev.disabled = window._eligPage <= 1; prev.onclick = () => { if (window._eligPage > 1) { window._eligPage--; doRender(); } }; }
+              if (next) { next.disabled = window._eligPage >= totalPages; next.onclick = () => { if (window._eligPage < totalPages) { window._eligPage++; doRender(); } }; }
+              const sel = document.getElementById('eligiblePageSizeSelect');
+              if (sel && !sel._wired) {
+                sel.value = String(window._eligPageSize);
+                sel.addEventListener('change', () => { window._eligPageSize = parseInt(sel.value||'50',10)||50; window._eligPage = 1; doRender(); });
+                sel._wired = true;
+              }
+            };
+            doRender();
+            const search = document.getElementById('searchEligibleForEdit');
+            if (search && !search._wiredElig) {
+              let t = null;
+              search.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { window._eligPage = 1; doRender(); }, 200); });
+              search._wiredElig = true;
+            }
+          };
+
+          const loadEligibleForEdit = () => {
+            const proj = (header && header.proyek) || proyek || '';
+            const dateFrom = (document.getElementById('editPeriodeAwal')?.value || '').trim();
+            const dateTo = (document.getElementById('editPeriodeAkhir')?.value || '').trim();
+            const payload = { project: proj };
+            if (dateFrom) payload.dateFrom = dateFrom;
+            if (dateTo) payload.dateTo = dateTo;
+            try { console.log('[Penagihan] loadEligibleForEdit', payload); } catch(e){}
+            google.script.run
+              .withSuccessHandler((rows)=>{ try { console.log('[Penagihan] eligible for edit OK', { count:(rows||[]).length }); } catch(e){}; renderEligibleForEdit(rows); })
+              .withFailureHandler(err => { try { console.error('[Penagihan] eligible for edit error', err); } catch(e){}; })
+              .billing_listEligibleTransactions(payload);
+          };
+
+          const btnAdd = document.getElementById('btnAddNoNota');
+          const inpAdd = document.getElementById('editAddNoNota');
+          if (btnAdd) {
+            btnAdd.onclick = () => {
+              const raw = (inpAdd && inpAdd.value || '').trim();
+              if (!raw) { showAlert && showAlert('error','Validasi','No Nota wajib diisi'); return; }
+              const list = raw.split(/[,\n\s]+/).map(s=>s.trim()).filter(Boolean);
+              try { console.log('[Penagihan] updateInvoiceItems add', { invoiceId, list }); } catch (err) {}
+              showLoading && showLoading();
+              google.script.run
+                .withSuccessHandler((resp) => {
+                  hideLoading && hideLoading();
+                  if (!resp || resp.success === false) { try { console.error('[Penagihan] add NoNota failed', resp); } catch(e){}; showAlert && showAlert('error','Gagal', resp && (resp.message || JSON.stringify(resp)) || 'Gagal menambah No Nota'); return; }
+                showAlert && showAlert('success','Berhasil','No Nota ditambahkan ke invoice.');
+                if (inpAdd) inpAdd.value = '';
+                try { justAddedSet = new Set(list.map(String)); } catch(e){}
+                refreshItems();
+                reloadData();
+              })
+                .withFailureHandler(err => { hideLoading && hideLoading(); try { console.error('[Penagihan] add NoNota error', err); } catch(e){}; showAlert && showAlert('error','Error', (err && (err.message || err.toString && err.toString())) || 'Gagal'); })
+                .billing_updateInvoiceItems({ invoiceId: invoiceId, addNoNotaList: list });
+            };
+          }
+          const btnRemove = document.getElementById('btnRemoveNoNota');
+          if (btnRemove) {
+            btnRemove.onclick = () => {
+              const selected = Array.from(document.querySelectorAll('.edit-item-check'))
+                .filter(ch => ch.checked && !ch.disabled)
+                .map(ch => ch.getAttribute('data-no'));
+              if (!selected.length) { showAlert && showAlert('error','Validasi','Pilih No Nota yang akan dihapus'); return; }
+              // Konfirmasi
+              const doProceed = () => {
+                try { console.log('[Penagihan] updateInvoiceItems remove', { invoiceId, selected }); } catch (err) {}
+                showLoading && showLoading();
+                google.script.run
+                  .withSuccessHandler((resp) => {
+                    hideLoading && hideLoading();
+                    if (!resp || resp.success === false) { try { console.error('[Penagihan] remove NoNota failed', resp); } catch(e){}; showAlert && showAlert('error','Gagal', resp && (resp.message || JSON.stringify(resp)) || 'Gagal menghapus No Nota'); return; }
+                    showAlert && showAlert('success','Berhasil','No Nota dihapus dari invoice.');
+                    refreshItems();
+                    reloadData();
+                  })
+                  .withFailureHandler(err => { hideLoading && hideLoading(); try { console.error('[Penagihan] remove NoNota error', err); } catch(e){}; showAlert && showAlert('error','Error', (err && (err.message || err.toString && err.toString())) || 'Gagal'); })
+                  .billing_updateInvoiceItems({ invoiceId: invoiceId, removeNoNotaList: selected });
+              };
+              if (window.Swal && Swal.fire) {
+                Swal.fire({ title: 'Hapus Item?', text: `Hapus ${selected.length} No Nota dari invoice?`, icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, hapus' }).then(r => { if (r.isConfirmed) doProceed(); });
+              } else {
+                if (confirm(`Hapus ${selected.length} No Nota dari invoice?`)) doProceed();
+              }
+            };
+          }
+
+          // Wire eligible mass-add actions
+          const btnRefreshElig = document.getElementById('btnRefreshEligibleForEdit');
+          const btnAddSelectedElig = document.getElementById('btnAddSelectedEligible');
+          if (btnRefreshElig) btnRefreshElig.onclick = () => loadEligibleForEdit();
+          if (btnAddSelectedElig) btnAddSelectedElig.onclick = () => {
+            const selected = Array.from(document.querySelectorAll('.elig-edit-check'))
+              .filter(ch => ch.checked)
+              .map(ch => ch.getAttribute('data-no'));
+            if (!selected.length) { showAlert && showAlert('error','Validasi','Pilih transaksi eligible yang akan ditambahkan'); return; }
+            try { console.log('[Penagihan] mass add elig -> invoice', { invoiceId, selected }); } catch(e){}
+            showLoading && showLoading();
+            google.script.run
+              .withSuccessHandler((resp)=>{
+                hideLoading && hideLoading();
+                if (!resp || resp.success === false){ showAlert && showAlert('error','Gagal', resp && (resp.message || JSON.stringify(resp)) || 'Gagal menambah transaksi'); return; }
+                showAlert && showAlert('success','Berhasil','Transaksi berhasil ditambahkan ke invoice.');
+                try { justAddedSet = new Set(selected.map(String)); } catch(e){}
+                refreshItems();
+                loadEligibleForEdit();
+                reloadData();
+              })
+              .withFailureHandler(err => { hideLoading && hideLoading(); try { console.error('[Penagihan] mass add elig error', err); } catch(e){}; showAlert && showAlert('error','Error', (err && (err.message || err.toString && err.toString())) || 'Gagal'); })
+              .billing_updateInvoiceItems({ invoiceId: invoiceId, addNoNotaList: selected });
+          };
+
+          refreshItems();
+          try { renderEligibleForEdit(state.eligible || []); } catch(e){}
+          loadEligibleForEdit();
+          // Reload eligible when period changes
+          const edAwal = document.getElementById('editPeriodeAwal');
+          const edAkhir = document.getElementById('editPeriodeAkhir');
+          if (edAwal) edAwal.addEventListener('change', loadEligibleForEdit);
+          if (edAkhir) edAkhir.addEventListener('change', loadEligibleForEdit);
+          // Disable Save until changes detected
+          const btnSave = document.getElementById('btnSaveEdit');
+          const orig = {
+            tgl: document.getElementById('editTanggal').value,
+            awal: document.getElementById('editPeriodeAwal').value,
+            akhir: document.getElementById('editPeriodeAkhir').value
+          };
+          const checkDirty = () => {
+            const cur = {
+              tgl: document.getElementById('editTanggal').value,
+              awal: document.getElementById('editPeriodeAwal').value,
+              akhir: document.getElementById('editPeriodeAkhir').value
+            };
+            const dirty = (cur.tgl !== orig.tgl) || (cur.awal !== orig.awal) || (cur.akhir !== orig.akhir);
+            if (btnSave) btnSave.disabled = !dirty;
+          };
+          if (btnSave) btnSave.disabled = true;
+          ['editTanggal','editPeriodeAwal','editPeriodeAkhir'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', checkDirty); });
+
+          document.getElementById('btnSaveEdit').onclick = () => {
+            const tanggalInvoice = document.getElementById('editTanggal').value;
+            const periodeAwal = document.getElementById('editPeriodeAwal').value;
+            const periodeAkhir = document.getElementById('editPeriodeAkhir').value;
+            showLoading && showLoading();
+            try { console.log('[Penagihan] updateInvoice header', { invoiceId, tanggalInvoice, periodeAwal, periodeAkhir }); } catch (err) {}
+            google.script.run
+              .withSuccessHandler((resp) => {
+                hideLoading && hideLoading();
+                if (!resp || resp.success === false){ showAlert && showAlert('error','Gagal', resp && resp.message || 'Gagal menyimpan perubahan'); return; }
+                showAlert && showAlert('success','Tersimpan','Perubahan tanggal/periode disimpan.');
+                reloadData();
+              })
+              .withFailureHandler(err => { hideLoading && hideLoading(); try { console.error('[Penagihan] updateInvoice header error', err); } catch(e){}; showAlert && showAlert('error','Error', (err && (err.message || err.toString && err.toString())) || 'Gagal'); })
+              .billing_updateInvoice({ invoiceId, tanggalInvoice, periodeAwal, periodeAkhir });
+          };
+          new bootstrap.Modal(document.getElementById('modalEditInvoice')).show();
+        })
+        .withFailureHandler(err => { hideLoading && hideLoading(); try { console.error('[Penagihan] getInvoiceHeader error', err); } catch(e){}; showAlert && showAlert('error','Error', (err && (err.message || err.toString && err.toString())) || 'Gagal'); })
+        .billing_getInvoiceHeader2(JSON.stringify({ invoiceId: String(invoiceId || '') }));
+    }
+
+    function openDeleteModal(invoiceId){
+      document.getElementById('delInvId').textContent = invoiceId;
+      document.getElementById('btnConfirmDelete').onclick = () => {
+        showLoading && showLoading();
+        google.script.run
+          .withSuccessHandler((resp) => {
+            hideLoading && hideLoading();
+            if (!resp || resp.success === false){ showAlert && showAlert('error','Gagal', resp && resp.message || 'Gagal menghapus invoice'); return; }
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalDeleteInvoice'));
+            if (modal) modal.hide();
+            showAlert && showAlert('success','Berhasil','Invoice berhasil dihapus.');
+            reloadData();
+          })
+          .withFailureHandler(err => { hideLoading && hideLoading(); showAlert && showAlert('error','Error', err && err.message || 'Gagal'); })
+          .billing_deleteInvoice(invoiceId);
+      };
+      new bootstrap.Modal(document.getElementById('modalDeleteInvoice')).show();
+    }
+
+    // Expose init/dispose for SPA
+          function penagihan_getDefaultRange(){
+        const today = new Date();
+        const start = new Date(today.getFullYear(), today.getMonth() - 1, 23);
+        const end = new Date(today.getFullYear(), today.getMonth(), 22);
+        return { start, end };
+      }
+
+window.initPenagihanPage = function(){
+      wireEvents();
+      // Init flatpickr range for consistency with other pages
+      try {
+        if (window.flatpickr) {
+          const range = penagihan_getDefaultRange();
+          const picker = flatpickr('#billRange', { mode: 'range', dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', defaultDate: [range.start, range.end] });
+          if (picker) picker.setDate([range.start, range.end], false);
+        }
+      } catch (e) { /* ignore */ }
+      reloadData();
+    };
+    window.disposePenagihanPage = function(){ /* nothing to cleanup for now */ };
+  })();
+</script>
+

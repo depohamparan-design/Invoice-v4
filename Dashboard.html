@@ -1,0 +1,669 @@
+<style>
+  /* Styling untuk kartu KPI */
+  .kpi-card {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .kpi-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .kpi-card .card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #6c757d; /* Abu-abu sekunder */
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+  }
+  .kpi-card .card-title i {
+    margin-right: 8px;
+  }
+  .kpi-card .card-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #212529; /* Hitam */
+    line-height: 1.2;
+  }
+  .kpi-card .card-value .unit {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #495057;
+    margin-left: 4px;
+  }
+  /* Styling untuk kontainer grafik */
+  .chart-container {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    position: relative;
+    height: 350px; /* Tinggi tetap untuk konsistensi */
+  }
+  /* Styling untuk tabel aktivitas */
+  .activity-table {
+    font-size: 0.85rem;
+    min-width: 120px;
+    white-space: nowrap;
+  }
+  .activity-table th {
+    font-weight: 600;
+    background-color: #f8f9fa;
+  }
+  /* Loader */
+  .loader-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    border-radius: 8px;
+  }
+  /* Styling untuk Tombol Toggle Grafik */
+  .chart-toggle {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+  }
+  .chart-toggle .nav-link {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.75rem;
+    border-radius: 0.25rem;
+  }
+</style>
+<!-- Konten Utama Halaman Dashboard -->
+<div class="container-fluid py-3">
+  
+  <!-- Header: Judul dan Filter Waktu -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Dashboard Operasional</h3>
+    <div class="col-md-3 col-lg-3">
+      <input type="text" id="dashboardDateRange" class="form-control form-control-sm" placeholder="Pilih rentang tanggal..." />
+    </div>
+  </div>
+
+  <!-- Baris untuk Kartu KPI -->
+  <div class="row g-4 mb-4">
+    <!-- Kartu Volume Penjualan -->
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="card-title"><i class="bi bi-box-arrow-up text-primary"></i> Volume Penjualan</div>
+        <div class="card-value" id="dashboard-total-volume-terjual">
+          <div class="spinner-border spinner-border-sm" role="status"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Kartu Volume Pembelian -->
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="card-title"><i class="bi bi-box-arrow-in-down text-success"></i> Volume Pembelian</div>
+        <div class="card-value" id="dashboard-total-volume-dibeli">
+          <div class="spinner-border spinner-border-sm" role="status"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Kartu Total Bongkaran -->
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="card-title"><i class="bi bi-truck-flatbed text-info"></i> Total Bongkaran</div>
+        <div class="card-value" id="dashboard-total-bongkaran">
+          <div class="spinner-border spinner-border-sm" role="status"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Kartu Total Muatan -->
+    <div class="col-lg-3 col-md-6">
+      <div class="kpi-card">
+        <div class="card-title"><i class="bi bi-truck text-warning"></i> Total Muatan</div>
+        <div class="card-value" id="dashboard-total-muatan">
+          <div class="spinner-border spinner-border-sm" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baris untuk Grafik Utama -->
+  <div class="row g-4 mb-4">
+    <!-- Grafik Tren Volume Penjualan vs Pembelian -->
+    <div class="col-lg-8">
+      <div class="chart-container" id="dashboard-tren-container">
+        <h5 class="mb-3">Tren Volume Penjualan vs. Pembelian</h5>
+        <canvas id="dashboard-tren-volume-chart"></canvas>
+        <div class="loader-container">
+          <div class="spinner-border text-primary" role="status"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Grafik Komposisi Jenis Pasir -->
+    <div class="col-lg-4">
+      <div class="chart-container" id="dashboard-komposisi-container">
+        <h5 class="mb-3">Komposisi Volume Pasir</h5>
+        <ul class="nav nav-pills chart-toggle" id="dashboard-sand-composition-toggle">
+          <li class="nav-item"><a class="nav-link active" href="#" data-type="sales">Jual</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-type="purchases">Beli</a></li>
+        </ul>
+        <canvas id="dashboard-komposisi-pasir-chart"></canvas>
+        <div class="loader-container">
+          <div class="spinner-border text-primary" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baris untuk Aktivitas Terkini dan Papan Peringkat -->
+  <div class="row g-4 mt-4"> 
+    <!-- Papan Peringkat Driver -->
+    <div class="col-lg-5">
+      <div class="chart-container" id="dashboard-driver-container">
+         <h5 class="mb-3">Papan Peringkat Driver</h5>
+         <ul class="nav nav-pills chart-toggle" id="dashboard-driver-leaderboard-toggle">
+          <li class="nav-item"><a class="nav-link active" href="#" data-type="sales">Jual</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" data-type="purchases">Beli</a></li>
+        </ul>
+         <canvas id="dashboard-driver-leaderboard-chart"></canvas>
+         <div class="loader-container">
+            <div class="spinner-border text-primary" role="status"></div>
+         </div>
+      </div>
+    </div>
+    <!-- Aktivitas Terkini -->
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Aktivitas Terkini</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="row">
+            <div class="col-md-6 border-end">
+              <h6 class="p-3 mb-0">5 Penjualan Terakhir</h6>
+              <div class="table-responsive">
+                <table class="table table-hover activity-table mb-0">
+                  <thead><tr><th>Driver</th><th>Tujuan</th><th>Volume</th></tr></thead>
+                  <tbody id="dashboard-penjualan-terakhir-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h6 class="p-3 mb-0">5 Pembelian Terakhir</h6>
+              <div class="table-responsive">
+                <table class="table table-hover activity-table mb-0">
+                  <thead><tr><th>Jenis Pasir</th><th>Driver</th><th>Jumlah</th></tr></thead>
+                  <tbody id="dashboard-pembelian-terakhir-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =====================================================================
+// I. STATE MANAGEMENT & INITIALIZATION
+// =====================================================================
+
+window.dashboardState = window.dashboardState || {
+  trendChart: null,
+  komposisiChart: null,
+  driverChart: null,
+  chartData: {},
+  dom: {}
+};
+
+function dashboard_getDefaultDateRange() {
+    const today = new Date();
+    const start = new Date(today.getFullYear(), today.getMonth() - 1, 23);
+    const end = new Date(today.getFullYear(), today.getMonth(), 22);
+    return { start, end };
+}
+
+function dashboard_formatDateISO(date) {
+    const d = new Date(date);
+    const iso = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString();
+    return iso.split('T')[0];
+}
+
+function dashboard_buildCustomFilter(start, end) {
+    const startIso = dashboard_formatDateISO(start);
+    const endIso = dashboard_formatDateISO(end);
+    return `custom:${startIso}|${endIso}`;
+}
+
+function dashboard_applyRange(start, end) {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    window.dashboardState.activeRange = { start: startDate, end: endDate };
+    if (window.dashboardState.dom && window.dashboardState.dom.dateRangePicker) {
+        try { window.dashboardState.dom.dateRangePicker.setDate([startDate, endDate], false); } catch (e) {}
+    }
+    const filterKey = dashboard_buildCustomFilter(startDate, endDate);
+    dashboard_fetchAndRender(filterKey);
+}
+
+window.initDashboardPage = function() {
+    console.log("Menginisialisasi Halaman Dashboard...");
+    dashboard_setupDomReferences();
+    dashboard_setupEventListeners();
+    const defaultRange = dashboard_getDefaultDateRange();
+    dashboard_applyRange(defaultRange.start, defaultRange.end);
+};
+
+// =====================================================================
+// II. DOM REFERENCES & EVENT LISTENERS
+// =====================================================================
+
+function dashboard_setupDomReferences() {
+    const s = window.dashboardState;
+    s.dom = {
+        dateRangeInput: document.getElementById('dashboardDateRange'),
+        sandToggle: document.getElementById('dashboard-sand-composition-toggle'),
+        driverToggle: document.getElementById('dashboard-driver-leaderboard-toggle'),
+        kpi: {
+            volumeTerjual: document.getElementById('dashboard-total-volume-terjual'),
+            volumeDibeli: document.getElementById('dashboard-total-volume-dibeli'),
+            totalBongkaran: document.getElementById('dashboard-total-bongkaran'),
+            totalMuatan: document.getElementById('dashboard-total-muatan')
+        },
+        charts: {
+            trenCanvas: document.getElementById('dashboard-tren-volume-chart'),
+            komposisiCanvas: document.getElementById('dashboard-komposisi-pasir-chart'),
+            driverCanvas: document.getElementById('dashboard-driver-leaderboard-chart')
+        },
+        activities: {
+            penjualanBody: document.getElementById('dashboard-penjualan-terakhir-body'),
+            pembelianBody: document.getElementById('dashboard-pembelian-terakhir-body')
+        },
+        loaders: {
+            tren: document.querySelector('#dashboard-tren-container .loader-container'),
+            komposisi: document.querySelector('#dashboard-komposisi-container .loader-container'),
+            driver: document.querySelector('#dashboard-driver-container .loader-container')
+        }
+    };
+}
+
+function dashboard_setupEventListeners() {
+    const d = window.dashboardState.dom;
+    const input = d.dateRangeInput;
+    if (input) {
+        const defaultRange = dashboard_getDefaultDateRange();
+        const defaultDates = [new Date(defaultRange.start), new Date(defaultRange.end)];
+        const picker = flatpickr(input, {
+            mode: 'range',
+            dateFormat: 'd/m/Y',
+            defaultDate: defaultDates,
+            onChange: (selectedDates) => {
+                if (!selectedDates || !selectedDates.length) return;
+                const start = selectedDates[0];
+                const end = selectedDates.length > 1 ? selectedDates[1] : selectedDates[0];
+                dashboard_applyRange(start, end);
+            }
+        });
+        if (picker) {
+            picker.setDate(defaultDates, false);
+        }
+        d.dateRangePicker = picker;
+    }
+    if (d.sandToggle) d.sandToggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (e.target.tagName === 'A') {
+            const dataType = e.target.dataset.type;
+            const active = this.querySelector('.active');
+            if (active) active.classList.remove('active');
+            e.target.classList.add('active');
+            if (window.dashboardState.chartData.sandComposition) {
+                dashboard_createCompositionChart(window.dashboardState.chartData.sandComposition[dataType]);
+            }
+        }
+    });
+    if (d.driverToggle) d.driverToggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (e.target.tagName === 'A') {
+            const dataType = e.target.dataset.type;
+            const active = this.querySelector('.active');
+            if (active) active.classList.remove('active');
+            e.target.classList.add('active');
+            if (window.dashboardState.chartData.driverLeaderboard) {
+                dashboard_createDriverChart(window.dashboardState.chartData.driverLeaderboard[dataType]);
+            }
+        }
+    });
+}
+
+// =====================================================================
+// III. DATA FETCHING & RENDERING (DIUBAH TOTAL)
+// =====================================================================
+
+function dashboard_fetchAndRender(filter) {
+    dashboard_setLoadingState(true);
+    const storageKey = `dashboard:init:v1:${filter}`;
+
+    const renderAll = (resp) => {
+        if (!resp || !resp.success) return;
+        dashboard_updateKpis(resp.kpi);
+        window.dashboardState.chartData = resp.charts;
+        dashboard_updateCharts(resp.charts);
+        if (!window.dashboardState.activitiesLoaded && resp.activities) {
+            dashboard_updateRecentActivities(resp.activities);
+            window.dashboardState.activitiesLoaded = true;
+        }
+        dashboard_setLoadingState(false, ['tren','komposisi','driver']);
+    };
+
+    try {
+        const cached = sessionStorage.getItem(storageKey);
+        if (cached) {
+            const resp = JSON.parse(cached);
+            renderAll(resp);
+            google.script.run
+              .withSuccessHandler(fresh => { try { sessionStorage.setItem(storageKey, JSON.stringify(fresh)); } catch (e) {} renderAll(fresh); if (typeof hideLoading === 'function') hideLoading(); })
+              .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); handleError('Dashboard', err.message); })
+              .getDashboardData(filter);
+            return;
+        }
+    } catch (e) {}
+
+    google.script.run
+      .withSuccessHandler(resp => { try { sessionStorage.setItem(storageKey, JSON.stringify(resp)); } catch (e) {} renderAll(resp); if (typeof hideLoading === 'function') hideLoading(); })
+      .withFailureHandler(err => { if (typeof hideLoading === 'function') hideLoading(); handleError('Dashboard', err.message); })
+      .getDashboardData(filter);
+}
+
+function dashboard_setLoadingState(isLoading, components = ['kpi', 'tren', 'komposisi', 'driver']) {
+    const d = window.dashboardState.dom;
+    if (components.includes('kpi')) {
+        const spinnerHtml = '<div class="spinner-border spinner-border-sm" role="status"></div>';
+        Object.values(d.kpi).forEach(el => {
+            if (el && isLoading) el.innerHTML = spinnerHtml;
+        });
+    }
+    if (components.includes('tren')) d.loaders.tren.style.display = isLoading ? 'flex' : 'none';
+    if (components.includes('komposisi')) d.loaders.komposisi.style.display = isLoading ? 'flex' : 'none';
+    if (components.includes('driver')) d.loaders.driver.style.display = isLoading ? 'flex' : 'none';
+}
+
+function handleError(source, message) {
+    console.error(`Gagal memuat data [${source}]:`, message);
+    // Anda bisa menambahkan notifikasi yang lebih baik di sini
+    if (typeof showAlert === 'function') {
+        showAlert('error', `Gagal Memuat ${source}`, message);
+    }
+}
+
+
+function dashboard_updateKpis(kpiData) {
+    const kpiDom = window.dashboardState.dom.kpi;
+    if (!kpiData) {
+        const errorHtml = `<span class="unit" style="font-size: 0.9rem; color: #dc3545;">Gagal memuat</span>`;
+        kpiDom.volumeTerjual.innerHTML = errorHtml;
+        kpiDom.volumeDibeli.innerHTML = errorHtml;
+        kpiDom.totalBongkaran.innerHTML = errorHtml;
+        kpiDom.totalMuatan.innerHTML = errorHtml;
+        return;
+    }
+    const round1 = (v) => {
+        const n = parseFloat(v) || 0;
+        return (Math.round(n * 10) / 10).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    };
+    kpiDom.volumeTerjual.innerHTML = `${round1(kpiData.totalVolumeTerjual)} <span class="unit">m&sup3</span>`;
+    kpiDom.volumeDibeli.innerHTML = `${round1(kpiData.totalVolumeDibeli)} <span class="unit">m&sup3</span>`;
+    kpiDom.totalBongkaran.innerHTML = `${kpiData.totalBongkaran || 0} <span class="unit">Ritase</span>`;
+    kpiDom.totalMuatan.innerHTML = `${kpiData.totalMuatan || 0} <span class="unit">Ritase</span>`;
+}function dashboard_updateCharts(chartData) {
+    if (!chartData) return;
+    if (chartData.volumeTrend) dashboard_createTrendChart(chartData.volumeTrend);
+    if (chartData.sandComposition) dashboard_createCompositionChart(chartData.sandComposition.sales);
+    if (chartData.driverLeaderboard) dashboard_createDriverChart(chartData.driverLeaderboard.sales);
+}
+
+function dashboard_updateRecentActivities(activityData) {
+    const activityDom = window.dashboardState.dom.activities;
+    if (!activityData) return;
+
+    if (activityData.recentSales) {
+        activityDom.penjualanBody.innerHTML = activityData.recentSales.map(row => `
+        <tr>
+          <td>${row.driver || '-'}</td>
+          <td>${row.tujuan || '-'}</td>
+          <td>${row.volume || 0} m³</td>
+        </tr>
+      `).join('');
+    }
+    if (activityData.recentPurchases) {
+        activityDom.pembelianBody.innerHTML = activityData.recentPurchases.map(row => `
+        <tr>
+          <td>${row.jenisPasir || '-'}</td>
+          <td>${row.driver || '-'}</td>
+          <td>${row.jumlah || '-'}</td>
+        </tr>
+      `).join('');
+    }
+}
+
+// =====================================================================
+// IV. CHART CREATION FUNCTIONS (reduce flicker with in-place updates)
+// =====================================================================
+
+// Helper: Update existing Chart.js instance in-place to minimize flicker
+function dashboard_upsertChart(refKey, type, canvas, data, options) {
+    const s = window.dashboardState;
+    let existing = s[refKey];
+    try {
+        if (typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+            const reg = Chart.getChart(canvas);
+            if (reg && !existing) {
+                existing = s[refKey] = reg; // adopt existing registry instance
+            } else if (reg && existing && reg !== existing && typeof reg.destroy === 'function') {
+                reg.destroy(); // clean stray instance bound to the same canvas
+            }
+        }
+    } catch (_) {}
+    if (!existing || (existing.config && existing.config.type !== type)) {
+        if (existing && typeof existing.destroy === 'function') {
+            try { existing.destroy(); } catch (e) {}
+        }
+        const ctx = canvas.getContext('2d');
+        s[refKey] = new Chart(ctx, { type, data, options });
+        return;
+    }
+    try {
+        existing.data.labels = Array.isArray(data.labels) ? data.labels.slice() : data.labels;
+        if (!Array.isArray(existing.data.datasets)) existing.data.datasets = [];
+        if (!Array.isArray(data.datasets)) data.datasets = [];
+        if (existing.data.datasets.length !== data.datasets.length) {
+            existing.data.datasets = data.datasets.map(ds => ({ ...ds }));
+        } else {
+            for (let i = 0; i < data.datasets.length; i++) {
+                const src = data.datasets[i];
+                const dst = existing.data.datasets[i] || {};
+                dst.label = src.label;
+                dst.data = Array.isArray(src.data) ? src.data.slice() : src.data;
+                dst.backgroundColor = src.backgroundColor;
+                dst.borderColor = src.borderColor;
+                dst.borderWidth = src.borderWidth;
+                dst.fill = src.fill;
+                dst.tension = src.tension;
+                existing.data.datasets[i] = dst;
+            }
+        }
+        // Replace options outright to avoid Chart.js proxy recursion
+        existing.options = options;
+        existing.update('none');
+    } catch (e) {
+        try { existing.destroy(); } catch (_) {}
+        const ctx = canvas.getContext('2d');
+        s[refKey] = new Chart(ctx, { type, data, options });
+    }
+}
+
+function dashboard_createTrendChart(data) {
+    const s = window.dashboardState;
+    if (s.trendChart) s.trendChart.destroy();
+    const ctx = s.dom.charts.trenCanvas.getContext('2d');
+    s.trendChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Volume Penjualan (m³)',
+                data: data.salesData,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                fill: true,
+                tension: 0.3
+            }, {
+                label: 'Volume Pembelian (m³)',
+                data: data.purchasesData,
+                borderColor: '#198754',
+                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+}
+
+function dashboard_createCompositionChart(data) {
+    const s = window.dashboardState;
+    if (s.komposisiChart) s.komposisiChart.destroy();
+    const ctx = s.dom.charts.komposisiCanvas.getContext('2d');
+    s.komposisiChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                data: data.data,
+                backgroundColor: ['#0d6efd', '#6c757d', '#198754', '#ffc107', '#dc3545', '#0dcaf0'],
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+
+function dashboard_createDriverChart(data) {
+    const s = window.dashboardState;
+    if (s.driverChart) s.driverChart.destroy();
+    const ctx = s.dom.charts.driverCanvas.getContext('2d');
+    s.driverChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: data.labels,
+            datasets: [{
+                label: 'Total Volume (m³)',
+                data: data.data,
+                backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                borderColor: '#198754',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { x: { beginAtZero: true } },
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+</script>
+
+<script>
+// Optional disposer to clean up Chart.js instances when leaving the page
+window.disposeDashboardPage = function() {
+  try {
+    const s = window.dashboardState || {};
+    const canvases = [];
+    if (s.dom && s.dom.charts) {
+      canvases.push(s.dom.charts.trenCanvas, s.dom.charts.komposisiCanvas, s.dom.charts.driverCanvas);
+    }
+    // Destroy via stored refs
+    ['trendChart','komposisiChart','driverChart'].forEach(k => {
+      const inst = s[k];
+      if (inst && typeof inst.destroy === 'function') { try { inst.destroy(); } catch (_) {} }
+      s[k] = null;
+    });
+    // Destroy any registered instances bound to canvases
+    if (typeof Chart !== 'undefined' && typeof Chart.getChart === 'function') {
+      canvases.forEach(cv => { try { const reg = Chart.getChart(cv); if (reg) reg.destroy(); } catch (_) {} });
+    }
+  } catch (e) { /* ignore */ }
+};
+</script>
+
+<script>
+// Override chart creators using in-place updates to minimize flicker
+(function(){
+  if (typeof dashboard_upsertChart !== 'function') return;
+
+  window.dashboard_createTrendChart = function(data) {
+    const s = window.dashboardState;
+    const canvas = s.dom.charts.trenCanvas;
+    const chartData = {
+      labels: Array.isArray(data.labels) ? data.labels.slice() : data.labels,
+      datasets: [{
+        label: 'Volume Penjualan (mA3)',
+        data: Array.isArray(data.salesData) ? data.salesData.slice() : data.salesData,
+        borderColor: '#0d6efd',
+        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+        fill: true,
+        tension: 0.3
+      }, {
+        label: 'Volume Pembelian (mA3)',
+        data: Array.isArray(data.purchasesData) ? data.purchasesData.slice() : data.purchasesData,
+        borderColor: '#198754',
+        backgroundColor: 'rgba(25, 135, 84, 0.1)',
+        fill: true,
+        tension: 0.3
+      }]
+    };
+    const options = { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } };
+    dashboard_upsertChart('trendChart', 'line', canvas, chartData, options);
+  };
+
+  window.dashboard_createCompositionChart = function(data) {
+    const s = window.dashboardState;
+    const canvas = s.dom.charts.komposisiCanvas;
+    const chartData = {
+      labels: Array.isArray(data.labels) ? data.labels.slice() : data.labels,
+      datasets: [{
+        data: Array.isArray(data.data) ? data.data.slice() : data.data,
+        backgroundColor: ['#0d6efd', '#6c757d', '#198754', '#ffc107', '#dc3545', '#0dcaf0']
+      }]
+    };
+    const options = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } };
+    dashboard_upsertChart('komposisiChart', 'doughnut', canvas, chartData, options);
+  };
+
+  window.dashboard_createDriverChart = function(data) {
+    const s = window.dashboardState;
+    const canvas = s.dom.charts.driverCanvas;
+    const chartData = {
+      labels: Array.isArray(data.labels) ? data.labels.slice() : data.labels,
+      datasets: [{
+        label: 'Total Volume (mA3)',
+        data: Array.isArray(data.data) ? data.data.slice() : data.data,
+        backgroundColor: 'rgba(25, 135, 84, 0.7)',
+        borderColor: '#198754',
+        borderWidth: 1
+      }]
+    };
+    const options = { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true } }, plugins: { legend: { display: false } } };
+    dashboard_upsertChart('driverChart', 'bar', canvas, chartData, options);
+  };
+})();
+</script>

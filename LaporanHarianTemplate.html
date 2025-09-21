@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    
+    @page { 
+      size: landscape; 
+    }
+
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 20px; 
+      font-size: 10px; /* Increased base font size for better readability */
+    }
+    h2 { 
+      text-align: center; 
+      margin-bottom: 5px; 
+      font-size: 18px; /* Slightly increased heading font size */
+    }
+    h3 { 
+      text-align: left; 
+      margin-top: 25px; /* More space above subheadings */
+      margin-bottom: 10px; 
+      font-size: 14px; 
+      font-weight: bold; 
+    }
+    p.report-info { 
+      text-align: center; 
+      margin-top: 0; 
+      margin-bottom: 15px; 
+      font-size: 12px; /* Increased report info font size */
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-bottom: 20px; /* More space below tables */
+    }
+    th, td { 
+      border: 1px solid #888; 
+      padding: 6px; /* Increased padding for better spacing */
+      text-align: center; 
+      font-size: 10px; /* Ensured consistent table cell font size */
+    }
+    th { 
+      background-color: #e0e0e0; 
+      font-weight: bold; 
+    }
+    tfoot td { 
+      background-color: #f0f0f0; 
+      font-weight: bold; 
+    }
+    .summary-table { 
+      width: 45%; /* Slightly increased summary table width */
+      margin-left: auto; 
+      margin-right: 0; 
+      border: none; 
+      margin-top: 25px; 
+    }
+    .summary-table td { 
+      border: none; 
+      padding: 4px 6px; 
+    }
+    .summary-table td:first-child {
+      text-align: right; 
+      font-weight: bold;
+    }
+    .summary-table td:last-child {
+      text-align: left;
+    }
+    .text-right { 
+      text-align: right !important; 
+    }
+    .text-left { 
+      text-align: left !important; 
+    }
+    .nowrap { 
+      white-space: nowrap; 
+    }
+    /* Specific column widths */
+    .col-no { width: 5%; }
+    .col-tanggal { width: 10%; }
+    .col-driver { width: 15%; } /* Adjusted width for Driver */
+    .col-nopol { width: 9%; }
+    .col-jammuat { width: 9%; }
+    .col-tujuan { width: 15%; } /* Adjusted width for Tujuan */
+    .col-nota { width: 9%; }
+    .col-vol, .col-harga, .col-total { width: 8%; } /* Consistent width for numerical columns */
+  </style>
+</head>
+<body>
+  <h2>REKAP PENJUALAN</h2>
+  <? if (typeof reportDateForTemplate !== 'undefined' && reportDateForTemplate) { ?>
+    <p class="report-info">Tanggal Data: <?= reportDateForTemplate ?></p>
+  <? } ?>
+
+  <?
+    function parseCurrency(value) {
+      if (typeof value === 'number') {
+        return value;
+      }
+      if (typeof value === 'string') {
+        var cleanedValue = value.replace(/Rp\s?/g, '').trim().replace(/\./g, '').replace(',', '.');
+        return parseFloat(cleanedValue) || 0;
+      }
+      return 0;
+    }
+
+    function formatCurrency(value) {
+      if (typeof value !== 'number') {
+        return value;
+      }
+      return value.toLocaleString('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+    
+    function formatCurrencyNoFractions(value) {
+      if (typeof value !== 'number') {
+        return value;
+      }
+      return value.toLocaleString('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+  ?>
+
+  <h3>PASIR KERING</h3>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-no">NO.</th>
+        <th class="col-tanggal nowrap">TANGGAL</th>
+        <th class="col-driver">DRIVER</th>
+        <th class="col-nopol nowrap">NOPOL.</th>
+        <th class="col-jammuat nowrap">JAM MUAT</th>
+        <th class="col-tujuan">TUJUAN</th>
+        <th class="col-nota nowrap">NOTA</th>
+        <th class="col-vol nowrap">VOL (m³)</th>
+        <th class="col-harga nowrap">HARGA /m³</th>
+        <th class="col-total nowrap">TOTAL</th>
+      </tr>
+    </thead>
+    <tbody>
+      <? 
+        var totalVolKering = 0;
+        var grandTotalKering = 0;
+        var dataFoundKering = false;
+        var noKering = 1; 
+        if (data && data.length > 0) {
+          for (var i = 0; i < data.length; i++) {
+            if (data[i].jenisPasir && data[i].jenisPasir.toString().toLowerCase() === "pasir kering") {
+              dataFoundKering = true;
+              var currentVolume = parseFloat(data[i].volume) || 0;
+              var currentHarga = parseCurrency(data[i].harga); 
+              var currentTotal = parseCurrency(data[i].total);
+      ?>
+        <tr>
+          <td class="col-no"><?= noKering++ ?></td>
+          <td class="col-tanggal nowrap"><?= data[i].tanggal ?></td>
+          <td class="col-driver text-left"><?= data[i].namaDriver ?></td>
+          <td class="col-nopol nowrap"><?= data[i].noPol ?></td>
+          <td class="col-jammuat nowrap"><?= data[i].jamMuat ?></td>
+          <td class="col-tujuan"><?= data[i].tujuan ?></td>
+          <td class="col-nota nowrap"><?= data[i].noNota ?></td>
+          <td class="col-vol text-right nowrap"><?= currentVolume.toFixed(2) ?></td>
+          <td class="col-harga text-right nowrap"><?= formatCurrencyNoFractions(currentHarga) ?></td> 
+          <td class="col-total text-right nowrap"><?= formatCurrency(currentTotal) ?></td>
+        </tr>
+      <? 
+            totalVolKering += currentVolume;
+            grandTotalKering += currentTotal;
+            }
+          }
+        }
+        if (!dataFoundKering) {
+      ?>
+        <tr>
+          <td colspan="11" style="text-align:center;">Tidak ada data untuk Pasir Kering.</td>
+        </tr>
+      <? } ?>
+    </tbody>
+    <? if (dataFoundKering) { ?>
+    <tfoot>
+      <tr>
+        <td colspan="7" class="text-center"><strong>Total Pasir Kering:</strong></td>
+        <td class="text-right nowrap"><strong><?= totalVolKering.toFixed(2) ?></strong></td>
+        <td></td> 
+        <td class="text-right nowrap"><strong><?= formatCurrency(grandTotalKering) ?></strong></td>
+      </tr>
+    </tfoot>
+    <? } ?>
+  </table>
+
+  <h3>PASIR KOMBOR</h3>
+  <table>
+    <thead>
+      <tr>
+        <th class="col-no">NO.</th>
+        <th class="col-tanggal nowrap">TANGGAL</th>
+        <th class="col-driver">DRIVER</th>
+        <th class="col-nopol nowrap">NOPOL.</th>
+        <th class="col-jammuat nowrap">JAM MUAT</th>
+        <th class="col-tujuan">TUJUAN</th>
+        <th class="col-nota nowrap">NOTA</th>
+        <th class="col-vol nowrap">VOL (m³)</th>
+        <th class="col-harga nowrap">HARGA /m³</th>
+        <th class="col-total nowrap">TOTAL</th>
+      </tr>
+    </thead>
+    <tbody>
+      <? 
+        var totalVolKombor = 0;
+        var grandTotalKombor = 0;
+        var dataFoundKombor = false;
+        var noKombor = 1; 
+        if (data && data.length > 0) {
+          for (var i = 0; i < data.length; i++) {
+            if (data[i].jenisPasir && data[i].jenisPasir.toString().toLowerCase() === "pasir kombor") {
+              dataFoundKombor = true;
+              var currentVolume = parseFloat(data[i].volume) || 0;
+              var currentHarga = parseCurrency(data[i].harga);
+              var currentTotal = parseCurrency(data[i].total);
+      ?>
+        <tr>
+          <td class="col-no text-center"><?= noKombor++ ?></td>
+          <td class="col-tanggal text-center nowrap"><?= data[i].tanggal ?></td>
+          <td class="col-driver text-left"><?= data[i].namaDriver ?></td>
+          <td class="col-nopol text-center nowrap"><?= data[i].noPol ?></td>
+          <td class="col-jammuat text-center nowrap"><?= data[i].jamMuat ?></td>
+          <td class="col-tujuan text-center"><?= data[i].tujuan ?></td>
+          <td class="col-nota text-center nowrap"><?= data[i].noNota ?></td>
+          <td class="col-vol text-right nowrap"><?= currentVolume.toFixed(2) ?></td>
+          <td class="col-harga text-right nowrap"><?= formatCurrencyNoFractions(currentHarga) ?></td>
+          <td class="col-total text-right nowrap"><?= formatCurrency(currentTotal) ?></td>
+        </tr>
+      <? 
+            totalVolKombor += currentVolume;
+            grandTotalKombor += currentTotal;
+            }
+          }
+        }
+        if (!dataFoundKombor) {
+      ?>
+        <tr>
+          <td colspan="11" style="text-align:center;">Tidak ada data untuk Pasir Kombor.</td>
+        </tr>
+      <? } ?>
+    </tbody>
+    <? if (dataFoundKombor) { ?>
+    <tfoot>
+      <tr>
+        <td colspan="7" class="text-center"><strong>Total Pasir Kombor:</strong></td>
+        <td class="text-right nowrap"><strong><?= totalVolKombor.toFixed(2) ?></strong></td>
+        <td></td> 
+        <td class="text-right nowrap"><strong><?= formatCurrency(grandTotalKombor) ?></strong></td>
+      </tr>
+    </tfoot>
+    <? } ?>
+  </table>
+
+  <? if (summary) { 
+      var summaryTotalVol = parseFloat(summary.totalVol) || 0;
+      var summaryGrandTotal = parseCurrency(summary.grandTotal);
+  ?>
+  <table class="summary-table">
+    <tr>
+      <td>Grand Total Volume (m³):</td>
+      <td class="text-right nowrap"><?= summaryTotalVol.toFixed(2) ?></td>
+    </tr>
+    <tr>
+      <td>Grand Total Keseluruhan:</td>
+      <td class="text-right nowrap"><?= formatCurrency(summaryGrandTotal) ?></td>
+    </tr>
+  </table>
+  <? } ?>
+
+</body>
+</html>

@@ -1,0 +1,666 @@
+<div class="header-container d-flex justify-content-between align-items-center mb-3">
+  <div class="header-text">
+    <h1 class="h4 mb-1 text-primary">Laporan Penjualan dan Pembelian</h1>
+    <p class="mb-0 text-muted">Monitor dan kelola data penjulan dan pembelian Depo</p>
+  </div>
+</div>
+<hr class="my-3" />
+
+<!-- PERUBAHAN: Penambahan CSS untuk tabel scrollable dan lebar kolom -->
+<style>
+    .flatpickr-input {
+        background-color: white !important; /* Memastikan input flatpickr tidak readonly */
+    }
+    /* Mengatur lebar minimum untuk kolom agar tidak terhimpit */
+    .table th.col-no, .table td.col-no { min-width: 50px; text-align: center; }
+    .table th.col-tanggal, .table td.col-tanggal { min-width: 110px; }
+    .table th.col-pasir, .table td.col-pasir { min-width: 120px; }
+    .table th.col-driver, .table td.col-driver { min-width: 180px; }
+    .table th.col-nopol, .table td.col-nopol { min-width: 100px; }
+    .table th.col-jam, .table td.col-jam { min-width: 90px; }
+    .table th.col-tujuan, .table td.col-tujuan { min-width: 200px; }
+    .table th.col-nota, .table td.col-nota { min-width: 90px; }
+    .table th.col-vol, .table td.col-vol { min-width: 100px; }
+    .table th.col-harga, .table td.col-harga { min-width: 130px; }
+    .table th.col-total, .table td.col-total { min-width: 150px; }
+</style>
+
+<!-- Global Filter Section -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Filter Laporan</h6></div>
+    <div class="card-body">
+        <form id="globalFilterForm" class="row g-3 align-items-end filter-form">
+            <div class="col-md-3">
+                <label for="filterTanggal" class="form-label">Tanggal:</label>
+                <input type="text" class="form-control form-control-sm" id="filterTanggal" placeholder="Pilih Rentang Tanggal">
+            </div>
+            <div class="col-md-3">
+                <label for="filterProject" class="form-label">Proyek:</label>
+                <select class="form-select form-select-sm" id="filterProject">
+                    <option value="">Semua Proyek</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="filterJenisPasir" class="form-label">Jenis Pasir:</label>
+                <select class="form-select form-select-sm" id="filterJenisPasir">
+                    <option value="">Semua Jenis</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="button" class="btn btn-primary btn-sm me-2" id="applyGlobalFilterBtn"><i class="bi bi-funnel-fill"></i> Terapkan</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="resetGlobalFilterBtn"><i class="bi bi-arrow-clockwise"></i> Reset</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Global Date Navigation -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <button class="btn btn-outline-primary btn-sm" id="prevDayGlobalBtn"><i class="bi bi-arrow-left-circle"></i> Hari Sebelumnya</button>
+        <strong id="currentDateDisplayGlobal" class="mx-2"></strong>
+        <button class="btn btn-outline-primary btn-sm" id="nextDayGlobalBtn">Hari Selanjutnya <i class="bi bi-arrow-right-circle"></i></button>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-3" id="reportTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="penjualan-report-tab" data-bs-toggle="tab" data-bs-target="#penjualanReportContent" type="button" role="tab" aria-controls="penjualanReportContent" aria-selected="true">Laporan Penjualan</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pembelian-report-tab" data-bs-toggle="tab" data-bs-target="#pembelianReportContent" type="button" role="tab" aria-controls="pembelianReportContent" aria-selected="false">Laporan Pembelian</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="reportTabContent">
+    <!-- Tab Laporan Penjualan -->
+    <div class="tab-pane fade show active" id="penjualanReportContent" role="tabpanel" aria-labelledby="penjualan-report-tab">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-success btn-sm" id="exportExcelBtnPenjualan"><i class="bi bi-file-earmark-spreadsheet-fill"></i> Export Spreadsheet</button>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-sm" id="laporanPenjualanTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th class="col-no">NO.</th>
+                                <th class="col-depo">DEPO</th>
+                                <th class="col-tanggal">TANGGAL</th>
+                                <th class="col-pasir">JENIS</th>
+                                <th class="col-driver">NAMA DRIVER</th>
+                                <th class="col-nopol">NOPOL.</th>
+                                <th class="col-jam">JAM</th>
+                                <th class="col-tujuan">TUJUAN</th>
+                                <th class="col-nota">NOTA</th>
+                                <th class="text-end col-vol">VOL</th>
+                                <th class="text-end col-harga">HARGA /m³</th>
+                                <th class="text-end col-total">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="laporanPenjualanTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end">
+            <div class="summary-card card shadow-sm p-3" style="width: 300px;">
+                <h5 class="text-primary mb-2">Ringkasan Laporan Penjualan</h5>
+                <hr class="mt-0 mb-3" style="border-top: 2px solid #0d6efd;">
+                <div class="d-flex justify-content-between mb-2">
+                    <strong>Total Volume (m³):</strong>
+                    <span id="summaryTotalVolPenjualan">0</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <strong>Grand Total:</strong>
+                    <span id="summaryGrandTotalPenjualan">Rp 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Laporan Pembelian -->
+    <div class="tab-pane fade" id="pembelianReportContent" role="tabpanel" aria-labelledby="pembelian-report-tab">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-success btn-sm" id="exportExcelBtnPembelian"><i class="bi bi-file-earmark-spreadsheet-fill"></i> Export Spreadsheet</button>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-sm" id="laporanPembelianTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th class="col-no">NO.</th>
+                                <th class="col-depo">DEPO</th>
+                                <th class="col-tanggal">TANGGAL</th>
+                                <th class="col-pasir">JENIS PASIR</th>
+                                <th class="col-driver">NAMA DRIVER</th>
+                                <th class="col-nopol">NOPOL.</th>
+                                <th class="col-jam">JAM MUAT</th>
+                                <th class="col-nota">NO. NOTA</th>
+                                <th class="text-end col-vol">VOL (m³)</th>
+                                <th class="text-end col-harga">HARGA /m³</th>
+                                <th class="text-end col-total">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="laporanPembelianTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end">
+            <div class="summary-card card shadow-sm p-3" style="width: 300px;">
+                <h5 class="text-primary mb-2">Ringkasan Laporan Pembelian</h5>
+                <hr class="mt-0 mb-3" style="border-top: 2px solid #0d6efd;">
+                <div class="d-flex justify-content-between mb-2">
+                    <strong>Total Volume (m³):</strong>
+                    <span id="summaryTotalVolPembelian">0</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <strong>Grand Total:</strong>
+                    <span id="summaryGrandTotalPembelian">Rp 0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Skrip spesifik halaman Laporan Harian -->
+<script>
+// =================================================================
+// LAPORAN HARIAN - CLIENT-SIDE SCRIPT (REFACTORED)
+// =================================================================
+
+// -----------------------------------------------------------------
+// 1. STATE MANAGEMENT
+// -----------------------------------------------------------------
+window.laporanState = {
+    penjualan: { tableData: [], cachedFilters: null },
+    pembelian: { tableData: [], cachedFilters: null },
+    activeTab: 'penjualan',
+    globalFilters: {
+        currentDate: new Date(),
+        startDate: '',
+        endDate: '',
+        jenisPasir: ''
+    },
+    dom: {
+        global: {},
+        penjualan: {},
+        pembelian: {}
+    },
+    eventListenersSet: false,
+    flatpickrInstance: null
+};
+
+// -----------------------------------------------------------------
+// 2. DOM ELEMENT REFERENCES
+// -----------------------------------------------------------------
+function laporan_setupDomReferences() {
+    const s = window.laporanState;
+    s.dom.global = {
+        filterForm: document.getElementById('globalFilterForm'),
+        tanggal: document.getElementById('filterTanggal'),
+        project: document.getElementById('filterProject'),
+        jenisPasir: document.getElementById('filterJenisPasir'),
+        applyBtn: document.getElementById('applyGlobalFilterBtn'),
+        resetBtn: document.getElementById('resetGlobalFilterBtn'),
+        prevDayBtn: document.getElementById('prevDayGlobalBtn'),
+        nextDayBtn: document.getElementById('nextDayGlobalBtn'),
+        dateDisplay: document.getElementById('currentDateDisplayGlobal')
+    };
+    s.dom.penjualan = {
+        exportExcelBtn: document.getElementById('exportExcelBtnPenjualan'),
+        tableBody: document.getElementById('laporanPenjualanTableBody'),
+        summaryVol: document.getElementById('summaryTotalVolPenjualan'),
+        summaryTotal: document.getElementById('summaryGrandTotalPenjualan')
+    };
+    s.dom.pembelian = {
+        exportExcelBtn: document.getElementById('exportExcelBtnPembelian'),
+        tableBody: document.getElementById('laporanPembelianTableBody'),
+        summaryVol: document.getElementById('summaryTotalVolPembelian'),
+        summaryTotal: document.getElementById('summaryGrandTotalPembelian')
+    };
+}
+
+// -----------------------------------------------------------------
+// 3. UTILITY FUNCTIONS
+// -----------------------------------------------------------------
+function laporan_formatDate(date) { if (!date) return ''; const d = new Date(date); return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+function laporan_getDefaultRange() { const today = new Date(); const start = new Date(today.getFullYear(), today.getMonth() - 1, 23); const end = new Date(today.getFullYear(), today.getMonth(), 22); return { start, end }; }
+function laporan_formatDateForInput(date) { if (!date) return ''; return new Date(date.getTime() - (date.getTimezoneOffset() * 60000)).toISOString().split('T')[0]; }
+function laporan_formatRupiah(number) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(parseFloat(number) || 0); }
+function laporan_parseCurrency(value) { return parseFloat(String(value).replace(/Rp\s?|\./g, '').replace(',', '.')) || 0; }
+function laporan_capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function laporan_parseDateFromString(dateStr) {
+    if (!dateStr || typeof dateStr !== 'string') return null;
+    const parts = dateStr.split('/');
+    if (parts.length !== 3) return null;
+    return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+}
+
+
+// -----------------------------------------------------------------
+// 4. CORE LOGIC
+// -----------------------------------------------------------------
+function laporan_loadData(type, forceRefresh = false) {
+    const s = window.laporanState;
+    const dGlobal = s.dom.global;
+
+    const startDate = s.globalFilters.startDate;
+    const endDate = s.globalFilters.endDate;
+    const jenisPasir = dGlobal.jenisPasir.value;
+    const project = dGlobal.project ? dGlobal.project.value : '';
+
+    const currentFiltersJSON = JSON.stringify({ startDate, endDate, jenisPasir, project: (type === 'penjualan' ? project : undefined) });
+    if (!forceRefresh && s[type].cachedFilters === currentFiltersJSON && s[type].tableData.length > 0) {
+        console.log(`Menggunakan data ${type} dari cache.`);
+        laporan_renderUI(type);
+        return;
+    }
+
+    showLoading('Memuat laporan...');
+
+    // Fallback cepat: tampilkan data dari sessionStorage jika tersedia untuk filter ini
+    try {
+        const cacheKey = `laporan:v1:${type}:${currentFiltersJSON}`;
+        const cachedStr = sessionStorage.getItem(cacheKey);
+        if (cachedStr) {
+            const cached = JSON.parse(cachedStr);
+            if (cached && Array.isArray(cached.data) && cached.data.length > 0) {
+                s[type].tableData = cached.data;
+                laporan_renderUI(type);
+            }
+        }
+    } catch (e) { /* abaikan kesalahan cache */ }
+    const serverFunction = type === 'penjualan' ? 'getLaporanPenjualanData' : 'getLaporanPembelianData';
+
+    const runner = google.script.run
+        .withSuccessHandler(response => {
+            s[type].tableData = response.data || [];
+            s[type].cachedFilters = currentFiltersJSON;
+            laporan_renderUI(type);
+            if (response.message) showAlert('info', `Info ${laporan_capitalize(type)}`, response.message);
+            hideLoading();
+            // Simpan ke sessionStorage untuk fallback cepat berikutnya
+            try {
+                const key = `laporan:v1:${type}:${currentFiltersJSON}`;
+                sessionStorage.setItem(key, JSON.stringify({ data: s[type].tableData, at: Date.now() }));
+            } catch (e) { /* abaikan jika storage penuh */ }
+        })
+        .withFailureHandler(error => {
+            s[type].tableData = [];
+            s[type].cachedFilters = null;
+            laporan_renderUI(type);
+            showAlert('error', `Error ${laporan_capitalize(type)}`, 'Gagal memuat data: ' + error.message);
+            hideLoading();
+        });
+    if (type === 'penjualan') {
+        runner[serverFunction](startDate, endDate, jenisPasir, project);
+    } else {
+        runner[serverFunction](startDate, endDate, jenisPasir);
+    }
+}
+
+function laporan_renderUI(type) {
+    laporan_renderTable(type);
+    laporan_displaySummary(type);
+    laporan_updateDateDisplay();
+}
+
+function laporan_renderTable(type) {
+    const s = window.laporanState;
+    const d = s.dom[type];
+    const data = s[type].tableData;
+
+    data.sort((a, b) => {
+        const dateA = laporan_parseDateFromString(a.tanggal);
+        const dateB = laporan_parseDateFromString(b.tanggal);
+        if (!dateA || !dateB) return 0;
+        if (dateA.getTime() !== dateB.getTime()) {
+            return dateA.getTime() - dateB.getTime();
+        }
+        return (parseInt(a.noNota) || 0) - (parseInt(b.noNota) || 0);
+    });
+
+    d.tableBody.innerHTML = '';
+    
+    const colSpan = type === 'penjualan' ? 12 : 11;
+    if (!data || data.length === 0) {
+        d.tableBody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center">Tidak ada data untuk ditampilkan.</td></tr>`;
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    data.forEach((item, index) => {
+        const row = document.createElement('tr');
+        if (type === 'penjualan') {
+            row.innerHTML = `
+                <td class="col-no">${index + 1}</td>
+                <td class="col-depo">${item.depo || 'KRAKITAN'}</td>
+                <td class="col-tanggal">${item.tanggal}</td>
+                <td class="col-pasir">${item.jenisPasir}</td>
+                <td class="col-driver">${item.namaDriver}</td>
+                <td class="col-nopol">${item.noPol}</td>
+                <td class="col-jam">${item.jamMuat}</td>
+                <td class="col-tujuan">${item.tujuan}</td>
+                <td class="col-nota">${item.noNota}</td>
+                <td class="text-end col-vol">${(Math.round(((parseFloat(item.volume) || 0) * 10)) / 10).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+                <td class="text-end col-harga">${laporan_formatRupiah(item.harga)}</td>
+                <td class="text-end col-total">${laporan_formatRupiah(item.total)}</td>
+            `;
+        } else { // Pembelian
+            row.innerHTML = `
+                <td class="col-no">${index + 1}</td>
+                <td class="col-depo">${item.depo || 'KRAKITAN'}</td>
+                <td class="col-tanggal">${item.tanggal}</td>
+                <td class="col-pasir">${item.jenisPasir}</td>
+                <td class="col-driver">${item.namaDriver}</td>
+                <td class="col-nopol">${item.noPol}</td>
+                <td class="col-jam">${item.jamMuat}</td>
+                <td class="col-nota">${item.noNota}</td>
+                <td class="text-end col-vol">${(Math.round(((parseFloat(item.volA) || 0) * 10)) / 10).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+                <td class="text-end col-harga">${laporan_formatRupiah(item.harga)}</td>
+                <td class="text-end col-total">${laporan_formatRupiah(item.jumlahKotor)}</td>
+            `;
+        }
+        fragment.appendChild(row);
+    });
+    d.tableBody.appendChild(fragment);
+}
+
+function laporan_displaySummary(type) {
+    const s = window.laporanState;
+    const d = s.dom[type];
+    const data = s[type].tableData;
+    let totalVol = 0;
+    let grandTotal = 0;
+
+    if (data && data.length > 0) {
+        data.forEach(item => {
+            if (type === 'penjualan') {
+                totalVol += parseFloat(item.volume) || 0;
+                grandTotal += laporan_parseCurrency(item.total);
+            } else {
+                totalVol += parseFloat(item.volA) || 0;
+                grandTotal += laporan_parseCurrency(item.jumlahKotor);
+            }
+        });
+    }
+    // Bulatkan ke satu desimal
+    totalVol = Math.round(totalVol * 10) / 10;
+    d.summaryVol.textContent = totalVol.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    d.summaryTotal.textContent = laporan_formatRupiah(grandTotal);
+}
+
+function laporan_updateDateDisplay() {
+    const s = window.laporanState;
+    const dGlobal = s.dom.global;
+    
+    if (s.globalFilters.startDate && s.globalFilters.endDate && s.globalFilters.startDate !== s.globalFilters.endDate) {
+        dGlobal.dateDisplay.textContent = `Periode: ${laporan_formatDate(new Date(s.globalFilters.startDate))} - ${laporan_formatDate(new Date(s.globalFilters.endDate))}`;
+    } else {
+        dGlobal.dateDisplay.textContent = laporan_formatDate(s.globalFilters.currentDate);
+    }
+}
+
+function laporan_populateFilters(type) {
+    const s = window.laporanState;
+    const dGlobal = s.dom.global;
+    const serverFunction = type === 'penjualan' ? 'getJenisPasirOptions' : 'getJenisPasirOptionsPembelian';
+
+    // Populate daftar proyek (sekali)
+    if (!s._projectsLoaded) {
+        showLoading('Memuat daftar proyek...');
+        google.script.run
+          .withSuccessHandler(list => {
+            try { hideLoading(); } catch(e){}
+            const projects = Array.isArray(list) ? list : [];
+            const currentVal = dGlobal.project.value;
+            dGlobal.project.innerHTML = '<option value="">Semua Proyek</option>';
+            projects.forEach(p => {
+                const label = String(p || '').replace(/_/g, ' ').trim();
+                dGlobal.project.add(new Option(label, label));
+            });
+            const defaultLabel = 'PT ADP YOGYAKARTA';
+            const hasDefault = Array.from(dGlobal.project.options).some(o => o.value === defaultLabel);
+            dGlobal.project.value = currentVal || (hasDefault ? defaultLabel : '');
+            s.globalFilters.project = dGlobal.project.value;
+            s._projectsLoaded = true;
+          })
+          .withFailureHandler(err => { try { hideLoading(); } catch(e){} })
+          .sales_listProjects();
+    }
+
+    google.script.run
+        .withSuccessHandler(options => {
+            const currentVal = dGlobal.jenisPasir.value;
+            dGlobal.jenisPasir.innerHTML = '<option value="">Semua Jenis</option>';
+            if (options && options.length > 0) {
+                options.forEach(jenis => dGlobal.jenisPasir.add(new Option(jenis, jenis)));
+            }
+            dGlobal.jenisPasir.value = currentVal;
+        })
+        .withFailureHandler(error => showAlert('error', 'Gagal Memuat Filter', error.message))
+        [serverFunction]();
+}
+
+// -----------------------------------------------------------------
+// 5. EVENT LISTENERS & INITIALIZATION
+// -----------------------------------------------------------------
+function laporan_setupEventListeners() {
+    const s = window.laporanState;
+    const dGlobal = s.dom.global;
+
+    if (s.eventListenersSet) return;
+
+    dGlobal.applyBtn.addEventListener('click', () => {
+        s.globalFilters.jenisPasir = dGlobal.jenisPasir.value;
+        s.globalFilters.project = dGlobal.project ? dGlobal.project.value : '';
+        laporan_loadData(s.activeTab, true);
+    });
+
+    dGlobal.resetBtn.addEventListener('click', () => {
+        dGlobal.filterForm.reset();
+        s.globalFilters.jenisPasir = '';
+        s.globalFilters.project = 'PT ADP YOGYAKARTA';
+        if (dGlobal.project) dGlobal.project.value = 'PT ADP YOGYAKARTA';
+        s.globalFilters.currentDate = new Date();
+        const todayStr = laporan_formatDateForInput(s.globalFilters.currentDate);
+        s.globalFilters.startDate = todayStr;
+        s.globalFilters.endDate = todayStr;
+        s.flatpickrInstance.setDate(s.globalFilters.currentDate, true);
+        laporan_loadData(s.activeTab, true);
+    });
+
+    dGlobal.prevDayBtn.addEventListener('click', () => {
+        s.globalFilters.currentDate.setDate(s.globalFilters.currentDate.getDate() - 1);
+        const newDateStr = laporan_formatDateForInput(s.globalFilters.currentDate);
+        s.globalFilters.startDate = newDateStr;
+        s.globalFilters.endDate = newDateStr;
+        s.flatpickrInstance.setDate(s.globalFilters.currentDate, true);
+        laporan_loadData(s.activeTab, true);
+    });
+
+    dGlobal.nextDayBtn.addEventListener('click', () => {
+        s.globalFilters.currentDate.setDate(s.globalFilters.currentDate.getDate() + 1);
+        const newDateStr = laporan_formatDateForInput(s.globalFilters.currentDate);
+        s.globalFilters.startDate = newDateStr;
+        s.globalFilters.endDate = newDateStr;
+        s.flatpickrInstance.setDate(s.globalFilters.currentDate, true);
+        laporan_loadData(s.activeTab, true);
+    });
+
+    document.querySelectorAll('#reportTabs button').forEach(button => {
+        button.addEventListener('shown.bs.tab', event => {
+            s.activeTab = event.target.id.startsWith('penjualan') ? 'penjualan' : 'pembelian';
+            laporan_populateFilters(s.activeTab);
+            laporan_loadData(s.activeTab, false); 
+        });
+    });
+
+    // Perubahan proyek langsung memuat ulang (khususnya untuk tab penjualan)
+    if (dGlobal.project && !dGlobal.project.dataset.listenerAttached) {
+        dGlobal.project.addEventListener('change', () => {
+            s.globalFilters.project = dGlobal.project.value;
+            laporan_loadData('penjualan', true);
+        });
+        dGlobal.project.dataset.listenerAttached = 'true';
+    }
+
+    s.dom.penjualan.exportExcelBtn.addEventListener('click', () => laporan_exportToSpreadsheet('penjualan'));
+    if (s.dom.pembelian.exportExcelBtn) s.dom.pembelian.exportExcelBtn.addEventListener('click', () => laporan_exportToSpreadsheet('pembelian'));
+
+    s.eventListenersSet = true;
+}
+
+// PERUBAHAN: Mengisi logika fungsi ekspor yang sebelumnya kosong
+function laporan_exportToSpreadsheet(type) {
+    const s = window.laporanState;
+    const tableData = s[type].tableData;
+    if (!tableData || tableData.length === 0) {
+        showAlert('info', 'Info', 'Tidak ada data untuk diekspor.');
+        return;
+    }
+    showLoading('Mengekspor ke Spreadsheet...');
+
+    const projectLabel = s.dom.global.project ? s.dom.global.project.value : '';
+    const reportTypeTitle = type === 'penjualan' ? (projectLabel ? `REKAP PENJUALAN - ${projectLabel}` : 'REKAP PENJUALAN') : 'REKAP PEMBELIAN';
+    const overallPeriodTitle = s.dom.global.dateDisplay.textContent; 
+    const serverFunction = type === 'penjualan' ? 'exportToSpreadsheetServer_PenjualanByFilter' : 'exportToSpreadsheetServer_PembelianByFilter';
+
+    const runner = google.script.run
+        .withSuccessHandler(response => {
+            hideLoading();
+            if (response.success) {
+                showAlert('success', 'Spreadsheet Dibuat!', `Laporan berhasil diekspor.<br><br><strong>${response.name}</strong><br><a href="${response.url}" target="_blank" class="btn btn-primary btn-sm mt-2">Buka Spreadsheet</a>`);
+            } else {
+                showAlert('error', 'Error', 'Gagal mengekspor: ' + response.message);
+            }
+        })
+        .withFailureHandler(error => {
+            hideLoading();
+            showAlert('error', 'Error Server', error.message);
+        });
+    // Kirim filter agar server yang mengambil data (lebih cepat dan andal untuk data besar)
+    const startDate = s.globalFilters.startDate;
+    const endDate = s.globalFilters.endDate;
+    const jenisPasir = s.dom.global.jenisPasir.value;
+    if (type === 'penjualan') {
+        runner[serverFunction](startDate, endDate, jenisPasir, projectLabel, reportTypeTitle, overallPeriodTitle);
+    } else {
+        runner[serverFunction](startDate, endDate, jenisPasir, reportTypeTitle, overallPeriodTitle);
+    }
+}
+
+// Fitur export PDF dihapus sesuai permintaan
+
+window.initLaporanHarianPage = function() {
+
+    const range = laporan_getDefaultRange();
+
+    const startIso = laporan_formatDateForInput(range.start);
+
+    const endIso = laporan_formatDateForInput(range.end);
+
+
+
+    window.laporanState = {
+
+        penjualan: { tableData: [], cachedFilters: null },
+
+        pembelian: { tableData: [], cachedFilters: null },
+
+        activeTab: 'penjualan',
+
+        globalFilters: {
+
+            currentDate: range.start,
+
+            startDate: startIso,
+
+            endDate: endIso,
+
+            jenisPasir: '',
+
+            project: 'PT ADP YOGYAKARTA'
+
+        },
+
+        dom: { global: {}, penjualan: {}, pembelian: {} },
+
+        eventListenersSet: false,
+
+        flatpickrInstance: null
+
+    };
+
+
+
+    laporan_setupDomReferences();
+
+    laporan_setupEventListeners();
+
+
+
+    const s = window.laporanState;
+
+    const dGlobal = s.dom.global;
+
+
+
+    s.flatpickrInstance = flatpickr(dGlobal.tanggal, {
+
+        mode: "range",
+
+        dateFormat: "Y-m-d",
+
+        altInput: true,
+
+        altFormat: "d/m/Y",
+
+        defaultDate: [startIso, endIso],
+
+        onChange: function(selectedDates) {
+
+            if (!selectedDates || !selectedDates.length) return;
+
+            if (selectedDates.length === 1) {
+
+                const date = laporan_formatDateForInput(selectedDates[0]);
+
+                s.globalFilters.startDate = date;
+
+                s.globalFilters.endDate = date;
+
+                s.globalFilters.currentDate = selectedDates[0];
+
+            } else if (selectedDates.length === 2) {
+
+                s.globalFilters.startDate = laporan_formatDateForInput(selectedDates[0]);
+
+                s.globalFilters.endDate = laporan_formatDateForInput(selectedDates[1]);
+
+                s.globalFilters.currentDate = selectedDates[0];
+
+            }
+
+        }
+
+    });
+
+
+
+    if (s.flatpickrInstance) {
+
+        s.flatpickrInstance.setDate([startIso, endIso], false);
+
+    }
+
+
+
+    laporan_populateFilters(s.activeTab);
+    laporan_loadData(s.activeTab, true);
+};
+</script>

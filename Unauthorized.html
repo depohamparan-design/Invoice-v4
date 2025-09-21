@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Akses Ditolak</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+  <style>
+    body,
+    html {
+      height: 100%;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0; /* Tambahkan untuk menghilangkan margin default */
+    }
+
+    .unauthorized-container {
+      background-color: #f8f9fa;
+      border: none;
+      padding: 40px 30px;
+      border-radius: 12px;
+      text-align: center;
+      max-width: 380px; /* Sedikit diperlebar */
+      width: 90%; /* Responsif untuk layar kecil */
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Shadow diperhalus */
+    }
+
+    .unauthorized-container h1 {
+      color: #343a40;
+      font-weight: 700;
+      margin-bottom: 20px;
+      font-size: 1.6rem; /* Sedikit diperbesar */
+    }
+
+    .unauthorized-container p {
+      color: #6c757d;
+      font-size: 1rem;
+      margin-bottom: 30px;
+    }
+
+    .btn-home {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 30px; /* Padding diperbesar */
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: inline-block;
+      user-select: none;
+    }
+
+    .btn-home:hover {
+      background-color: #0056b3;
+      text-decoration: none;
+      transform: translateY(-2px); /* Efek hover diperhalus */
+      box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.9); /* Overlay lebih terang */
+      display: none;
+      justify-content: center;
+      align-items: center;
+      color: #007bff; /* Warna teks loading */
+      font-size: 1.2rem; /* Ukuran font loading */
+      z-index: 9999;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      flex-direction: column; /* Untuk menata spinner dan teks */
+    }
+
+    /* Simple CSS Spinner */
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border-left-color: #007bff;
+      animation: spin 1s ease infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+  <script>
+    function showLoadingAndRedirect() {
+      console.log("Fungsi showLoadingAndRedirect dipanggil.");
+      const overlay = document.getElementById('loadingOverlay');
+      if (overlay) {
+        console.log("Menampilkan overlay loading.");
+        overlay.style.display = 'flex';
+      } else {
+        console.error("Elemen loadingOverlay tidak ditemukan!");
+      }
+
+      const targetUrl = 'index.php?page=profile_js'; 
+      console.log("Mencoba redirect ke: " + targetUrl);
+
+      setTimeout(() => {
+        try {
+          window.location.href = targetUrl;
+        } catch (e) {
+          console.error("Error saat redirect:", e);
+          if (overlay) {
+            overlay.style.display = 'none'; // Sembunyikan overlay jika error
+          }
+          const container = document.querySelector('.unauthorized-container');
+          if (container) {
+            let errorMsgElement = document.getElementById('redirectErrorMsg');
+            if (!errorMsgElement) { // Buat elemen jika belum ada
+                errorMsgElement = document.createElement('p');
+                errorMsgElement.id = 'redirectErrorMsg';
+                errorMsgElement.style.color = 'red';
+                errorMsgElement.style.marginTop = '15px';
+                container.appendChild(errorMsgElement);
+            }
+            errorMsgElement.textContent = 'Gagal mengarahkan. Silakan periksa konsol atau coba lagi.';
+          }
+        }
+      }, 300); // Delay untuk memastikan overlay tampil dan log terbaca
+    }
+  </script>
+</head>
+<body>
+  <div class="unauthorized-container">
+    <h1>Akses Ditolak</h1>
+    <p>Anda tidak memiliki izin untuk mengakses halaman ini.</p>
+    <a href="javascript:void(0);" onclick="showLoadingAndRedirect()" class="btn-home">Kembali ke Beranda</a>
+    </div>
+
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div>Memuat, mohon tunggu...</div>
+  </div>
+</body>
+</html>
